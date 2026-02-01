@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   ...
 }:
@@ -35,6 +36,8 @@ in
       hash = "sha256-Aelq8eAw/cmbTB+j+QDM8XN1qap6aR2UeXuxktuK/rI=";
     };
 
+    home.file."icon-path-check".text = config.misc.material-icons.absolutePath "launcher.svg";
+
     nmt.script = ''
       assertFileExists home-path/share/icons/material/launcher.svg
       assertFileExists home-path/share/icons/material/launcher-white.svg
@@ -47,6 +50,8 @@ in
       assertFileContent home-path/share/icons/material/disclosure-triangle.svg ${pkgs.writeText "expected-disclosure-triangle-raw.svg" ''<svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M400-280v-400l200 200-200 200Z"/></svg>''}
       assertFileContent home-path/share/icons/material/disclosure-triangle-translucent.svg ${pkgs.writeText "expected-disclosure-triangle-translucent.svg" ''<svg fill="rgb(255 255 255 / 50%)" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M400-280v-400l200 200-200 200Z"/></svg>''}
       assertFileContent home-path/share/icons/material/disclosure-triangle-black.svg ${pkgs.writeText "expected-disclosure-triangle-black.svg" ''<svg fill="black" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M400-280v-400l200 200-200 200Z"/></svg>''}
+
+      assertFileContent home-files/icon-path-check ${pkgs.writeText "expected-icon-path" "${config.misc.material-icons.package}/share/icons/material/launcher.svg"}
     '';
   };
 }
