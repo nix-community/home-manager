@@ -4,18 +4,14 @@
   pkgs,
   ...
 }:
-
 let
   inherit (lib)
     concatMapAttrs
-    concatStringsSep
     mapAttrs
-    mapAttrsToList
     mkEnableOption
     mkIf
     mkOption
     types
-    unique
     ;
 
   cfg = config.misc.material-icons;
@@ -44,6 +40,7 @@ let
   ) cfg.groups;
 
   finalIconEntries = individualIconEntrys // groupedIconEntrys;
+  rootIconPath = "share/icons/material";
 in
 {
   meta.maintainers = [ lib.maintainers.appsforartists ];
@@ -141,57 +138,21 @@ in
     };
   };
 
-  config =
-    let
-      rootIconPath = "share/icons/material";
-    in
-    mkIf cfg.enable {
-      assertions = [
-        {
-          assertion = finalIconEntries != { };
-          message = "misc.material-icons: add at least one entry to `icons` or `groups`.";
-        }
-      ];
+  config = mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = finalIconEntries != { };
+        message = "misc.material-icons: add at least one entry to `icons` or `groups`.";
+      }
+    ];
 
-      misc.material-icons.package = pkgs.stdenvNoCC.mkDerivation {
-        pname = "material-icons-subset";
-        version = "4.0.0-unstable-2026-01-29";
-
-        src = pkgs.fetchFromGitHub {
-          owner = "google";
-          repo = "material-design-icons";
-          inherit (cfg) rev;
-          inherit (cfg) hash;
-          sparseCheckout = unique (mapAttrsToList (_: iconCfg: iconCfg.path) finalIconEntries);
-        };
-
-        dontConfigure = true;
-        dontBuild = true;
-
-        installPhase = ''
-          runHook preInstall
-
-          ${concatStringsSep "\n" (
-            mapAttrsToList (
-              destinationPath: iconCfg:
-              let
-                finalPath = "$out/${rootIconPath}/${destinationPath}";
-              in
-              ''
-                install -Dm644 "${iconCfg.path}" "${finalPath}"
-                ${lib.optionalString (iconCfg.color != null) ''
-                  substituteInPlace "${finalPath}" \
-                    --replace-fail '<svg ' ${lib.escapeShellArg "<svg fill=\"${lib.escapeXML iconCfg.color}\" "}
-                ''}
-              ''
-            ) finalIconEntries
-          )}
-
-          runHook postInstall
-        '';
-      };
-      misc.material-icons.absolutePath = relativePath: "${cfg.package}/${rootIconPath}/${relativePath}";
-
-      home.packages = [ cfg.package ];
+    misc.material-icons.package = pkgs.callPackage ./package.nix {
+      inherit (cfg) rev hash;
+      inherit rootIconPath;
+      iconEntries = finalIconEntries;
     };
+    misc.material-icons.absolutePath = relativePath: "${cfg.package}/${rootIconPath}/${relativePath}";
+
+    home.packages = [ cfg.package ];
+  };
 }
