@@ -15,97 +15,51 @@ let
     mkRemovedOptionModule
     ;
 
-  cfg = config.programs.dank-material-shell;
+  cfg = config.programs.dux-shell;
 
   jsonFormat = pkgs.formats.json { };
 
   hasPluginSettings = lib.any (plugin: plugin.settings != { }) (
-    lib.attrValues (lib.filterAttrs (n: v: v.enable) cfg.plugins)
+    lib.attrValues (lib.filterAttrs (_n: v: v.enable) cfg.plugins)
   );
-  pluginSettings = lib.mapAttrs (name: plugin: { enabled = plugin.enable; } // plugin.settings) (
-    lib.filterAttrs (n: v: v.enable) cfg.plugins
+  pluginSettings = lib.mapAttrs (_name: plugin: { enabled = plugin.enable; } // plugin.settings) (
+    lib.filterAttrs (_n: v: v.enable) cfg.plugins
   );
 
   common = {
-    packages = [
-      cfg.package
-    ]
-    ++ lib.optional cfg.enableSystemMonitoring cfg.dgop.package
-    ++ lib.optionals cfg.enableVPN [
-      pkgs.glib
-      pkgs.networkmanager
-    ]
-    ++ lib.optional cfg.enableDynamicTheming pkgs.matugen
-    ++ lib.optional cfg.enableAudioWavelength pkgs.cava
-    ++ lib.optional cfg.enableCalendarEvents pkgs.khal;
+    packages =
+      lib.optional (cfg.package != null) cfg.package
+      ++ lib.optional cfg.enableSystemMonitoring cfg.dgop.package
+      ++ lib.optionals cfg.enableVPN [
+        pkgs.glib
+        pkgs.networkmanager
+      ]
+      ++ lib.optional cfg.enableDynamicTheming pkgs.matugen
+      ++ lib.optional cfg.enableAudioWavelength pkgs.cava
+      ++ lib.optional cfg.enableCalendarEvents pkgs.khal;
 
-    plugins = lib.mapAttrs (name: plugin: {
+    plugins = lib.mapAttrs (_name: plugin: {
       source = plugin.src;
-    }) (lib.filterAttrs (n: v: v.enable) cfg.plugins);
+    }) (lib.filterAttrs (_n: v: v.enable) cfg.plugins);
   };
-
-  path = [
-    "programs"
-    "dank-material-shell"
-  ];
-
-  builtInRemovedMsg = "This is now built-in in DMS and doesn't need additional dependencies.";
 
 in
 {
   meta.maintainers = [ lib.maintainers.artur-sannikov ];
 
-  imports = [
-    (mkRenamedOptionModule
-      [
-        "programs"
-        "dankMaterialShell"
-      ]
-      [
-        "programs"
-        "dank-material-shell"
-      ]
-    )
+  options.programs.dux-shell = {
 
-    (mkRemovedOptionModule (path ++ [ "enableBrightnessControl" ]) builtInRemovedMsg)
-    (mkRemovedOptionModule (path ++ [ "enableColorPicker" ]) builtInRemovedMsg)
-    (mkRemovedOptionModule (path ++ [ "enableClipboard" ]) builtInRemovedMsg)
-    (mkRemovedOptionModule (path ++ [ "enableNightMode" ]) "Night mode is now always available")
-    (mkRemovedOptionModule (
-      path ++ [ "enableSystemSound" ]
-    ) "qtmultimedia is now included on dms-shell package.")
-    (mkRemovedOptionModule (
-      path
-      ++ [
-        "default"
-        "settings"
-      ]
-    ) "Default settings have been removed and been replaced with programs.dank-material-shell.settings")
-    (mkRemovedOptionModule (
-      path
-      ++ [
-        "default"
-        "session"
-      ]
-    ) "Default session has been removed and been replaced with programs.dank-material-shell.session")
-    (mkRenamedOptionModule
-      [ "programs" "dank-material-shell" "enableSystemd" ]
-      [ "programs" "dank-material-shell" "systemd" "enable" ]
-    )
-  ];
+    enable = mkEnableOption "DuxShell";
 
-  options.programs.dank-material-shell = {
-
-    enable = mkEnableOption "DankMaterialShell";
-
-    package = mkPackageOption pkgs "dms-shell" { nullable = true; };
+    package = mkPackageOption pkgs "dux-shell" { nullable = true; };
 
     settings = mkOption {
       inherit (jsonFormat) type;
       default = { };
       description = ''
-        DankMaterialShell configuration settings as an attribute set, to be written to ~/.config/DankMaterialShell/settings.json.
-        Full up-to-date list of available settings can be found at https://raw.githubusercontent.com/AvengeMedia/DankMaterialShell/refs/heads/master/quickshell/Common/settings/SettingsSpec.js.
+        Dux Shell settings written to {file}`$XDG_CONFIG_HOME/dms/settings.json`.
+        See <https://github.com/duxlabs-dev/dux-shell/blob/master/quickshell/Common/settings/SettingsSpec.js>
+        for the available settings.
       '';
     };
 
@@ -146,7 +100,7 @@ in
     enableClipboardPaste = mkOption {
       type = types.bool;
       default = true;
-      description = "Deprecated: paste is built into dms; no extra dependencies needed. Kept as a no-op for compatibility.";
+      description = "Deprecated: paste is built into dux-shell; no extra dependencies needed. Kept as a no-op for compatibility.";
     };
 
     quickshell = {
@@ -169,7 +123,7 @@ in
               description = "Source of the plugin package or path";
             };
             settings = lib.mkOption {
-              type = jsonFormat.type;
+              inherit (jsonFormat) type;
               default = { };
               description = "Plugin settings as an attribute set";
             };
@@ -199,22 +153,26 @@ in
     clipboardSettings = mkOption {
       inherit (jsonFormat) type;
       default = { };
-      description = "DankMaterialShell clipboard settings as an attribute set, to be written to ~/.config/DankMaterialShell/clsettings.json.";
+      description = ''
+        Dux Shell clipboard settings written to
+        {file}`$XDG_CONFIG_HOME/dms/clsettings.json`.
+      '';
     };
 
     session = mkOption {
       inherit (jsonFormat) type;
       default = { };
       description = ''
-        DankMaterialShell session settings as an attribute set, to be written to ~/.local/state/DankMaterialShell/session.json.
-          Full up-to-date list of available settings can be found at https://raw.githubusercontent.com/AvengeMedia/DankMaterialShell/refs/heads/master/quickshell/Common/settings/SessionSpec.js
-
+        Dux Shell session settings written to
+        {file}`$XDG_STATE_HOME/dms/session.json`.
+        See <https://github.com/duxlabs-dev/dux-shell/blob/master/quickshell/Common/settings/SessionSpec.js>
+        for the available settings.
       '';
     };
 
     managePluginSettings = mkOption {
       type = lib.types.bool;
-      default = hasPluginSettings;
+      default = lib.any (plugin: plugin.enable) (lib.attrValues cfg.plugins);
       defaultText = lib.literalExpression ''
         true if any enabled plugin has non-empty `settings`, otherwise false
       '';
@@ -222,7 +180,7 @@ in
     };
 
     systemd = {
-      enable = lib.mkEnableOption "DankMaterialShell systemd startup";
+      enable = lib.mkEnableOption "DuxShell systemd startup";
     };
 
     systemd.target = mkOption {
@@ -234,43 +192,54 @@ in
   };
 
   config = mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = cfg.systemd.enable -> cfg.package != null;
+        message = "programs.dux-shell.systemd.enable requires a non-null package.";
+      }
+    ];
     programs.quickshell = {
       enable = true;
-      inherit (cfg.quickshell) package;
+      package = lib.mkDefault cfg.quickshell.package;
     };
 
-    systemd.user.services.dms = mkIf cfg.systemd.enable {
+    systemd.user.services.dms = mkIf (cfg.systemd.enable && cfg.package != null) {
       Unit = {
-        Description = "DankMaterialShell";
+        Description = "Dux Shell";
         PartOf = [ cfg.systemd.target ];
         After = [ cfg.systemd.target ];
       };
 
       Service = {
+        Type = "notify";
+        NotifyAccess = "main";
+        Environment = [ "QS_DISABLE_CRASH_HANDLER=1" ];
         ExecStart = lib.getExe cfg.package + " run --session";
         Restart = "on-failure";
+        RestartForceExitStatus = "TEMPFAIL";
+        SuccessExitStatus = "TEMPFAIL";
       };
 
       Install.WantedBy = [ cfg.systemd.target ];
     };
 
-    xdg.stateFile."DankMaterialShell/session.json" = mkIf (cfg.session != { }) {
+    xdg.stateFile."dms/session.json" = mkIf (cfg.session != { }) {
       source = jsonFormat.generate "session.json" cfg.session;
     };
 
     xdg.configFile = {
-      "DankMaterialShell/settings.json" = mkIf (cfg.settings != { }) {
+      "dms/settings.json" = mkIf (cfg.settings != { }) {
         source = jsonFormat.generate "settings.json" cfg.settings;
       };
-      "DankMaterialShell/clsettings.json" = mkIf (cfg.clipboardSettings != { }) {
+      "dms/clsettings.json" = mkIf (cfg.clipboardSettings != { }) {
         source = jsonFormat.generate "clsettings.json" cfg.clipboardSettings;
       };
-      "DankMaterialShell/plugin_settings.json" = mkIf cfg.managePluginSettings {
+      "dms/plugin_settings.json" = mkIf cfg.managePluginSettings {
         source = jsonFormat.generate "plugin_settings.json" pluginSettings;
       };
     }
     // (lib.mapAttrs' (name: value: {
-      name = "DankMaterialShell/plugins/${name}";
+      name = "dms/plugins/${name}";
       inherit value;
     }) common.plugins);
     warnings =
