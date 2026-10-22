@@ -255,14 +255,12 @@ in
       '';
 
       nushell = mkIf cfg.enableNushellIntegration {
-        # Unfortunately nushell doesn't allow conditionally sourcing nor
-        # conditionally setting (global) environment variables, which is why the
-        # check for terminal compatibility (as seen above for the other shells) is
-        # not done here.
         extraConfig =
           if hasShellIntegration then
             ''
-              use ${shellIntegration}/starship.nu
+              if $env.TERM? != "dumb" and $env.TERM? != "linux" {
+                use ${shellIntegration}/starship.nu
+              }
             ''
           else
             ''
