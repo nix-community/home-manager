@@ -392,6 +392,12 @@
     github = "mainrs";
     githubId = 5113257;
   };
+  master-hax = {
+    name = "Vivek Revankar";
+    email = "vivek@master-hax.com";
+    github = "master-hax";
+    githubId = 17506434;
+  };
   mforster = {
     name = "Michael Forster";
     email = "email@michael-forster.de";
