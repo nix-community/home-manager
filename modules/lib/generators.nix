@@ -779,8 +779,19 @@ in
           )
         else
           (abort "toSwayConfig: type ${builtins.typeOf v} is unsupported");
+
+      # include and set should be at the top of the configuration
+      setSettings = lib.filterAttrs (key: _: key == "set") v;
+      includeSettings = lib.filterAttrs (key: _: key == "include") v;
+      otherSettings = lib.filterAttrs (key: _: key != "set" && key != "include") v;
     in
-    toSwayConf' { } v;
+    lib.concatMapStrings (toSwayConf' { }) (
+      lib.filter (section: section != { }) [
+        includeSettings
+        setSettings
+        otherSettings
+      ]
+    );
 
   toHyprconf =
     {
