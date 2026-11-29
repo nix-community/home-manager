@@ -773,12 +773,12 @@ in
         else if lib.isAttrs v then
           (
             if v == { } then
-              abort "toSwayConfig: empty attribute set is unsupported"
+              throw "toSwayConfig: empty attribute set is unsupported"
             else
               intro + concatItems (lib.mapAttrsToList genInner v) + outro
           )
         else
-          (abort "toSwayConfig: type ${builtins.typeOf v} is unsupported");
+          (throw "toSwayConfig: type ${builtins.typeOf v} is unsupported");
 
       # include and set should be at the top of the configuration
       setSettings = lib.filterAttrs (key: _: key == "set") v;
