@@ -45,6 +45,7 @@
 @NIXOS_OPTIONS@
 @NIX_DARWIN_OPTIONS@
 - [Release Notes](release-notes/release-notes.md)
+  - [Release 27.05](release-notes/rl-2705.md)
   - [Release 26.11](release-notes/rl-2611.md)
   - [Release 26.05](release-notes/rl-2605.md)
   - [Release 25.11](release-notes/rl-2511.md)
