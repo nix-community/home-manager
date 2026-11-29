@@ -1,0 +1,43 @@
+set  {
+  $mod  Mod4
+  $term  foot
+}
+include  {
+  /etc/sway/config.d/*
+  ~/.config/sway/local
+}
+a_before  value
+bar  {
+  colors  {
+    background  #000000
+    focused_workspace  #000000 #000000 #ffba08
+  }
+  position  top
+}
+exec  {
+  waybar
+  mako
+}
+gaps  {
+  inner  10
+}
+mode  {
+  resize  {
+    bindsym  {
+      h  resize shrink width 10px
+      return  mode default
+    }
+  }
+}
+nested_list  {
+  items  {
+    one
+    two
+  }
+}
+output  {
+  *  {
+    scale  1.500000
+  }
+}
+z_after  last
