@@ -260,9 +260,9 @@ in
           programs.atuin.settings.daemon = {
             enabled = true;
             systemd_socket = config.systemd.user.enable;
-            socket_path = lib.mkIf (!config.systemd.user.enable) (
-              lib.mkDefault "${config.xdg.dataHome}/atuin/daemon.sock"
-            );
+            socket_path = lib.mkIf (
+              !config.systemd.user.enable && !lib.versionAtLeast cfg.package.version "18.24.0"
+            ) (lib.mkDefault "${config.xdg.dataHome}/atuin/daemon.sock");
           };
 
           systemd.user.services.atuin-daemon = {
