@@ -44,7 +44,7 @@ in
               if isDarwin then
                 "Library/Application Support/BraveSoftware/Brave-Browser/NativeMessagingHosts"
               else
-                ".config/BraveSoftware/Brave-Browser/NativeMessagingHosts";
+                "${config.xdg.configHome}/BraveSoftware/Brave-Browser/NativeMessagingHosts";
           in
           [
             {
@@ -60,7 +60,7 @@ in
               if isDarwin then
                 "Library/Application Support/Google/Chrome/NativeMessagingHosts"
               else
-                ".config/google-chrome/NativeMessagingHosts";
+                "${config.xdg.configHome}/google-chrome/NativeMessagingHosts";
           in
           [
             {
@@ -76,7 +76,7 @@ in
               if isDarwin then
                 "Library/Application Support/Chromium/NativeMessagingHosts"
               else
-                ".config/chromium/NativeMessagingHosts";
+                "${config.xdg.configHome}/chromium/NativeMessagingHosts";
           in
           [
             {
@@ -123,7 +123,7 @@ in
               if isDarwin then
                 "Library/Application Support/Vivaldi/NativeMessagingHosts"
               else
-                ".config/vivaldi/NativeMessagingHosts";
+                "${config.xdg.configHome}/vivaldi/NativeMessagingHosts";
           in
           [
             {
