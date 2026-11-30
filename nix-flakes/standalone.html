@@ -35,7 +35,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-ac404583.js";
+            window.path_to_searchindex_js = "../searchindex-470ee4a1.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a37bcd56.js"></script>
@@ -186,8 +186,8 @@ flake.</p>
 then to generate and activate a basic configuration run the command</p>
 <pre><code class="language-shell">$ nix run home-manager/master -- init --switch
 </code></pre>
-<p>For Nixpkgs or NixOS version 26.05 run</p>
-<pre><code class="language-shell">$ nix run home-manager/release-26.05 -- init --switch
+<p>For Nixpkgs or NixOS version 26.11 run</p>
+<pre><code class="language-shell">$ nix run home-manager/release-26.11 -- init --switch
 </code></pre>
 <p>This will generate a <code>flake.nix</code> and a <code>home.nix</code> file in
 <code>~/.config/home-manager</code>, creating the directory if it does not exist.</p>
@@ -222,7 +222,7 @@ activating it.</p>
 $ # Edit files in ~/.config/home-manager
 $ nix run home-manager/$branch -- init --switch
 </code></pre>
-<p>Where <code>$branch</code> is one of <code>master</code> or <code>release-26.05</code>.</p>
+<p>Where <code>$branch</code> is one of <code>master</code> or <code>release-26.11</code>.</p>
 <p>After the initial activation has completed successfully then building
 and activating your flake-based configuration is as simple as</p>
 <pre><code class="language-shell">$ home-manager switch

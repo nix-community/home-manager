@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-ac404583.js";
+            window.path_to_searchindex_js = "searchindex-470ee4a1.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a37bcd56.js"></script>
@@ -281,8 +281,8 @@ Nixpkgs master or an unstable channel you can run</p>
 <pre><code class="language-shell">$ nix-channel --add https://github.com/nix-community/home-manager/archive/master.tar.gz home-manager
 $ nix-channel --update
 </code></pre>
-<p>and if you follow a Nixpkgs version 26.05 channel you can run</p>
-<pre><code class="language-shell">$ nix-channel --add https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz home-manager
+<p>and if you follow a Nixpkgs version 26.11 channel you can run</p>
+<pre><code class="language-shell">$ nix-channel --add https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz home-manager
 $ nix-channel --update
 </code></pre>
 </li>
@@ -337,8 +337,8 @@ Nixpkgs master or an unstable channel, you can run</p>
 <pre><code class="language-shell">$ sudo nix-channel --add https://github.com/nix-community/home-manager/archive/master.tar.gz home-manager
 $ sudo nix-channel --update
 </code></pre>
-<p>and if you follow a Nixpkgs version 26.05 channel, you can run</p>
-<pre><code class="language-shell">$ sudo nix-channel --add https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz home-manager
+<p>and if you follow a Nixpkgs version 26.11 channel, you can run</p>
+<pre><code class="language-shell">$ sudo nix-channel --add https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz home-manager
 $ sudo nix-channel --update
 </code></pre>
 <p>It is then possible to add</p>
@@ -351,7 +351,7 @@ that maps user names to Home Manager configurations.</p>
 <pre><code class="language-nix">{ config, pkgs, lib, ... }:
 
 let
-  home-manager = builtins.fetchTarball https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz;
+  home-manager = builtins.fetchTarball https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz;
 in
 {
   imports =
@@ -366,7 +366,7 @@ in
 
     # The state version is required and should stay at the version you
     # originally installed.
-    home.stateVersion = "26.05";
+    home.stateVersion = "26.11";
   };
 }
 </code></pre>
@@ -383,7 +383,7 @@ home-manager.users.eve = { pkgs, ... }: {
   # You should not change this value, even if you update Home Manager. If you do
   # want to update the value, then make sure to first check the Home Manager
   # release notes.
-  home.stateVersion = "26.05"; # Please read the comment before changing.
+  home.stateVersion = "26.11"; # Please read the comment before changing.
 
 };
 </code></pre>
@@ -480,8 +480,8 @@ or an unstable channel, you can run</p>
 <pre><code class="language-shell">$ nix-channel --add https://github.com/nix-community/home-manager/archive/master.tar.gz home-manager
 $ nix-channel --update
 </code></pre>
-<p>and if you follow a Nixpkgs version 26.05 channel, you can run</p>
-<pre><code class="language-shell">$ nix-channel --add https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz home-manager
+<p>and if you follow a Nixpkgs version 26.11 channel, you can run</p>
+<pre><code class="language-shell">$ nix-channel --add https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz home-manager
 $ nix-channel --update
 </code></pre>
 <p>It is then possible to add</p>
@@ -501,7 +501,7 @@ home-manager.users.eve = { pkgs, ... }: {
 
   # The state version is required and should stay at the version you
   # originally installed.
-  home.stateVersion = "26.05";
+  home.stateVersion = "26.11";
 };
 </code></pre>
 <p>and after a <code>darwin-rebuild switch</code> the user eve’s environment should
@@ -634,7 +634,7 @@ command performs a combined build and activation.</p>
   # You can update Home Manager without changing this value. See
   # the Home Manager release notes for a list of state version
   # changes in each release.
-  home.stateVersion = "26.05";
+  home.stateVersion = "26.11";
 
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
@@ -674,7 +674,7 @@ follows:</p>
   # You can update Home Manager without changing this value. See
   # the Home Manager release notes for a list of state version
   # changes in each release.
-  home.stateVersion = "26.05";
+  home.stateVersion = "26.11";
 
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
@@ -1528,8 +1528,8 @@ flake.</p>
 then to generate and activate a basic configuration run the command</p>
 <pre><code class="language-shell">$ nix run home-manager/master -- init --switch
 </code></pre>
-<p>For Nixpkgs or NixOS version 26.05 run</p>
-<pre><code class="language-shell">$ nix run home-manager/release-26.05 -- init --switch
+<p>For Nixpkgs or NixOS version 26.11 run</p>
+<pre><code class="language-shell">$ nix run home-manager/release-26.11 -- init --switch
 </code></pre>
 <p>This will generate a <code>flake.nix</code> and a <code>home.nix</code> file in
 <code>~/.config/home-manager</code>, creating the directory if it does not exist.</p>
@@ -1564,7 +1564,7 @@ activating it.</p>
 $ # Edit files in ~/.config/home-manager
 $ nix run home-manager/$branch -- init --switch
 </code></pre>
-<p>Where <code>$branch</code> is one of <code>master</code> or <code>release-26.05</code>.</p>
+<p>Where <code>$branch</code> is one of <code>master</code> or <code>release-26.11</code>.</p>
 <p>After the initial activation has completed successfully then building
 and activating your flake-based configuration is as simple as</p>
 <pre><code class="language-shell">$ home-manager switch
@@ -96384,8 +96384,7 @@ current unstable version.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <p><a id="sec-release-26.11"></a></p>
 <h1 id="release-2611"><a class="header" href="#release-2611">Release 26.11</a></h1>
-<p>This is the current unstable branch and the information in this
-section is therefore not final.</p>
+<p>The 26.11 release branch became stable in November, 2026.</p>
 <p><a id="sec-release-26.11-highlights"></a></p>
 <h2 id="highlights"><a class="header" href="#highlights">Highlights</a></h2>
 <p>This release has the following notable changes:</p>
