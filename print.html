@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-eb96458d.js";
+            window.path_to_searchindex_js = "searchindex-ac404583.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a37bcd56.js"></script>
@@ -96391,17 +96391,6 @@ section is therefore not final.</p>
 <p>This release has the following notable changes:</p>
 <ul>
 <li>
-<p>With <code>home.stateVersion</code> of 26.11 or later, Vicinae’s native messaging
-integration now follows each browser’s enable
-option. <code>programs.vicinae.enableFirefoxIntegration</code> defaults to
-<code>programs.firefox.enable</code>. The new
-<code>programs.vicinae.enableLibrewolfIntegration</code> defaults to
-<code>programs.librewolf.enable</code>. For browsers installed outside Home Manager,
-enable the corresponding integration explicitly. The Firefox option no
-longer controls LibreWolf integration for these state versions. Earlier
-state versions retain the previous defaults.</p>
-</li>
-<li>
 <p>fzf shell integrations now source packaged scripts instead of running fzf
 to generate them. Custom <a href="#opt-programs.fzf.package">programs.fzf.package</a> values must include
 the integration scripts under <code>share/fzf</code> for the enabled shells. Wrappers
@@ -96759,6 +96748,17 @@ changes are only active if the <code>home.stateVersion</code> option is set to
 “26.11” or later.</p>
 <ul>
 <li>
+<p>With <code>home.stateVersion</code> of 26.11 or later, Vicinae’s native messaging
+integration now follows each browser’s enable
+option. <code>programs.vicinae.enableFirefoxIntegration</code> defaults to
+<code>programs.firefox.enable</code>. The new
+<code>programs.vicinae.enableLibrewolfIntegration</code> defaults to
+<code>programs.librewolf.enable</code>. For browsers installed outside Home Manager,
+enable the corresponding integration explicitly. The Firefox option no
+longer controls LibreWolf integration for these state versions. Earlier
+state versions retain the previous defaults.</p>
+</li>
+<li>
 <p><a href="#opt-programs.nushell.loadSessionVariables">programs.nushell.loadSessionVariables</a> defaults to <code>true</code> from
 <code>home.stateVersion = "26.11"</code>. Nushell loads the Home Manager session
 environment at startup and, when used as a NixOS or nix-darwin module,
@@ -96827,6 +96827,13 @@ to <code>${config.xdg.dataHome}/gradle</code> when
 <code>~/.gradle</code> is not migrated automatically. Move it to the new directory
 before upgrading, or preserve the previous location by setting
 <code>programs.gradle.home = ".gradle"</code>.</p>
+</li>
+<li>
+<p>The default value of <a href="#opt-fonts.fontconfig.configFile._name_.enable">fonts.fontconfig.configFile.<em>name</em>.enable</a>
+changes from <code>false</code> to <code>true</code> from <code>home.stateVersion = "26.11"</code>, matching
+options such as <code>home.file</code> and <code>xdg.configFile</code>. Earlier state versions
+retain the previous default of <code>false</code> and emit an evaluation warning until
+<code>enable</code> is set explicitly.</p>
 </li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
