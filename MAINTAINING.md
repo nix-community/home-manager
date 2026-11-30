@@ -138,17 +138,18 @@ Reference commits:
      ```
      to:
      ```nix
-     inputs.nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
+     inputs.nixpkgs.url = "https://channels.nixos.org/nixpkgs-26.11/nixexprs.tar.zst";
      ```
    - Update the `nixpkgs` input in `docs/flake.nix` to track the matching
-     stable branch (e.g., `github:NixOS/nixpkgs/nixos-26.11`)
+     stable branch (e.g., `github:NixOS/nixpkgs/nixpkgs-26.11`)
    - Run `nix flake update nixpkgs` in the repository root and in `docs/` to
      update `flake.lock` and `docs/flake.lock`
    - Commit the `flake.nix`, `flake.lock`, `docs/flake.nix`, and
      `docs/flake.lock` changes
 
-**Note**: The release branch should track the stable NixOS release channel
-(e.g., `nixos-26.11`), while master continues to track `nixpkgs-unstable`.
+**Note**: The release branch should track the stable cross-platform Nixpkgs
+release channel (e.g., `nixpkgs-26.11`, covering both Linux and Darwin), while
+master continues to track `nixpkgs-unstable`.
 
 #### Step 3.5: On master - Update CI for the New Release Branch
 
