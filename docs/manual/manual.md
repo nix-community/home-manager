@@ -1,6 +1,6 @@
 # Home Manager Manual {#home-manager-manual}
 
-## Version 26.11 (unstable)
+## Version 26.11
 
 
 ```{=include=} preface
