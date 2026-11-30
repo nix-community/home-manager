@@ -2568,7 +2568,7 @@
     github = "typeparameter";
     githubId = 9686215;
     name = "Drew Davis";
-    source = "home-manager";
+    source = "nixpkgs";
   };
   uncenter = {
     email = "uncenter@uncenter.dev";
