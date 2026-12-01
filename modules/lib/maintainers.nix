@@ -356,12 +356,6 @@
     githubId = 298109;
     name = "Lily Foster";
   };
-  lw64 = {
-    name = "Lorenz";
-    github = "lw64";
-    githubId = 80385965;
-    matrix = "@lw64:spline.de";
-  };
   lowlevl = {
     name = "maya_t";
     email = "lowlevl@users.noreply.github.com";
@@ -385,6 +379,12 @@
     email = "lunab08@proton.me";
     github = "miku4k";
     githubId = 89653242;
+  };
+  lw64 = {
+    name = "Lorenz";
+    github = "lw64";
+    githubId = 80385965;
+    matrix = "@lw64:spline.de";
   };
   mager = {
     email = "andreas@mager.eu";
