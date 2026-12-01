@@ -141,6 +141,13 @@ in
       enableZshIntegration = mkShellIntegrationOption (
         lib.hm.shell.mkZshIntegrationOption { inherit config; }
       );
+
+      enableNushellIntegration =
+        mkShellIntegrationOption (lib.hm.shell.mkNushellIntegrationOption { inherit config; })
+        // {
+          default = false;
+          example = true;
+        };
     };
 
   config = lib.mkIf cfg.enable (
@@ -266,6 +273,20 @@ in
           if [[ -r "$GHOSTTY_RESOURCES_DIR"/shell-integration/zsh/ghostty-integration ]]; then
             source "$GHOSTTY_RESOURCES_DIR"/shell-integration/zsh/ghostty-integration
           fi
+        '';
+      })
+
+      (lib.mkIf cfg.enableNushellIntegration {
+        assertions = [
+          {
+            assertion = cfg.package != null;
+            message = "programs.ghostty.enableNushellIntegration cannot be enabled when programs.ghostty.package is null";
+          }
+        ];
+
+        programs.nushell.extraConfig = lib.mkIf (cfg.package != null) ''
+          source ${cfg.package.shell_integration}/nushell/vendor/autoload/ghostty.nu
+          use ghostty *
         '';
       })
     ]
