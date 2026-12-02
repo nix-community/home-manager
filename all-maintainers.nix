@@ -1795,6 +1795,13 @@
     name = "Marijan Petričević";
     source = "nixpkgs";
   };
+  master-hax = {
+    email = "vivek@master-hax.com";
+    github = "master-hax";
+    githubId = 17506434;
+    name = "Vivek Revankar";
+    source = "home-manager";
+  };
   mateusauler = {
     email = "mateus@auler.dev";
     github = "mateusauler";
