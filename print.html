@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-b516c97e.js";
+            window.path_to_searchindex_js = "searchindex-160ad839.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-1962b72a.js"></script>
@@ -82938,6 +82938,35 @@ boolean</p>
 package</p>
 <p><em>Default:</em></p>
 <pre><code class="language-nix">pkgs.openssh
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/ssh-agent.nix">&lt;home-manager/modules/services/ssh-agent.nix&gt;</a></li>
+</ul>
+<h2 id="opt-services.ssh-agent.askpassword.enable"><a class="header" href="#opt-services.ssh-agent.askpassword.enable">services.ssh-agent.askpassword.enable</a></h2>
+<p>Whether to enable askpass integration for the ssh-agent.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">false
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">true
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/ssh-agent.nix">&lt;home-manager/modules/services/ssh-agent.nix&gt;</a></li>
+</ul>
+<h2 id="opt-services.ssh-agent.askpassword.program"><a class="header" href="#opt-services.ssh-agent.askpassword.program">services.ssh-agent.askpassword.program</a></h2>
+<p>Askpass executable for the agent to invoke when a passphrase or PIN is needed.
+See <code>ssh-add(1)</code> for <code>SSH_ASKPASS</code>.</p>
+<p><em>Type:</em>
+absolute path</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">"${pkgs.x11_ssh_askpass}/libexec/x11-ssh-askpass"
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">lib.getExe pkgs.lxqt.lxqt-openssh-askpass
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
