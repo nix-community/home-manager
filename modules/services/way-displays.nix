@@ -90,7 +90,7 @@ in
 
     wayland.windowManager = lib.mapAttrs (_name: _: {
       systemd.variables = lib.mkOptionDefault [ "XDG_VTNR" ];
-    }) options.wayland.windowManager;
+    }) (lib.filterAttrs (_: opt: !lib.isOption opt) options.wayland.windowManager);
 
     xdg.configFile."way-displays/cfg.yaml" = mkIf (cfg.settings != null) {
       source = yaml.generate "way-displays-config.yaml" (mergeSets [
