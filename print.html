@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-ca0428a8.js";
+            window.path_to_searchindex_js = "searchindex-b516c97e.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-1962b72a.js"></script>
@@ -21138,7 +21138,7 @@ absolute path</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="comodoro"><a href="#comodoro" class="header">comodoro</a></h1>
 <h2 id="opt-programs.comodoro.enable"><a class="header" href="#opt-programs.comodoro.enable">programs.comodoro.enable</a></h2>
-<p>Whether to enable Comodoro, a CLI to manage your time.</p>
+<p>Whether to enable Comodoro, a CLI to manage timers.</p>
 <p><em>Type:</em>
 boolean</p>
 <p><em>Default:</em></p>
@@ -21163,12 +21163,31 @@ null or package</p>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/comodoro.nix">&lt;home-manager/modules/programs/comodoro.nix&gt;</a></li>
 </ul>
 <h2 id="opt-programs.comodoro.settings"><a class="header" href="#opt-programs.comodoro.settings">programs.comodoro.settings</a></h2>
-<p>Comodoro configuration.
-See <a href="https://pimalaya.org/comodoro/cli/configuration/">https://pimalaya.org/comodoro/cli/configuration/</a> for supported values.</p>
+<p>Comodoro configuration, a table of named accounts.
+See <a href="https://github.com/pimalaya/comodoro/blob/master/config.sample.toml">https://github.com/pimalaya/comodoro/blob/master/config.sample.toml</a>
+for the annotated field reference.</p>
 <p><em>Type:</em>
 open submodule of (TOML value)</p>
 <p><em>Default:</em></p>
 <pre><code class="language-nix">{ }
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">{
+  accounts.pomodoro = {
+    default = true;
+    cycles = [
+      {
+        name = "Work";
+        duration = 1500;
+      }
+      {
+        name = "Rest";
+        duration = 300;
+      }
+    ];
+  };
+}
+
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
@@ -71552,6 +71571,22 @@ package</p>
 <ul>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/comodoro.nix">&lt;home-manager/modules/services/comodoro.nix&gt;</a></li>
 </ul>
+<h2 id="opt-services.comodoro.account"><a class="header" href="#opt-services.comodoro.account">services.comodoro.account</a></h2>
+<p>Serve the timer of the given account, as named in the <code>accounts</code> table
+of the configuration file. When null, the account marked <code>default</code> is
+served.</p>
+<p><em>Type:</em>
+null or non-empty string</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">null
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">"pomodoro"
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/comodoro.nix">&lt;home-manager/modules/services/comodoro.nix&gt;</a></li>
+</ul>
 <h2 id="opt-services.comodoro.environment"><a class="header" href="#opt-services.comodoro.environment">services.comodoro.environment</a></h2>
 <p>Extra environment variables to be exported in the service.</p>
 <p><em>Type:</em>
@@ -71568,18 +71603,21 @@ attribute set of string</p>
 <ul>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/comodoro.nix">&lt;home-manager/modules/services/comodoro.nix&gt;</a></li>
 </ul>
-<h2 id="opt-services.comodoro.preset"><a class="header" href="#opt-services.comodoro.preset">services.comodoro.preset</a></h2>
-<p>Use configuration from the given preset as defined in the configuration file.</p>
+<h2 id="opt-services.comodoro.transports"><a class="header" href="#opt-services.comodoro.transports">services.comodoro.transports</a></h2>
+<p>Accept requests on the given transports. Naming both serves the same
+timer over both at once. When empty, the transport the account marks as
+default is served.</p>
 <p><em>Type:</em>
-non-empty string</p>
-<p><em>Declared by:</em></p>
-<ul>
-<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/comodoro.nix">&lt;home-manager/modules/services/comodoro.nix&gt;</a></li>
-</ul>
-<h2 id="opt-services.comodoro.protocols"><a class="header" href="#opt-services.comodoro.protocols">services.comodoro.protocols</a></h2>
-<p>Define protocols the server should use to accept requests.</p>
-<p><em>Type:</em>
-non-empty (list of non-empty string)</p>
+list of (one of “socket”, “tcp”)</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">[ ]
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">[
+  "socket"
+  "tcp"
+]
+</code></pre>
 <p><em>Declared by:</em></p>
 <ul>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/comodoro.nix">&lt;home-manager/modules/services/comodoro.nix&gt;</a></li>
