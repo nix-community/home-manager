@@ -341,6 +341,13 @@
     name = "Nick Hu";
     source = "nixpkgs";
   };
+  NicoWeio = {
+    email = "kontakt@nicolaiweitkemper.de";
+    github = "NicoWeio";
+    githubId = 12870528;
+    name = "Nicolai Weitkemper";
+    source = "home-manager";
+  };
   NitroSniper = {
     email = "nitro@ortin.dev";
     github = "NitroSniper";
