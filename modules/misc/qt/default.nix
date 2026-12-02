@@ -25,7 +25,6 @@ let
     kde = [
       kdePackages.kio
       kdePackages.plasma-integration
-      kdePackages.systemsettings
     ];
     lxqt = [
       lxqt.lxqt-qtplugin
@@ -130,10 +129,6 @@ in
                   [
                     "kdePackages"
                     "plasma-integration"
-                  ]
-                  [
-                    "kdePackages"
-                    "systemsettings"
                   ]
                   [
                     "lxqt"
