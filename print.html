@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-5cab88eb.js";
+            window.path_to_searchindex_js = "searchindex-853f8124.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-4d5d67e8.js"></script>
@@ -10288,6 +10288,15 @@ Changed agents are unloaded and loaded again; agents removed from
 the configuration are unloaded and their plist files are removed.
 Home Manager skips removal if a plist file was modified outside
 Home Manager.</p>
+<p>When used with nix-darwin, agents default to its selected CA bundle,
+including its filtered fallback when available, if neither
+<code>NIX_SSL_CERT_FILE</code> nor <code>SSL_CERT_FILE</code> is set in the agent’s
+environment. Explicit values, including empty values, are preserved.</p>
+<p>Standalone Home Manager uses <code>/etc/ssl/certs/ca-certificates.crt</code>
+if present, falling back to the <code>cacert</code> package from its Nixpkgs input
+only when the system bundle is missing. An inaccessible or invalid
+system bundle does not trigger a fallback. This only sets the agents’
+environment; it does not install or modify system certificates.</p>
 <p>Each agent’s <code>config</code> contains the job properties described in
 <code>launchd.plist(5)</code>. Unless overridden with <code>config.Label</code>,
 the job label is <code>org.nix-community.home.&lt;name&gt;</code>, where <code>&lt;name&gt;</code> is
@@ -96536,6 +96545,21 @@ section is therefore not final.</p>
 <p><a id="sec-release-27.05-highlights"></a></p>
 <h2 id="highlights"><a class="header" href="#highlights">Highlights</a></h2>
 <p>This release has the following notable changes:</p>
+<ul>
+<li>When Home Manager is used as a nix-darwin module, launchd agents now use
+nix-darwin’s selected CA bundle when neither <code>NIX_SSL_CERT_FILE</code>
+nor <code>SSL_CERT_FILE</code> is already set in their environment. This lets programs
+honoring that variable use the managed CA bundle instead of a potentially
+outdated default-profile bundle. Explicit values, including empty values,
+remain unchanged. Standalone Home Manager agents now prefer
+<code>/etc/ssl/certs/ca-certificates.crt</code>, falling back to the <code>cacert</code> package
+from Home Manager’s Nixpkgs input only when the system bundle is missing.
+Inaccessible or invalid system bundles do not trigger fallback, and system
+certificates are not modified. When nix-darwin exposes a filtered fallback
+bundle through <code>security.pki.environment</code>, Home Manager also uses it when
+system certificate installation is disabled. Older nix-darwin versions
+without a configured <code>NIX_SSL_CERT_FILE</code> remain unaffected.</li>
+</ul>
 <p><a id="sec-release-27.05-state-version-changes"></a></p>
 <h2 id="state-version-changes"><a class="header" href="#state-version-changes">State Version Changes</a></h2>
 <p>The state version in this release includes the changes below. These

@@ -35,7 +35,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-5cab88eb.js";
+            window.path_to_searchindex_js = "../../searchindex-853f8124.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-4d5d67e8.js"></script>
@@ -199,6 +199,15 @@ Changed agents are unloaded and loaded again; agents removed from
 the configuration are unloaded and their plist files are removed.
 Home Manager skips removal if a plist file was modified outside
 Home Manager.</p>
+<p>When used with nix-darwin, agents default to its selected CA bundle,
+including its filtered fallback when available, if neither
+<code>NIX_SSL_CERT_FILE</code> nor <code>SSL_CERT_FILE</code> is set in the agent’s
+environment. Explicit values, including empty values, are preserved.</p>
+<p>Standalone Home Manager uses <code>/etc/ssl/certs/ca-certificates.crt</code>
+if present, falling back to the <code>cacert</code> package from its Nixpkgs input
+only when the system bundle is missing. An inaccessible or invalid
+system bundle does not trigger a fallback. This only sets the agents’
+environment; it does not install or modify system certificates.</p>
 <p>Each agent’s <code>config</code> contains the job properties described in
 <code>launchd.plist(5)</code>. Unless overridden with <code>config.Label</code>,
 the job label is <code>org.nix-community.home.&lt;name&gt;</code>, where <code>&lt;name&gt;</code> is
