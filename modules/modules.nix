@@ -77,6 +77,8 @@ let
         [
           ./programs/bash.nix
           ./programs/autojump.nix # Dependency of bash module
+          ./programs/fish.nix
+          ./programs/man # Dependency of fish module
           ./programs/zsh
           ./programs/ion.nix
           ./programs/nushell.nix
