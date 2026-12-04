@@ -376,7 +376,7 @@ in
         # This is needed because codex will convert the symlinked plugin directory into
         # an actual directory (which will not be overwritten by home-manager)
         activation.cleanCodexPluginCache = lib.mkIf (cfg.plugins != [ ]) (
-          lib.hm.dag.entryBefore [ "linkGeneration" ] (
+          lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ] (
             lib.concatStrings [
               (lib.concatMapStringsSep "\n" (
                 entry:
@@ -386,7 +386,7 @@ in
                 ''
                   path="$HOME"/${cachePath}
                   if [ -d "$path" ] && [ ! -L "$path" ]; then
-                    rm -rf "$path"
+                    run rm -rf "$path"
                   fi
                 ''
               ) staticPluginEntries)
@@ -396,7 +396,7 @@ in
                   relativePath="''${plugin#${derivedPluginBundle}/cache/}"
                   path="$HOME"/${lib.escapeShellArg "${pluginsCacheDir}/${pluginsMarketplaceName}"}/"$relativePath"
                   if [ -d "$path" ] && [ ! -L "$path" ]; then
-                    rm -rf "$path"
+                    run rm -rf "$path"
                   fi
                 done
               '')

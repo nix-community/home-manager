@@ -16,6 +16,11 @@
   codex-mcp-integration = ./mcp-integration.nix;
   codex-mcp-integration-with-override = ./mcp-integration-with-override.nix;
   codex-plugins = ./plugins.nix;
+  codex-plugins-cleanup = ./plugins-cleanup.nix;
+  codex-plugins-cleanup-xdg = {
+    imports = [ ./plugins-cleanup.nix ];
+    home.preferXdgDirectories = true;
+  };
   codex-profiles-legacy-old-version = ./profiles-legacy-old-version.nix;
   codex-profiles-legacy-warning = ./profiles-legacy-warning.nix;
   codex-profiles = ./profiles.nix;
