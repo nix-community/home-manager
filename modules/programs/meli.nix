@@ -51,8 +51,7 @@ let
       type = "auto";
       username = account.userName;
       password = {
-        type = "command_eval";
-        value = lib.strings.concatStringsSep " " account.passwordCommand;
+        command = lib.strings.concatStringsSep " " account.passwordCommand;
       };
     };
     security = {
