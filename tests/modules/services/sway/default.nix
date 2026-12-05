@@ -8,6 +8,7 @@ lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
   sway-followmouse = ./sway-followmouse.nix;
   sway-followmouse-legacy = ./sway-followmouse-legacy.nix;
   sway-check-config = ./sway-check-config.nix;
+  sway-config-file = ./sway-config-file.nix;
   sway-settings = ./sway-settings.nix;
   sway-modules = ./sway-modules.nix;
   sway-no-xwayland = ./sway-no-xwayland.nix;
@@ -16,6 +17,8 @@ lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
   sway-post-2003 = ./sway-post-2003.nix;
   sway-systemd-autostart = ./sway-systemd-autostart.nix;
   sway-systemd-variables = ./sway-systemd-variables.nix;
+  sway-upstream-defaults = ./sway-upstream-defaults.nix;
+  sway-upstream-defaults-null-package = ./sway-upstream-defaults-null-package.nix;
   sway-workspace-default = ./sway-workspace-default.nix;
   sway-workspace-output = ./sway-workspace-output.nix;
   swaynag-example-settings = ./swaynag-example-settings.nix;

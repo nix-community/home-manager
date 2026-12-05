@@ -18,6 +18,8 @@ let
 
   cfg = config.wayland.windowManager.sway;
 
+  useUpstreamDefaults = lib.versionAtLeast config.home.stateVersion "27.05";
+
   commonOptions = import ./lib/options.nix {
     inherit
       config
@@ -413,30 +415,38 @@ let
   outputStr = moduleStr "output";
   seatStr = moduleStr "seat";
 
-  variables = concatStringsSep " " cfg.systemd.variables;
-  extraCommands = concatStringsSep " && " cfg.systemd.extraCommands;
+  variables = concatStringsSep " \\\n    " cfg.systemd.variables;
+  extraCommands = concatStringsSep " && \\\n  " cfg.systemd.extraCommands;
   systemdActivation =
     {
-      broker = ''exec "systemctl --user import-environment ${variables}; ${extraCommands}"'';
-      dbus = ''exec "${pkgs.dbus}/bin/dbus-update-activation-environment --systemd ${variables}; ${extraCommands}"'';
+      broker = ''
+        "systemctl --user import-environment \
+            ${variables}; \
+          ${extraCommands}"'';
+      dbus = ''
+        "${pkgs.dbus}/bin/dbus-update-activation-environment --systemd \
+            ${variables}; \
+          ${extraCommands}"'';
     }
     .${cfg.systemd.dbusImplementation};
 
-  configFile = pkgs.writeTextFile {
-    name = "sway.conf";
-
-    # Sway always does some init, see https://github.com/swaywm/sway/issues/4691
-    checkPhase = lib.optionalString cfg.checkConfig ''
+  checkedConfigFile = pkgs.runCommand "sway.conf" { } ''
+    cp ${cfg.configFile} $out
+    ${lib.optionalString cfg.checkConfig ''
+      # Sway always does some init, see https://github.com/swaywm/sway/issues/4691
       export DBUS_SESSION_BUS_ADDRESS=/dev/null
       export XDG_RUNTIME_DIR=$(mktemp -d)
-      ${pkgs.xvfb-run}/bin/xvfb-run ${cfg.package}/bin/sway --config "$target" --validate --unsupported-gpu || {
+      ${pkgs.xvfb-run}/bin/xvfb-run ${cfg.package}/bin/sway --config "$out" --validate --unsupported-gpu || {
         echo "Checking the sway config file failed. Normally, this happens because there are errors in the config file."
         echo "But the check can also fail if the sway config file has dependencies on configuration that is not available in the Nix build sandbox (e.g. custom keyboard layouts defined in the NixOS configuration; background images in the user's home directory)."
         echo "In that case, it may be necessary to set 'wayland.windowManager.sway.checkConfig = false;'."
         exit 1
       }
-    '';
+    ''}
+  '';
 
+  generatedConfigFile = pkgs.writeTextFile {
+    name = "sway.conf";
     text = concatStringsSep "\n" (
       (optional (cfg.extraConfigEarly != "") cfg.extraConfigEarly)
       ++ (optional (cfg.settings != { }) (lib.hm.generators.toSwayConf cfg.settings))
@@ -496,8 +506,6 @@ let
         else
           [ ]
       )
-      ++ (optional cfg.systemd.enable systemdActivation)
-      ++ (optional (!cfg.xwayland) "xwayland disable")
       ++ [ cfg.extraConfig ]
     );
   };
@@ -696,8 +704,24 @@ in
 
     config = mkOption {
       type = types.nullOr configModule;
-      default = { };
-      description = "Sway configuration options.";
+      default = if useUpstreamDefaults then null else { };
+      defaultText = lib.literalExpression ''
+        if lib.versionAtLeast config.home.stateVersion "27.05" then null else { }
+      '';
+      description = ''
+        Sway configuration options.
+
+        This option is deprecated, use
+        {option}`wayland.windowManager.sway.settings` instead and set this
+        option to `null`.
+      '';
+    };
+
+    enableDefaultConfig = mkOption {
+      type = types.bool;
+      default = useUpstreamDefaults;
+      defaultText = lib.literalExpression ''lib.versionAtLeast config.home.stateVersion "27.05"'';
+      description = "Whether to enable including sway's default config from the {option}`package`.";
     };
 
     checkConfig = mkOption {
@@ -710,13 +734,42 @@ in
     extraConfig = mkOption {
       type = types.lines;
       default = "";
-      description = "Extra configuration lines to add to ~/.config/sway/config.";
+      description = ''
+        Extra configuration lines to add to {file}`~/.config/sway/config`.
+
+        This option is deprecated, use
+        {option}`wayland.windowManager.sway.settings` instead.
+      '';
     };
 
     extraConfigEarly = mkOption {
       type = types.lines;
       default = "";
-      description = "Like extraConfig, except lines are added to ~/.config/sway/config before all other configuration.";
+      description = ''
+        Like {option}`wayland.windowManager.sway.extraConfig`, except lines
+        are added to {file}`~/.config/sway/config` before all other
+        configuration.
+
+        This option is deprecated, use
+        {option}`wayland.windowManager.sway.settings` instead.
+      '';
+    };
+
+    configFile = mkOption {
+      type = types.path;
+      default = generatedConfigFile;
+      defaultText = lib.literalMD "generated from {option}`wayland.windowManager.sway.settings`";
+      example = lib.literalExpression "./sway.conf";
+      description = ''
+        The sway configuration file to use as {file}`~/.config/sway/config`.
+        It is validated when {option}`wayland.windowManager.sway.checkConfig`
+        is enabled.
+
+        Setting it replaces the generated configuration, so the other
+        configuration options, including the activation of
+        {file}`sway-session.target` from
+        {option}`wayland.windowManager.sway.systemd.enable`, have no effect.
+      '';
     };
   };
 
@@ -731,10 +784,39 @@ in
           }
         ];
 
+        warnings =
+          optional (cfg.config != null) ''
+            The option `wayland.windowManager.sway.config' is deprecated, use
+            `wayland.windowManager.sway.settings' instead and set
+            `wayland.windowManager.sway.config = null' to silence this warning.
+            Set `wayland.windowManager.sway.enableDefaultConfig = true' as
+            well to start from the default configuration shipped with sway.''
+          ++
+            map
+              (name: ''
+                The option `wayland.windowManager.sway.${name}' is deprecated, use
+                `wayland.windowManager.sway.settings' instead.'')
+              (
+                optional (cfg.extraConfigEarly != "") "extraConfigEarly"
+                ++ optional (cfg.extraConfig != "") "extraConfig"
+              );
+
+        wayland.windowManager.sway.settings = lib.mkMerge [
+          (mkIf (cfg.enableDefaultConfig && cfg.package != null) {
+            include = [ "${cfg.package}/etc/sway/config" ];
+          })
+          (mkIf cfg.systemd.enable {
+            exec = [ systemdActivation ];
+          })
+          (mkIf (!cfg.xwayland) {
+            xwayland = "disable";
+          })
+        ];
+
         home.packages = optional (cfg.package != null) cfg.package ++ optional cfg.xwayland pkgs.xwayland;
 
         xdg.configFile."sway/config" = {
-          source = configFile;
+          source = checkedConfigFile;
           onChange = lib.optionalString (cfg.package != null) ''
             swaySocket="''${XDG_RUNTIME_DIR:-/run/user/$UID}/sway-ipc.$UID.$(${pkgs.procps}/bin/pgrep --uid $UID -x sway || true).sock"
             if [ -S "$swaySocket" ]; then

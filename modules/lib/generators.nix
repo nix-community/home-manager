@@ -785,9 +785,15 @@ in
       includeSettings = lib.filterAttrs (key: _: key == "include") v;
       otherSettings = lib.filterAttrs (key: _: key != "set" && key != "include") v;
     in
-    lib.optionalString (setSettings != { }) (toSwayConf' { } setSettings)
-    + lib.optionalString (includeSettings != { }) (toSwayConf' { } includeSettings)
-    + lib.optionalString (otherSettings != { }) (toSwayConf' { } otherSettings);
+    lib.concatStringsSep "\n" (
+      map (toSwayConf' { }) (
+        lib.filter (section: section != { }) [
+          includeSettings
+          setSettings
+          otherSettings
+        ]
+      )
+    );
 
   toHyprconf =
     {

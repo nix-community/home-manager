@@ -11,6 +11,8 @@ let
 
 in
 {
+  imports = [ ./deprecated-config-warning.nix ];
+
   wayland.windowManager.sway = {
     enable = true;
     package = config.lib.test.mkStubPackage { outPath = "@sway@"; };

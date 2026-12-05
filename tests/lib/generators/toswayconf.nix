@@ -58,7 +58,7 @@ in
         toSwayConf {
           z = "1";
           include = "/etc/sway/config";
-        } == "include  /etc/sway/config\nz  1\n";
+        } == "include  /etc/sway/config\n\nz  1\n";
       message = "String include must appear before other settings.";
     }
     {

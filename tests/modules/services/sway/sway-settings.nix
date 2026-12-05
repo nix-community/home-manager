@@ -8,11 +8,12 @@ let
   font = "DeepMind Sans 10";
 in
 {
+  home.stateVersion = "27.05";
+
   wayland.windowManager.sway = {
     enable = true;
     package = config.lib.test.mkStubPackage { outPath = "@sway@"; };
     checkConfig = false;
-    config = null;
 
     settings = {
       bar = {

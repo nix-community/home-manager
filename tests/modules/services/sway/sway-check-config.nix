@@ -6,6 +6,8 @@
 }:
 
 lib.mkIf config.test.enableBig {
+  home.stateVersion = "27.05";
+
   wayland.windowManager.sway = {
     enable = true;
     checkConfig = true;

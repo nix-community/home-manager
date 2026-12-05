@@ -1,11 +1,13 @@
-set  {
-  $mod  Mod4
-  $term  foot
-}
 include  {
   /etc/sway/config.d/*
   ~/.config/sway/local
 }
+
+set  {
+  $mod  Mod4
+  $term  foot
+}
+
 a_before  value
 bar  {
   colors  {
