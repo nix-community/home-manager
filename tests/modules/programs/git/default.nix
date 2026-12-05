@@ -4,6 +4,7 @@
   git-with-msmtp = ./git-with-msmtp.nix;
   git-with-allowed-signers = ./git-with-allowed-signers.nix;
   git-with-signing-key-id = ./git-with-signing-key-id.nix;
+  git-with-ssh-package-signer = ./git-with-ssh-package-signer.nix;
   git-without-signing-key-id = ./git-without-signing-key-id.nix;
   git-without-signing-key-id-current = ./git-without-signing-key-id-current.nix;
   git-without-signing = ./git-without-signing.nix;

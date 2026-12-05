@@ -441,7 +441,11 @@ in
               let
                 defaultSigners = {
                   openpgp = lib.getExe config.programs.gpg.package;
-                  ssh = lib.getExe' pkgs.openssh "ssh-keygen";
+                  ssh =
+                    if config.programs.ssh.enable && config.programs.ssh.package != null then
+                      lib.getExe' config.programs.ssh.package "ssh-keygen"
+                    else
+                      lib.getExe' pkgs.openssh "ssh-keygen";
                   x509 = lib.getExe' config.programs.gpg.package "gpgsm";
                 };
               in
