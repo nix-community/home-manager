@@ -100,8 +100,10 @@ in
           A list is preferred, each element being one argument.
 
           A string keeps its platform-specific meaning: on Linux it is command
-          line text that systemd splits into arguments, on Darwin it is passed
-          to nh as a single argument.
+          line text that systemd splits into arguments, on Darwin it is split
+          on literal spaces into separate arguments. Quotes and shell operators
+          are not interpreted during the Darwin split; use the list form for
+          arguments containing spaces.
 
           See `nh clean all --help` for more information.
         '';
@@ -183,7 +185,7 @@ in
           if builtins.isList cfg.clean.extraArgs then
             cfg.clean.extraArgs
           else
-            lib.optional (cfg.clean.extraArgs != "") cfg.clean.extraArgs
+            lib.filter (s: s != "") (lib.splitString " " cfg.clean.extraArgs)
         );
         StartCalendarInterval = lib.hm.darwin.mkCalendarInterval cfg.clean.dates;
         # launchd starts agents with a minimal PATH that has no `nix`, which
