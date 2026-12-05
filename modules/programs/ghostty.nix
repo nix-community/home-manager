@@ -145,8 +145,11 @@ in
       enableNushellIntegration =
         mkShellIntegrationOption (lib.hm.shell.mkNushellIntegrationOption { inherit config; })
         // {
-          default = false;
-          example = true;
+          default =
+            config.home.shell.enableNushellIntegration
+            && cfg.package != null
+            && lib.versionAtLeast (lib.getVersion cfg.package) "1.5.0";
+          defaultText = lib.literalMD "`home.shell.enableNushellIntegration` if `programs.ghostty.package` is at least 1.5.0";
         };
     };
 
