@@ -345,11 +345,14 @@ in
                 {
                   name,
                   gitIntegrationOption ? [ "enableGitIntegration" ],
+                  condition ? true,
                 }:
                 {
                   name = "programs.${name}.${lib.concatStringsSep "." gitIntegrationOption}";
                   value =
-                    config.programs.${name}.enable && lib.getAttrFromPath gitIntegrationOption config.programs.${name};
+                    condition
+                    && config.programs.${name}.enable
+                    && lib.getAttrFromPath gitIntegrationOption config.programs.${name};
                 };
               enabled = builtins.filter (x: x.value) (
                 map configOf [
@@ -362,6 +365,8 @@ in
                       "git"
                       "enable"
                     ];
+                    # Difftool mode leaves `git diff` untouched.
+                    condition = config.programs.difftastic.git.mode != "difftool";
                   }
                   { name = "patdiff"; }
                   { name = "riff"; }
