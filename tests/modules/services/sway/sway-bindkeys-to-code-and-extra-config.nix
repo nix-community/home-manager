@@ -1,6 +1,13 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
+  imports = [ ./deprecated-config-warning.nix ];
+
   wayland.windowManager.sway = {
     enable = true;
     package = config.lib.test.mkStubPackage { outPath = "@sway@"; };
@@ -15,6 +22,15 @@
       exec_always pkill flashfocus; flasfocus &
     '';
   };
+
+  test.asserts.warnings.expected = lib.mkAfter [
+    ''
+      The option `wayland.windowManager.sway.extraConfigEarly' is deprecated, use
+      `wayland.windowManager.sway.settings' instead.''
+    ''
+      The option `wayland.windowManager.sway.extraConfig' is deprecated, use
+      `wayland.windowManager.sway.settings' instead.''
+  ];
 
   nmt.script = ''
     assertFileExists home-files/.config/sway/config
