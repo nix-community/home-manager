@@ -47,7 +47,11 @@ in
     backup=local-backup
     serviceFile=$serviceFiles/restic-backups-"$backup".service
     assertFileRegex $serviceFile "Environment=RESTIC_REPOSITORY=/mnt/backup-hdd"
-    assertFileRegex $serviceFile "Environment=RESTIC_PASSWORD_FILE"
+    assertFileContains $serviceFile "Environment=RESTIC_PASSWORD_FILE='\$HOME/secrets/toto'"
+
+    helperScript=home-path/bin/restic-"$backup"
+    assertFileExists $helperScript
+    assertFileContains $helperScript 'RESTIC_PASSWORD_FILE="$HOME/secrets/toto"'
 
     backup=remote-backup
     serviceFile=$serviceFiles/restic-backups-"$backup".service
