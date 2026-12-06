@@ -10,7 +10,10 @@ let
   cfg = config.programs.senpai;
 
   configDir =
-    if pkgs.stdenv.hostPlatform.isDarwin then "Library/Application Support" else config.xdg.configHome;
+    if pkgs.stdenv.hostPlatform.isDarwin && !config.xdg.enable then
+      "Library/Application Support"
+    else
+      config.xdg.configHome;
 
 in
 {
@@ -82,8 +85,11 @@ in
         password = "verysecurepassword";
       };
       description = ''
-        Configuration for senpai. For a complete list of options, see
-        {manpage}`senpai(5)`.
+        Configuration written to
+        {file}`$XDG_CONFIG_HOME/senpai/senpai.scfg` on Linux or on Darwin if
+        [](#opt-xdg.enable) is set, otherwise
+        {file}`~/Library/Application Support/senpai/senpai.scfg`. For a
+        complete list of options, see {manpage}`senpai(5)`.
       '';
     };
   };
