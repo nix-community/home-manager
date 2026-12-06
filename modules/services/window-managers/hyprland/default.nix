@@ -265,6 +265,15 @@ in
           - `WAYLAND_DISPLAY`
           - `XDG_CURRENT_DESKTOP`
           - `XDG_SESSION_TYPE`
+
+          ::: {.note}
+          Disable this option when Hyprland is started through UWSM, for
+          example with the NixOS option {option}`programs.hyprland.withUWSM`.
+          UWSM manages the session targets and the environment itself. The
+          startup commands stop {file}`hyprland-session.target`, which
+          propagates the stop to `graphical-session.target` and ends the
+          UWSM session right after Hyprland starts.
+          :::
         '';
       };
 
