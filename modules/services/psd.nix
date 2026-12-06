@@ -103,7 +103,7 @@ in
           psd = {
             Unit = {
               Description = "Profile-sync-daemon";
-              Wants = [ "psd-resync.service" ];
+              Wants = [ "psd-resync.timer" ];
               RequiresMountsFor = [ "/home/" ];
               After = "winbindd.service";
             };
@@ -111,6 +111,10 @@ in
               Type = "oneshot";
               RemainAfterExit = "yes";
               ExecStart = "${exe} startup";
+              # Run the initial resync from this unit so that the fuse-overlayfs
+              # processes spawned by psd stay in the cgroup of a unit that
+              # remains active, instead of being killed when a oneshot exits.
+              ExecStartPost = "${exe} resync";
               ExecStop = "${exe} unsync";
               Environment = [
                 "LAUNCHED_BY_SYSTEMD=1"
@@ -126,16 +130,15 @@ in
             Unit = {
               Description = "Timed profile resync";
               After = [ "psd.service" ];
-              Wants = [ "psd-resync.timer" ];
-              PartOf = [ "psd.service" ];
+              BindsTo = [ "psd.service" ];
             };
             Service = {
               Type = "oneshot";
               ExecStart = "${exe} resync";
-              Environment = [ "PATH=$PATH:${envPath}" ];
-            };
-            Install = {
-              WantedBy = [ "default.target" ];
+              Environment = [
+                "LAUNCHED_BY_SYSTEMD=1"
+                "PATH=$PATH:${envPath}"
+              ];
             };
           };
         };
@@ -143,12 +146,10 @@ in
       timers.psd-resync = {
         Unit = {
           Description = "Timer for Profile-sync-daemon";
-          PartOf = [
-            "psd-resync.service"
-            "psd.service"
-          ];
+          PartOf = [ "psd.service" ];
         };
         Timer = {
+          OnActiveSec = cfg.resyncTimer;
           OnUnitActiveSec = cfg.resyncTimer;
         };
       };
