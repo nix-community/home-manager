@@ -337,8 +337,10 @@ let
     ) cfg.shellAbbrs
   );
 
+  escapeFishArg = arg: "'" + lib.escape [ "\\" "'" ] (toString arg) + "'";
+
   aliasesStr = lib.concatStringsSep "\n" (
-    lib.mapAttrsToList (k: v: "alias ${k} ${lib.escapeShellArg v}") cfg.shellAliases
+    lib.mapAttrsToList (k: v: "alias ${k} ${escapeFishArg v}") cfg.shellAliases
   );
 
   filteredBinds = lib.filterAttrs (_: { enable, ... }: enable) cfg.binds;
