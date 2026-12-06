@@ -7,6 +7,7 @@ in
 
     shellAliases = {
       jjlr = "jj log -r 'all()'";
+      ls = "pls";
     };
   };
 
@@ -15,6 +16,8 @@ in
     script = ''
       assertFileContains home-files/.config/fish/config.fish \
         "${expectedAlias}"
+      assertFileContains home-files/.config/fish/config.fish \
+        "alias ls pls"
     '';
   };
 }
