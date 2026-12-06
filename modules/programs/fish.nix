@@ -337,7 +337,15 @@ let
     ) cfg.shellAbbrs
   );
 
-  escapeFishArg = arg: "'" + lib.escape [ "\\" "'" ] (toString arg) + "'";
+  escapeFishArg =
+    arg:
+    let
+      string = toString arg;
+    in
+    if lib.match "[[:alnum:],._+:@%/-]+" string == null then
+      "'" + lib.escape [ "\\" "'" ] string + "'"
+    else
+      string;
 
   aliasesStr = lib.concatStringsSep "\n" (
     lib.mapAttrsToList (k: v: "alias ${k} ${escapeFishArg v}") cfg.shellAliases
