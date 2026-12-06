@@ -137,7 +137,10 @@ in
 
       xdg.configFile."eza/theme.yml" = lib.mkIf (cfg.theme != { }) {
         source =
-          if lib.types.path.check cfg.theme then cfg.theme else yamlFormat.generate "eza-theme" cfg.theme;
+          if lib.hm.strings.isPathLike cfg.theme then
+            cfg.theme
+          else
+            yamlFormat.generate "eza-theme" cfg.theme;
       };
 
       programs.bash.shellAliases = optionsAlias // optionalAttrs cfg.enableBashIntegration aliases;
