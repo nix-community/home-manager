@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-853f8124.js";
+            window.path_to_searchindex_js = "searchindex-110274cb.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-4d5d67e8.js"></script>
+        <script src="toc-3f434136.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -12571,6 +12571,7 @@ string</p>
 <li><a href="#opencode">opencode</a></li>
 <li><a href="#openstackclient">openstackclient</a></li>
 <li><a href="#opkssh">opkssh</a></li>
+<li><a href="#ov">ov</a></li>
 <li><a href="#oyui">oyui</a></li>
 <li><a href="#pandoc">pandoc</a></li>
 <li><a href="#papis">papis</a></li>
@@ -48573,6 +48574,69 @@ providers = [
 <p><em>Declared by:</em></p>
 <ul>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/opkssh.nix">&lt;home-manager/modules/programs/opkssh.nix&gt;</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="ov"><a href="#ov" class="header">ov</a></h1>
+<h2 id="opt-programs.ov.enable"><a class="header" href="#opt-programs.ov.enable">programs.ov.enable</a></h2>
+<p>Whether to enable ov, a feature-rich terminal pager.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">false
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">true
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/ov.nix">&lt;home-manager/modules/programs/ov.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.ov.package"><a class="header" href="#opt-programs.ov.package">programs.ov.package</a></h2>
+<p>The ov package to use.</p>
+<p><em>Type:</em>
+null or package</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">pkgs.ov
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/ov.nix">&lt;home-manager/modules/programs/ov.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.ov.settings"><a class="header" href="#opt-programs.ov.settings">programs.ov.settings</a></h2>
+<p>Configuration written to <code>$XDG_CONFIG_HOME/ov/config.yaml</code>.
+See <a href="https://github.com/noborus/ov/blob/master/ov.yaml">https://github.com/noborus/ov/blob/master/ov.yaml</a> for supported
+options.</p>
+<p><em>Type:</em>
+YAML 1.1 value</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">{ }
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">{
+  General = {
+    Prompt = {
+      Normal = {
+        ShowFilename = false;
+      };
+    };
+    TabWidth = 4;
+  };
+  KeyBind = {
+    delimiter = [
+      "ctrl+d"
+    ];
+    page_half_down = [
+      "d"
+    ];
+    page_half_up = [
+      "u"
+    ];
+  };
+}
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/ov.nix">&lt;home-manager/modules/programs/ov.nix&gt;</a></li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="oyui"><a href="#oyui" class="header">oyui</a></h1>
