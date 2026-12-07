@@ -2231,6 +2231,13 @@
     name = "prescientmoon";
     source = "home-manager";
   };
+  ps1ph3r = {
+    email = "81748286+ps1ph3r@users.noreply.github.com";
+    github = "ps1ph3r";
+    githubId = 81748286;
+    name = "ps1ph3r";
+    source = "home-manager";
+  };
   qacow37 = {
     email = "daily.cow37@proton.me";
     github = "qacow37";
