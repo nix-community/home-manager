@@ -259,6 +259,8 @@ let
 
       service_path=${lib.escapeShellArg servicePath}
       service_opencode_bin=${lib.escapeShellArg serviceOpencodeBin}
+      chmod=${lib.escapeShellArg (lib.getExe' pkgs.coreutils "chmod")}
+      readlink=${lib.escapeShellArg (lib.getExe' pkgs.coreutils "readlink")}
       sha256sum=${lib.escapeShellArg (lib.getExe' pkgs.coreutils "sha256sum")}
 
       service_file_hash() {
@@ -302,6 +304,16 @@ let
         exit 0
       fi
 
+      # The merger copies an existing file's mode onto its candidate. Make the
+      # target private first so secrets are never written to a public file.
+      # Let the merger report the error when the target resolves into the store.
+      if [[ ! -v DRY_RUN && -f "$service_path" ]]; then
+        service_target="$("$readlink" -f -- "$service_path" 2>/dev/null || printf '%s' "$service_path")"
+        if [[ "$service_target" != ${lib.escapeShellArg builtins.storeDir}/* ]]; then
+          "$chmod" 600 -- "$service_path"
+        fi
+      fi
+
       ${lib.optionalString (serviceDisabled != true && serviceCfg.restartOnChange) ''
         if [[ ! -v DRY_RUN ]]; then
           service_before_hash="$(service_file_hash)"
@@ -310,13 +322,11 @@ let
 
       ${serviceMerger}
 
-      if [[ ! -v DRY_RUN && -e "$service_path" ]]; then
-        run chmod 600 -- "$service_path"
-      fi
-
       ${lib.optionalString (serviceDisabled == true) ''
         if [[ -v DRY_RUN ]]; then
           verboseEcho "Would stop the OpenCode background service because settings.disabled is true."
+        elif ! command -v "$service_opencode_bin" >/dev/null 2>&1; then
+          warnEcho "programs.opencode.service: could not find '$service_opencode_bin'; skipping stop."
         else
           verboseEcho "Stopping the OpenCode background service because settings.disabled is true."
           run "$service_opencode_bin" service stop
@@ -557,6 +567,9 @@ in
           to `true` to stop a running service and make the OpenCode CLI run
           standalone.
 
+          When {option}`programs.opencode.package` is `null`, activation uses
+          `opencode` from `PATH` instead of a store path.
+
           When `settings`, `passwordFile`, and `environmentFile` are all
           empty, this option does nothing.
 
@@ -646,16 +659,14 @@ in
       settings = mkOption {
         inherit (jsonFormat) type;
         default = { };
-        example = literalExpression ''
-          {
-            hostname = "0.0.0.0";
-            port = 4096;
-            cors = [ "https://example.com" ];
-            env = {
-              OPENCODE_LOG_LEVEL = "debug";
-            };
-          }
-        '';
+        example = {
+          hostname = "0.0.0.0";
+          port = 4096;
+          cors = [ "https://example.com" ];
+          env = {
+            OPENCODE_LOG_LEVEL = "debug";
+          };
+        };
         description = ''
           Settings merged into the shared OpenCode background service
           configuration at {file}`$XDG_CONFIG_HOME/opencode/service.json`.
@@ -1011,6 +1022,8 @@ in
         assertion = !serviceCfg.enable || isOpenCode2;
         message = "`programs.opencode.service` requires OpenCode 2 or later";
       }
+    ]
+    ++ lib.optionals serviceCfg.enable [
       {
         assertion = !(serviceCfg.settings ? password);
         message = "`programs.opencode.service.settings.password` is not supported; use `programs.opencode.service.passwordFile` to keep the password out of the Nix store";
@@ -1111,20 +1124,34 @@ in
           programs.opencode.package.
         ''
       ]
-      ++ lib.optionals (serviceCfg.enable && lib.isStorePath serviceCfg.passwordFile) [
-        ''
-          programs.opencode.service.passwordFile points into the Nix store.
-          The password is world-readable there; use a secret manager path
-          instead.
-        ''
-      ]
-      ++ lib.optionals (serviceCfg.enable && lib.isStorePath serviceCfg.environmentFile) [
-        ''
-          programs.opencode.service.environmentFile points into the Nix store.
-          Its values are world-readable there; use a secret manager path
-          instead.
-        ''
-      ];
+      ++
+        lib.optionals
+          (
+            serviceCfg.enable
+            && serviceCfg.passwordFile != null
+            && lib.hasPrefix "${builtins.storeDir}/" serviceCfg.passwordFile
+          )
+          [
+            ''
+              programs.opencode.service.passwordFile points into the Nix store.
+              The password is world-readable there; use a secret manager path
+              instead.
+            ''
+          ]
+      ++
+        lib.optionals
+          (
+            serviceCfg.enable
+            && serviceCfg.environmentFile != null
+            && lib.hasPrefix "${builtins.storeDir}/" serviceCfg.environmentFile
+          )
+          [
+            ''
+              programs.opencode.service.environmentFile points into the Nix store.
+              Its values are world-readable there; use a secret manager path
+              instead.
+            ''
+          ];
 
     home = {
       packages = mkIf (packageWithExtraPackages != null) [ packageWithExtraPackages ];

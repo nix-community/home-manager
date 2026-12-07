@@ -1,15 +1,8 @@
-{
-  config,
-  pkgs,
-  ...
-}:
-let
-  testOpencode = import ./service-test-opencode.nix { inherit pkgs; };
-in
+{ config, ... }:
+
 {
   programs.opencode = {
     enable = true;
-    package = testOpencode;
     service.enable = true;
   };
 

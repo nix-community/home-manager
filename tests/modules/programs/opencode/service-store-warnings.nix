@@ -1,4 +1,4 @@
-{ config, ... }:
+_:
 
 let
   passwordFile = builtins.toFile "opencode-password" "secret";
@@ -7,14 +7,11 @@ in
 {
   programs.opencode = {
     enable = true;
-    package = config.lib.test.mkStubPackage {
-      name = "opencode";
-      version = "2.1.1";
-    };
 
     service = {
       enable = true;
-      inherit passwordFile environmentFile;
+      passwordFile = toString passwordFile;
+      environmentFile = toString environmentFile;
     };
   };
 
