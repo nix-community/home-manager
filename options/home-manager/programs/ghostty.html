@@ -35,7 +35,7 @@
             const path_to_root = "../../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../../searchindex-2ed46b9a.js";
+            window.path_to_searchindex_js = "../../../searchindex-a93c286d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../../toc-3f434136.js"></script>
@@ -222,6 +222,25 @@ for more information.</p>
 boolean</p>
 <p><em>Default:</em>
 <a href="#opt-home.shell.enableFishIntegration"></a></p>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">false
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/ghostty.nix">&lt;home-manager/modules/programs/ghostty.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.ghostty.enableNushellIntegration"><a class="header" href="#opt-programs.ghostty.enableNushellIntegration">programs.ghostty.enableNushellIntegration</a></h2>
+<p>Whether to enable Nushell integration.</p>
+<p>This ensures that shell integration works in more scenarios, such as
+switching shells within Ghostty. But it is not needed to have shell
+integration.</p>
+<p>See
+<a href="https://ghostty.org/docs/features/shell-integration#manual-shell-integration-setup">https://ghostty.org/docs/features/shell-integration#manual-shell-integration-setup</a>
+for more information.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em>
+<code>home.shell.enableNushellIntegration</code> if <code>programs.ghostty.package</code> is at least 1.5.0</p>
 <p><em>Example:</em></p>
 <pre><code class="language-nix">false
 </code></pre>
