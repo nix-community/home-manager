@@ -3,6 +3,7 @@
 
 {
   config,
+  options,
   lib,
   pkgs,
   _class,
@@ -173,6 +174,19 @@ in
         Per-user Home Manager configuration.
       '';
     };
+
+    homeConfigurations = mkOption {
+      type = with types; attrsOf raw;
+      readOnly = true;
+      description = ''
+        The per-user Home Manager configuration converted to the same type as
+        returned by home-manager.lib.homeManagerConfiguration. This is useful
+        if you have a complex NixOS configuration that defines Home Manager
+        configurations using many merged modules, and for some reason you want
+        to activate one of the user's home configurations independently from
+        the rest of the system.
+      '';
+    };
   };
 
   config = lib.mkMerge [
@@ -198,5 +212,15 @@ in
         )
       );
     })
+    {
+      home-manager.homeConfigurations = lib.mapAttrs (
+        _:
+        { configuration, ... }:
+        import ../lib/with-extra-attrs.nix {
+          inherit lib;
+          module = configuration;
+        }
+      ) options.home-manager.users.valueMeta.attrs;
+    }
   ];
 }
