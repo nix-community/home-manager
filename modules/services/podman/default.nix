@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  osConfig,
   ...
 }:
 let
@@ -84,7 +85,10 @@ in
   options.services.podman = {
     enable = lib.mkEnableOption "Podman, a daemonless container engine";
 
-    package = lib.mkPackageOption pkgs "podman" { };
+    package = lib.mkPackageOption pkgs "podman" { } // {
+      default = osConfig.virtualisation.podman.package or pkgs.podman;
+      defaltText = "osConfig.virtualisation.podman.package or pkgs.podman";
+    };
 
     _configFiles = lib.mkOption {
       type = lib.types.attrsOf lib.types.path;
