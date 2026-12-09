@@ -12,6 +12,7 @@
     ./keybindings.nix
     ./copyapps.nix
     ./linkapps.nix
+    ./default-browser.nix
     ./search.nix
     ./terminfo.nix
   ];
