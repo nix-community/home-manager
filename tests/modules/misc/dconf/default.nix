@@ -1,0 +1,1 @@
+{ dconf-settings = ./settings.nix; }
