@@ -103,8 +103,9 @@ in
       inherit (jsonFormat) type;
       default = { };
       description = ''
-        DuxShell configuration settings as an attribute set, to be written to ~/.config/DuxShell/settings.json.
-        Full up-to-date list of available settings can be found at https://raw.githubusercontent.com/AvengeMedia/DuxShell/refs/heads/master/quickshell/Common/settings/SettingsSpec.js.
+        Dux Shell settings written to {file}`$XDG_CONFIG_HOME/dms/settings.json`.
+        See <https://github.com/duxlabs-dev/dux-shell/blob/master/quickshell/Common/settings/SettingsSpec.js>
+        for the available settings.
       '';
     };
 
