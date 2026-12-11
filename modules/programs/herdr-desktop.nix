@@ -99,17 +99,15 @@ in
       cfg.mutableSettings && cfg.settings != { }
     ) (lib.hm.dag.entryAfter [ "linkGeneration" ] mutableSettingsActivation);
 
-    home.activation.herdrDesktopImmutableSettings =
-      lib.mkIf (!cfg.mutableSettings && cfg.settings != { })
-        (
-          lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ] (
-            lib.hm.generators.mkImpureConfigCleanup {
-              file = config.xdg.configFile."herdr-app/settings.json";
-            }
-          )
-        );
+    home.activation.herdrDesktopImmutableSettings = lib.mkIf manageImmutableSettings (
+      lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ] (
+        lib.hm.generators.mkImpureConfigCleanup {
+          file = config.xdg.configFile."herdr-app/settings.json";
+        }
+      )
+    );
 
-    xdg.configFile."herdr-app/settings.json" = mkIf (!cfg.mutableSettings && cfg.settings != { }) {
+    xdg.configFile."herdr-app/settings.json" = mkIf manageImmutableSettings {
       source = settingsSource;
     };
   };
