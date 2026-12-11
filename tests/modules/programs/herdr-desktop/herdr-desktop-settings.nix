@@ -20,8 +20,6 @@
     };
   };
 
-  test.asserts.warnings.expected = [ ];
-
   nmt.script = ''
     assertFileExists "home-files/.config/herdr-app/settings.json"
     assertFileContent \
