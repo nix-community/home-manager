@@ -33,8 +33,6 @@ in
 {
   meta.maintainers = [ lib.maintainers.davsanchez ];
 
-  imports = [ ./herdr-core.nix ];
-
   options.programs.herdr.desktop = {
     enable = lib.mkEnableOption "the Herdr desktop app";
 
