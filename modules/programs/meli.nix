@@ -26,10 +26,11 @@ let
   mkMeliAccounts = (
     _name: account:
     {
-      identity = account.address;
+      root_mailbox = "INBOX";
       display_name = account.realName;
-      subscribed_mailboxes = account.meli.mailboxes;
+      identity = account.address;
       mailboxes = account.meli.mailboxAliases;
+      subscribed_mailboxes = account.meli.mailboxes;
     }
     // (
       if account.flavor == "fastmail.com" then
@@ -38,22 +39,23 @@ let
           server_password.command = lib.concatMapStringsSep " " lib.escapeShellArg account.passwordCommand;
           format = "jmap";
           server_url = "https://api.fastmail.com/jmap/session";
+          send_mail = "server_submission";
           use_token = true;
         }
       else if account.jmap != null then
         {
           format = "jmap";
-          send_mail = "server_submission";
           server_url =
             if account.jmap.host != null then "https://${account.jmap.host}" else account.jmap.sessionUrl;
           server_username = account.userName;
           server_password.command = lib.concatMapStringsSep " " lib.escapeShellArg account.passwordCommand;
+          send_mail = "server_submission";
           use_token = account.jmap.useOauth;
         }
       else
         {
-          root_mailbox = "${config.accounts.email.maildirBasePath}/${account.maildir.path}";
           format = "Maildir";
+          root_mailbox = "${config.accounts.email.maildirBasePath}/${account.maildir.path}";
           send_mail = mkSmtp account;
         }
     )
