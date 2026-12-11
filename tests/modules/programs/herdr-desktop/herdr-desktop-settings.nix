@@ -21,7 +21,6 @@
   };
 
   nmt.script = ''
-    assertFileExists "home-files/.config/herdr-app/settings.json"
     assertFileContent \
       "home-files/.config/herdr-app/settings.json" \
       ${./settings-expected.json}
