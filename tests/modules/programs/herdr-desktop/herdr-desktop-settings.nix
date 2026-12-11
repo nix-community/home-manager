@@ -1,7 +1,5 @@
 { config, ... }:
 {
-  xdg.enable = true;
-
   # Test the app's own settings serialization; the core pin has its own test.
   programs.herdr.core.enable = false;
 
