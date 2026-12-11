@@ -259,23 +259,23 @@ in
       Install.WantedBy = [ cfg.systemd.target ];
     };
 
-    xdg.stateFile."DuxShell/session.json" = mkIf (cfg.session != { }) {
+    xdg.stateFile."dms/session.json" = mkIf (cfg.session != { }) {
       source = jsonFormat.generate "session.json" cfg.session;
     };
 
     xdg.configFile = {
-      "DuxShell/settings.json" = mkIf (cfg.settings != { }) {
+      "dms/settings.json" = mkIf (cfg.settings != { }) {
         source = jsonFormat.generate "settings.json" cfg.settings;
       };
-      "DuxShell/clsettings.json" = mkIf (cfg.clipboardSettings != { }) {
+      "dms/clsettings.json" = mkIf (cfg.clipboardSettings != { }) {
         source = jsonFormat.generate "clsettings.json" cfg.clipboardSettings;
       };
-      "DuxShell/plugin_settings.json" = mkIf cfg.managePluginSettings {
+      "dms/plugin_settings.json" = mkIf cfg.managePluginSettings {
         source = jsonFormat.generate "plugin_settings.json" pluginSettings;
       };
     }
     // (lib.mapAttrs' (name: value: {
-      name = "DuxShell/plugins/${name}";
+      name = "dms/plugins/${name}";
       inherit value;
     }) common.plugins);
     warnings =
