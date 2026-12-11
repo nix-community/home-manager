@@ -5,8 +5,6 @@
   ...
 }:
 {
-  xdg.enable = true;
-
   programs.herdr.core.package = config.lib.test.mkStubPackage { name = "herdr-core"; };
 
   programs.herdr.desktop = {
