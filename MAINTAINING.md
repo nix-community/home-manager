@@ -88,6 +88,9 @@ Reference commits:
    - Update `home.stateVersion` in example configurations
 
 8. **docs/release-notes/rl-YYMM.md**
+   - Review commits since the previous release branch and verify all breaking
+     changes and `home.stateVersion` changes are documented (see
+     [docs/manual/contributing/release-notes.md](docs/manual/contributing/release-notes.md))
    - Replace "This is the current unstable branch and the information in this
      section is therefore not final."
    - With: "The YY.MM release branch became stable in <Month>, YYYY."
@@ -98,6 +101,11 @@ Reference commits:
 
 10. **modules/misc/uninstall.nix**
     - Update `home.stateVersion` in uninstall config
+
+11. **tests/integration/standalone/alice-home-init.nix** and
+    **tests/integration/standalone/home-with-symbols-init.nix**
+    - Update `home.stateVersion` to match the generated `home.nix` from
+      `home-manager init`
 
 **Note**: Do NOT change `isReleaseBranch` in `release.json` - keep it as `false`
 
@@ -121,63 +129,57 @@ Reference commits:
    - Change `isReleaseBranch` from `false` to `true`
    - Do NOT change the `release` field (it's already correct from Step 1)
 
-2. **flake.nix**
-   - Update the nixpkgs input to track the corresponding stable branch
-   - Example: For `release-25.11`, change from:
+2. **flake.nix** and **docs/flake.nix**
+   - Update the `nixpkgs` input in `flake.nix` to track the corresponding
+     stable channel tarball
+   - Example: For `release-26.11`, change from:
      ```nix
-     inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+     inputs.nixpkgs.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst";
      ```
      to:
      ```nix
-     inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-25.11";
+     inputs.nixpkgs.url = "https://channels.nixos.org/nixpkgs-26.11/nixexprs.tar.zst";
      ```
-   - Run `nix flake update` to update flake.lock to the stable branch
-   - Commit the flake.nix and flake.lock changes
+   - Update the `nixpkgs` input in `docs/flake.nix` to track the matching
+     stable branch (e.g., `github:NixOS/nixpkgs/nixpkgs-26.11`)
+   - Run `nix flake update nixpkgs` in the repository root and in `docs/` to
+     update `flake.lock` and `docs/flake.lock`
+   - Commit the `flake.nix`, `flake.lock`, `docs/flake.nix`, and
+     `docs/flake.lock` changes
 
-**Note**: The release branch should track the stable NixOS release channel
-(e.g., `nixos-25.11`), while master continues to track `nixpkgs-unstable`.
+**Note**: The release branch should track the stable cross-platform Nixpkgs
+release channel (e.g., `nixpkgs-26.11`, covering both Linux and Darwin), while
+master continues to track `nixpkgs-unstable`.
 
 #### Step 3.5: On master - Update CI for the New Release Branch
 
 **When**: After marking the release branch as a release branch (Step 3)
 
-**Where**: On the **master** branch (CI workflows run from master)
+**Where**: On the **master** branch (Dependabot configuration is read from master)
 
-**What**: Update GitHub Actions workflows to include the new stable branch
+**What**: Update `.github/dependabot.yml` to target the new stable branch
 
-1. **.github/workflows/update-flake.yml** (on master)
-   - Replace the old stable branch with the new release branch in the matrix
-   - Example: When creating `release-25.11`, update the matrix from:
-
-     ```yaml
-     strategy:
-       matrix:
-         branch: [master, release-25.05]
-     ```
-
-     to:
-
-     ```yaml
-     strategy:
-       matrix:
-         branch: [master, release-25.11]
-     ```
-
-   - This ensures automated flake.lock updates run on the current stable branch
-   - Note: We only maintain CI for the latest stable release, not older releases
-
-2. **.github/dependabot.yml** (on master)
-   - Replace the old stable branch with the new release branch
-   - Example: When creating `release-25.11`, update the target-branch from:
+1. **.github/dependabot.yml** (on master)
+   - Replace the old stable branch with the new release branch for both the
+     `github-actions` and `nix` ecosystems
+   - Example: When creating `release-26.11`, update both `target-branch`
+     entries from:
 
      ```yaml
      - package-ecosystem: "github-actions"
        directory: "/"
-       target-branch: "release-25.05"
+       target-branch: "release-26.05"
        schedule:
          interval: "weekly"
        commit-message:
          prefix: "ci:"
+     - package-ecosystem: "nix"
+       directory: "/"
+       target-branch: "release-26.05"
+       schedule:
+         interval: "weekly"
+       commit-message:
+         prefix: "flake:"
      ```
 
      to:
@@ -185,20 +187,27 @@ Reference commits:
      ```yaml
      - package-ecosystem: "github-actions"
        directory: "/"
-       target-branch: "release-25.11"
+       target-branch: "release-26.11"
        schedule:
          interval: "weekly"
        commit-message:
          prefix: "ci:"
+     - package-ecosystem: "nix"
+       directory: "/"
+       target-branch: "release-26.11"
+       schedule:
+         interval: "weekly"
+       commit-message:
+         prefix: "flake:"
      ```
 
-   - This ensures automated dependency updates for GitHub Actions on the current
-     stable branch
-   - Note: We only maintain dependabot for the latest stable release, not older
+   - This ensures automated GitHub Actions and `flake.lock` updates run on the
+     current stable branch
+   - Note: We only maintain Dependabot for the latest stable release, not older
      releases
 
-**Important**: CI workflows are executed from master, so this change must be
-committed to the master branch.
+**Important**: Dependabot reads configuration from master, so this change must
+be committed to the master branch.
 
 #### Step 4: On master - Prepare for Next Release
 
@@ -217,8 +226,11 @@ Reference commits:
    - Update version to next release with `(unstable)` tag
    - Example: `25.11` → `26.05 (unstable)`
 
-3. **docs/release-notes/release-notes.md**
-   - Add new release notes file `rl-YYMM.md` at the top of the chapters list
+3. **docs/release-notes/release-notes.md** and **docs/manual/SUMMARY.md**
+   - Add new release notes file `rl-YYMM.md` at the top of the chapters list in
+     `docs/release-notes/release-notes.md`
+   - Add `- [Release YY.MM](release-notes/rl-YYMM.md)` at the top of the
+     Release Notes section in `docs/manual/SUMMARY.md`
 
 4. **home-manager/home-manager** script
    - Update `--version` output to next version
@@ -231,6 +243,15 @@ Reference commits:
 6. **release.json**
    - Update `release` field to next version (e.g., `"25.11"` → `"26.05"`)
    - **IMPORTANT**: Keep `isReleaseBranch` as `false` on master
+
+7. **flake.lock** and **modules/lib/maintainers.nix**
+   - Once `nixpkgs-unstable` advances to the next release version, run
+     `nix flake update nixpkgs` so the Nixpkgs release check and test suite
+     match the bumped `release.json`
+   - Run `./lib/python/check-duplicate-maintainers.py` and remove any
+     maintainers from `modules/lib/maintainers.nix` that have been added to
+     Nixpkgs (confirming `nixos-unstable` also includes them if modules
+     reference them via `lib.maintainers`)
 
 ### Version State Changes
 

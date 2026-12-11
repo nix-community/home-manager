@@ -345,11 +345,14 @@ in
                 {
                   name,
                   gitIntegrationOption ? [ "enableGitIntegration" ],
+                  condition ? true,
                 }:
                 {
                   name = "programs.${name}.${lib.concatStringsSep "." gitIntegrationOption}";
                   value =
-                    config.programs.${name}.enable && lib.getAttrFromPath gitIntegrationOption config.programs.${name};
+                    condition
+                    && config.programs.${name}.enable
+                    && lib.getAttrFromPath gitIntegrationOption config.programs.${name};
                 };
               enabled = builtins.filter (x: x.value) (
                 map configOf [
@@ -362,6 +365,8 @@ in
                       "git"
                       "enable"
                     ];
+                    # Difftool mode leaves `git diff` untouched.
+                    condition = config.programs.difftastic.git.mode != "difftool";
                   }
                   { name = "patdiff"; }
                   { name = "riff"; }
@@ -441,7 +446,11 @@ in
               let
                 defaultSigners = {
                   openpgp = lib.getExe config.programs.gpg.package;
-                  ssh = lib.getExe' pkgs.openssh "ssh-keygen";
+                  ssh =
+                    if config.programs.ssh.enable && config.programs.ssh.package != null then
+                      lib.getExe' config.programs.ssh.package "ssh-keygen"
+                    else
+                      lib.getExe' pkgs.openssh "ssh-keygen";
                   x509 = lib.getExe' config.programs.gpg.package "gpgsm";
                 };
               in

@@ -48,7 +48,7 @@ in
 
     home.packages = [ cfg.package ];
 
-    xdg.configFile."elephant/config.toml" = lib.mkIf (cfg.settings != { }) {
+    xdg.configFile."elephant/elephant.toml" = lib.mkIf (cfg.settings != { }) {
       source = tomlFormat.generate "elephant-config" cfg.settings;
     };
 

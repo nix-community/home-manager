@@ -170,12 +170,32 @@ in
   config =
     let
       flagsStr = lib.escapeShellArgs cfg.flags;
+
+      # Pass only settings used by `atuin init fish`. Runtime paths and their
+      # environment variables may be unavailable in the build sandbox.
+      fishInitSettings =
+        builtins.intersectAttrs {
+          bind_ctrl_r = null;
+          bind_up_arrow = null;
+          pty_proxy = null;
+          tmux = null;
+        } cfg.settings
+        // lib.optionalAttrs (cfg.settings ? ai.enabled) {
+          ai = { inherit (cfg.settings.ai) enabled; };
+        };
+
       atuinFishConfig =
         pkgs.runCommand "atuin-fish-config.fish"
           {
             nativeBuildInputs = [ pkgs.writableTmpDirAsHomeHook ];
           }
           ''
+            ${lib.optionalString (fishInitSettings != { }) ''
+              export ATUIN_CONFIG_DIR="$TMPDIR/atuin"
+              mkdir -p "$ATUIN_CONFIG_DIR"
+              ln -s ${tomlFormat.generate "atuin-fish-init-config.toml" fishInitSettings} \
+                "$ATUIN_CONFIG_DIR/config.toml"
+            ''}
             ${lib.getExe cfg.package} init fish ${flagsStr} > "$out"
           '';
     in
@@ -260,9 +280,9 @@ in
           programs.atuin.settings.daemon = {
             enabled = true;
             systemd_socket = config.systemd.user.enable;
-            socket_path = lib.mkIf (!config.systemd.user.enable) (
-              lib.mkDefault "${config.xdg.dataHome}/atuin/daemon.sock"
-            );
+            socket_path = lib.mkIf (
+              !config.systemd.user.enable && !lib.versionAtLeast cfg.package.version "18.24.0"
+            ) (lib.mkDefault "${config.xdg.dataHome}/atuin/daemon.sock");
           };
 
           systemd.user.services.atuin-daemon = {

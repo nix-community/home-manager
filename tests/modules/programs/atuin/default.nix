@@ -14,4 +14,5 @@
 }
 // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
   atuin-daemon = ./daemon.nix;
+  atuin-daemon-legacy-socket-path = ./daemon-legacy-socket-path.nix;
 }

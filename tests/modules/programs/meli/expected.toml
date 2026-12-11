@@ -19,8 +19,7 @@ type = "auto"
 username = "home.manager"
 
 [accounts."hm@example.com".send_mail.auth.password]
-type = "command_eval"
-value = "password-command"
+command = "password-command"
 
 [accounts."hm@example.com".send_mail.extensions]
 CHUNKING = true

@@ -6,11 +6,21 @@
 }:
 let
   cfg = config.services.ssh-agent;
+
+  # Pull graphical env from the user manager at prompt time (matches NixOS's
+  # programs.ssh.askPasswordWrapper).
+  askpassWrapper = pkgs.writeShellScript "ssh-askpass-wrapper" ''
+    set -eu
+    eval export $(${lib.getExe' pkgs.systemd "systemctl"} --user show-environment \
+      | ${lib.getExe pkgs.gnugrep} -E '^(DISPLAY|WAYLAND_DISPLAY|XAUTHORITY)=')
+    exec ${cfg.askpassword.program} "$@"
+  '';
 in
 {
   meta.maintainers = [
     lib.maintainers.bmrips
     lib.hm.maintainers.lheckemann
+    lib.hm.maintainers.master-hax
   ];
 
   imports =
@@ -56,9 +66,30 @@ in
         See {manpage}`ssh-agent(1)`.
       '';
     };
+
+    askpassword = {
+      enable = lib.mkEnableOption "askpass integration for the ssh-agent";
+
+      program = lib.mkOption {
+        type = lib.types.path;
+        default = "${pkgs.x11_ssh_askpass}/libexec/x11-ssh-askpass";
+        defaultText = lib.literalExpression ''"''${pkgs.x11_ssh_askpass}/libexec/x11-ssh-askpass"'';
+        example = lib.literalExpression "lib.getExe pkgs.lxqt.lxqt-openssh-askpass";
+        description = ''
+          Askpass executable for the agent to invoke when a passphrase or PIN is needed.
+          See {manpage}`ssh-add(1)` for `SSH_ASKPASS`.
+        '';
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
+
+    # ssh client doesn't inherit ssh-agent.service env; export here so first-use prompts (FIDO2 PIN etc.) use askpass too
+    home.sessionVariables = lib.mkIf cfg.askpassword.enable {
+      SSH_ASKPASS = askpassWrapper;
+      SSH_ASKPASS_REQUIRE = "prefer";
+    };
 
     sshAuthSock = {
       enable = true;
@@ -100,6 +131,10 @@ in
           ) " -P '${lib.concatStringsSep "," cfg.pkcs11Whitelist}'"
         }";
         SuccessExitStatus = 2;
+        Environment = lib.mkIf cfg.askpassword.enable [
+          "SSH_ASKPASS=${askpassWrapper}"
+          "SSH_ASKPASS_REQUIRE=force"
+        ];
       };
     };
 
@@ -119,6 +154,10 @@ in
             ) " -P '${lib.concatStringsSep "," cfg.pkcs11Whitelist}'"
           }''
         ];
+        EnvironmentVariables = lib.mkIf cfg.askpassword.enable {
+          SSH_ASKPASS = cfg.askpassword.program;
+          SSH_ASKPASS_REQUIRE = "force";
+        };
         KeepAlive = {
           Crashed = true;
           SuccessfulExit = false;

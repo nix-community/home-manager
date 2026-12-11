@@ -341,6 +341,13 @@
     name = "Nick Hu";
     source = "nixpkgs";
   };
+  NicoWeio = {
+    email = "kontakt@nicolaiweitkemper.de";
+    github = "NicoWeio";
+    githubId = 12870528;
+    name = "Nicolai Weitkemper";
+    source = "home-manager";
+  };
   NitroSniper = {
     email = "nitro@ortin.dev";
     github = "NitroSniper";
@@ -416,6 +423,13 @@
     github = "ReeSilva";
     githubId = 3605032;
     name = "Renato da Silva";
+    source = "home-manager";
+  };
+  RichardSouzza = {
+    email = "souzza.richard25@gmail.com";
+    github = "RichardSouzza";
+    githubId = 121109210;
+    name = "Richard Souza";
     source = "home-manager";
   };
   Rosuavio = {
@@ -1788,6 +1802,13 @@
     name = "Marijan Petričević";
     source = "nixpkgs";
   };
+  master-hax = {
+    email = "vivek@master-hax.com";
+    github = "master-hax";
+    githubId = 17506434;
+    name = "Vivek Revankar";
+    source = "home-manager";
+  };
   mateusauler = {
     email = "mateus@auler.dev";
     github = "mateusauler";
@@ -2210,6 +2231,20 @@
     name = "prescientmoon";
     source = "home-manager";
   };
+  ps1ph3r = {
+    email = "81748286+ps1ph3r@users.noreply.github.com";
+    github = "ps1ph3r";
+    githubId = 81748286;
+    name = "ps1ph3r";
+    source = "home-manager";
+  };
+  qacow37 = {
+    email = "daily.cow37@proton.me";
+    github = "qacow37";
+    githubId = 147836833;
+    name = "qacow37";
+    source = "home-manager";
+  };
   rachitvrma = {
     email = "rachitverma1122+nixpkgs@gmail.com";
     github = "rachitvrma";
@@ -2554,7 +2589,7 @@
     github = "typeparameter";
     githubId = 9686215;
     name = "Drew Davis";
-    source = "home-manager";
+    source = "nixpkgs";
   };
   uncenter = {
     email = "uncenter@uncenter.dev";
