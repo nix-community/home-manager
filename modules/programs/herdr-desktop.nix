@@ -18,6 +18,7 @@ let
     ${lib.getExe pkgs.jaq} '.' ${generatedSettings} > "$out"
   '';
   settingsPath = "${config.xdg.configHome}/herdr-app/settings.json";
+  manageImmutableSettings = !cfg.mutableSettings && cfg.settings != { };
 
   mutableSettingsActivation = lib.hm.generators.mkImpureConfigMerger {
     inherit pkgs;
