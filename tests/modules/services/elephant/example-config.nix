@@ -13,11 +13,12 @@
   };
 
   nmt.script = ''
-    assertFileExists home-files/.config/elephant/config.toml
+    assertFileExists home-files/.config/elephant/elephant.toml
+    assertPathNotExists home-files/.config/elephant/config.toml
     assertFileExists home-files/.config/systemd/user/elephant.service
 
-    assertFileContent home-files/.config/elephant/config.toml \
-    ${./config.toml}
+    assertFileContent home-files/.config/elephant/elephant.toml \
+    ${./elephant.toml}
 
     assertFileContent home-files/.config/systemd/user/elephant.service \
     ${./elephant.service}

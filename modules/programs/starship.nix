@@ -202,27 +202,27 @@ in
     programs = {
       bash.initExtra = mkIf cfg.enableBashIntegration (
         lib.mkOrder 1900 ''
-          if [[ $TERM != "dumb" ]]; then
+          if [[ "$TERM" != "dumb" && "$TERM" != "linux" ]]; then
             eval "$(${lib.getExe cfg.package} init bash --print-full-init)"
           fi
         ''
       );
 
       zsh.initContent = mkIf cfg.enableZshIntegration ''
-        if [[ $TERM != "dumb" ]]; then
+        if [[ "$TERM" != "dumb" && "$TERM" != "linux" ]]; then
           eval "$(${lib.getExe cfg.package} init zsh)"
         fi
       '';
 
       fish.${initFish} = mkIf cfg.enableFishIntegration ''
-        if test "$TERM" != "dumb"
+        if test "$TERM" != "dumb" -a "$TERM" != "linux"
           ${lib.getExe cfg.package} init fish | source
           ${lib.optionalString cfg.enableTransience "enable_transience"}
         end
       '';
 
       ion.initExtra = mkIf cfg.enableIonIntegration ''
-        if test $TERM != "dumb"
+        if test "$TERM" != "dumb" && test "$TERM" != "linux"
           eval $(${lib.getExe cfg.package} init ion)
         end
       '';
@@ -233,11 +233,8 @@ in
         # check for terminal compatibility (as seen above for the other shells) is
         # not done here.
         extraConfig = ''
-          use ${
-            pkgs.runCommand "starship-nushell-config.nu" { } ''
-              ${lib.getExe cfg.package} init nu >> "$out"
-            ''
-          }
+          mkdir ($nu.data-dir | path join "vendor/autoload")
+          ${lib.getExe cfg.package} init nu | save -f ($nu.data-dir | path join "vendor/autoload/starship.nu")
         '';
       };
     };

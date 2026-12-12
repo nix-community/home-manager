@@ -1,23 +1,20 @@
-{ lib, pkgs, ... }:
-
-let
-  atuinPackage = pkgs.writeShellScriptBin "atuin" ''
-    if [ "$1" = init ] && [ "$2" = fish ]; then
-      printf 'atuin fish init args:'
-      printf ' %s' "$@"
-      printf '\n'
-    else
-      echo "unexpected atuin invocation: $*" >&2
-      exit 1
-    fi
-  '';
-in
+{ lib, realPkgs, ... }:
 
 {
   programs = {
     atuin = {
       enable = true;
-      package = atuinPackage;
+      package = realPkgs.atuin;
+      settings = {
+        tmux = {
+          enabled = true;
+          width = "92%";
+          height = "80%";
+        };
+        bind_ctrl_r = false;
+        # This path is only available once the interactive session sets the variable.
+        data_dir = "\${ATUIN_RUNTIME_DIR:-/dev/null}/atuin";
+      };
     };
     fish.enable = true;
   };
@@ -39,7 +36,12 @@ in
         "$TESTED/home-files/.config/fish/config.fish" | head -n1
     )
     assertFileExists "$atuinFishConfig"
-    assertFileContains "$atuinFishConfig" \
-      'atuin fish init args: init fish'
+    assertFileContains "$atuinFishConfig" "set -gx ATUIN_TMUX_POPUP_WIDTH '92%'"
+    assertFileContains "$atuinFishConfig" "set -gx ATUIN_TMUX_POPUP_HEIGHT '80%'"
+    assertFileNotRegex "$atuinFishConfig" 'set -gx ATUIN_TMUX_POPUP false'
+    assertFileNotRegex "$atuinFishConfig" 'bind ctrl-r _atuin_search'
+    assertFileContains "$atuinFishConfig" 'bind up _atuin_bind_up'
+    assertFileContains home-files/.config/atuin/config.toml \
+      'data_dir = "''${ATUIN_RUNTIME_DIR:-/dev/null}/atuin"'
   '';
 }
