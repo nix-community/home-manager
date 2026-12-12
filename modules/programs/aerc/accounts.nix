@@ -314,9 +314,7 @@ in
 
       sourceCfg =
         account:
-        if account.flavor == "fastmail.com" then
-          mkConfig.fastmail account
-        else if account.notmuch.enable then
+        if account.notmuch.enable then
           mkConfig.notmuch account
         else if
           account.mbsync.enable && account.mbsync.flatten == null && account.mbsync.subFolders == "Maildir++"
@@ -325,7 +323,7 @@ in
         else if account.mbsync.enable || account.offlineimap.enable then
           mkConfig.maildir account
         else if account.jmap != null then
-          mkConfig.jmap account
+          (if account.flavor == "fastmail.com" then mkConfig.fastmail else mkConfig.jmap) account
         else if account.imap != null then
           mkConfig.imap account
         else
