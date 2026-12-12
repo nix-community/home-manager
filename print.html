@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-aa53e7c4.js";
+            window.path_to_searchindex_js = "searchindex-7ea2a695.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-3f434136.js"></script>
@@ -44987,8 +44987,10 @@ boolean</p>
 <p>Options given to nh clean when the service is run automatically.</p>
 <p>A list is preferred, each element being one argument.</p>
 <p>A string keeps its platform-specific meaning: on Linux it is command
-line text that systemd splits into arguments, on Darwin it is passed
-to nh as a single argument.</p>
+line text that systemd splits into arguments, on Darwin it is split
+on literal spaces into separate arguments. Quotes and shell operators
+are not interpreted during the Darwin split; use the list form for
+arguments containing spaces.</p>
 <p>See <code>nh clean all --help</code> for more information.</p>
 <p><em>Type:</em>
 (optionally newline-terminated) single-line string or list of string</p>
