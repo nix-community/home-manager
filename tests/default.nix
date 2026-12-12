@@ -203,6 +203,7 @@ import nmtSrc {
           ./modules/config/i18n
           ./modules/dbus
           ./modules/i18n/input-method
+          ./modules/misc/dconf
           ./modules/misc/debug
           ./modules/misc/editorconfig
           ./modules/misc/gtk
