@@ -1,6 +1,13 @@
 {
   zsh-abbr = ./zsh-abbr.nix;
   zsh-aliases = ./aliases.nix;
+  zsh-completion-profile = import ./completion-profile.nix { };
+  zsh-completion-profile-disabled = import ./completion-profile.nix { enableCompletion = false; };
+  zsh-completion-profile-external = import ./completion-profile.nix { profileType = "external"; };
+  zsh-completion-profile-glob-subst = import ./completion-profile.nix { profileType = "glob"; };
+  zsh-completion-profile-null-package = import ./completion-profile.nix { nullPackage = true; };
+  zsh-completion-profile-quoted = import ./completion-profile.nix { profileType = "quoted"; };
+  zsh-completion-profile-xdg = import ./completion-profile.nix { profileType = "xdg"; };
   zsh-conflicting-highlighters = ./conflicting-highlighters.nix;
   zsh-dotdir-absolute = import ./dotdir.nix "absolute";
   zsh-dotdir-default = import ./dotdir.nix "default";
