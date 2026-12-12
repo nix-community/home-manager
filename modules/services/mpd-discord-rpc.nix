@@ -15,6 +15,8 @@ in
   options.services.mpd-discord-rpc = {
     enable = lib.mkEnableOption "the mpd-discord-rpc service";
 
+    package = lib.mkPackageOption pkgs "mpd-discord-rpc" { };
+
     settings = lib.mkOption {
       inherit (tomlFormat) type;
       default = { };
@@ -30,8 +32,6 @@ in
         For available options see <https://github.com/JakeStanger/mpd-discord-rpc#configuration>
       '';
     };
-
-    package = lib.mkPackageOption pkgs "mpd-discord-rpc" { };
   };
 
   config = lib.mkIf cfg.enable {
@@ -47,9 +47,10 @@ in
         Documentation = "https://github.com/JakeStanger/mpd-discord-rpc";
         After = [ "graphical-session.target" ];
         PartOf = [ "graphical-session.target" ];
+        X-Restart-Triggers = [ configFile ];
       };
       Service = {
-        ExecStart = "${cfg.package}/bin/mpd-discord-rpc";
+        ExecStart = lib.getExe cfg.package;
         Restart = "on-failure";
       };
       Install.WantedBy = [ "graphical-session.target" ];
