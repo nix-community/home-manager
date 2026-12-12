@@ -259,17 +259,12 @@ in
             # we need to specify the session url manually
             jmapHost' = if jmap.host != null then "${jmap.host}/.well-known/jmap" else cleanSessionUrl;
           in
-          {
-            source = "${protocol}://${userName'}@${jmapHost'}";
-            outgoing = "jmap://";
-          }
-          // optPwCmd "source" passwordCommand;
+          { source = "${protocol}://${userName'}@${jmapHost'}"; } // optPwCmd "source" passwordCommand;
 
         fastmail =
           { passwordCommand, ... }:
           {
             source = "jmap+oauthbearer://@api.fastmail.com/jmap/session";
-            outgoing = "jmap://";
           }
           // optPwCmd "source" passwordCommand;
 
@@ -341,7 +336,7 @@ in
         if account.msmtp.enable then
           mkConfig.msmtp account
         else if account.jmap != null then
-          { }
+          { outgoing = "jmap://"; }
         else if account.smtp != null then
           mkConfig.smtp account
         else
