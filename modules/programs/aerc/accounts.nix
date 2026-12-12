@@ -203,9 +203,7 @@ in
             source = "notmuch://${lib.optionalString legacyNotmuch config.accounts.email.maildirBasePath}";
             maildir-account-path = cfg.maildir.path;
           }
-          // lib.optionalAttrs legacyNotmuch {
-            maildir-store = config.accounts.email.maildirBasePath;
-          };
+          // lib.optionalAttrs legacyNotmuch { maildir-store = config.accounts.email.maildirBasePath; };
         maildir = cfg: {
           source = "maildir://${config.accounts.email.maildirBasePath}/${cfg.maildir.path}";
         };
@@ -244,6 +242,32 @@ in
           }
           // optPwCmd "source" passwordCommand;
 
+        jmap =
+          {
+            userName,
+            jmap,
+            passwordCommand,
+            ...
+          }:
+          let
+            userName' = if jmap.useOauth then "" else lib.strings.escapeURL userName;
+
+            protocol = if jmap.useOauth then "jmap+oauthbearer" else "jmap";
+
+            cleanSessionUrl = lib.removePrefix "https://" jmap.sessionUrl;
+            # aerc does not look up jmap session from the host
+            # we need to specify the session url manually
+            jmapHost' = if jmap.host != null then "${jmap.host}/.well-known/jmap" else cleanSessionUrl;
+          in
+          { source = "${protocol}://${userName'}@${jmapHost'}"; } // optPwCmd "source" passwordCommand;
+
+        fastmail =
+          { passwordCommand, ... }:
+          {
+            source = "jmap+oauthbearer://@api.fastmail.com/jmap/session";
+          }
+          // optPwCmd "source" passwordCommand;
+
         smtp =
           {
             userName,
@@ -274,9 +298,7 @@ in
           }
           // optPwCmd "outgoing" passwordCommand;
 
-        msmtp = _cfg: {
-          outgoing = "msmtpq --read-envelope-from --read-recipients";
-        };
+        msmtp = _cfg: { outgoing = "msmtpq --read-envelope-from --read-recipients"; };
 
       };
 
@@ -300,6 +322,8 @@ in
           mkConfig.maildirpp account
         else if account.mbsync.enable || account.offlineimap.enable then
           mkConfig.maildir account
+        else if account.jmap != null then
+          (if account.flavor == "fastmail.com" then mkConfig.fastmail else mkConfig.jmap) account
         else if account.imap != null then
           mkConfig.imap account
         else
@@ -309,6 +333,8 @@ in
         account:
         if account.msmtp.enable then
           mkConfig.msmtp account
+        else if account.jmap != null then
+          { outgoing = "jmap://"; }
         else if account.smtp != null then
           mkConfig.smtp account
         else

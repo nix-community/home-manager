@@ -26,21 +26,39 @@ let
   mkMeliAccounts = (
     _name: account:
     {
-      root_mailbox = "${config.accounts.email.maildirBasePath}/${account.maildir.path}";
-      format = "Maildir";
-      identity = account.address;
+      root_mailbox = "INBOX";
       display_name = account.realName;
-      subscribed_mailboxes = account.meli.mailboxes;
-      send_mail = mkSmtp account;
+      identity = account.address;
       mailboxes = account.meli.mailboxAliases;
+      subscribed_mailboxes = account.meli.mailboxes;
     }
-    // lib.optionalAttrs (account.flavor == "fastmail.com") {
-      server_username = account.userName;
-      server_password_command = lib.concatMapStringsSep " " lib.escapeShellArg account.passwordCommand;
-      format = "jmap";
-      server_url = "https://api.fastmail.com/jmap/session";
-      use_token = true;
-    }
+    // (
+      if account.flavor == "fastmail.com" then
+        {
+          server_username = account.userName;
+          server_password.command = lib.concatMapStringsSep " " lib.escapeShellArg account.passwordCommand;
+          format = "jmap";
+          server_url = "https://api.fastmail.com/jmap/session";
+          send_mail = "server_submission";
+          use_token = true;
+        }
+      else if account.jmap != null then
+        {
+          format = "jmap";
+          server_url =
+            if account.jmap.host != null then "https://${account.jmap.host}" else account.jmap.sessionUrl;
+          server_username = account.userName;
+          server_password.command = lib.concatMapStringsSep " " lib.escapeShellArg account.passwordCommand;
+          send_mail = "server_submission";
+          use_token = account.jmap.useOauth;
+        }
+      else
+        {
+          format = "Maildir";
+          root_mailbox = "${config.accounts.email.maildirBasePath}/${account.maildir.path}";
+          send_mail = mkSmtp account;
+        }
+    )
     // account.meli.settings
   );
 
@@ -87,9 +105,7 @@ in
       };
 
       settings = mkOption {
-        type = types.submodule {
-          freeformType = tomlFormat.type;
-        };
+        type = types.submodule { freeformType = tomlFormat.type; };
         example = lib.literalExpression ''
           {
           shortcuts = {
@@ -125,8 +141,7 @@ in
     accounts.email.accounts = mkOption {
       type = types.attrsOf (
         types.submodule (
-          { config, ... }:
-          {
+          { config, ... }: {
             options.meli = {
               enable = mkEnableOption "the meli mail client for this account.\nRequires SMTP settings.";
               mailboxes = mkOption {
@@ -163,9 +178,7 @@ in
               };
 
               settings = mkOption {
-                type = types.submodule {
-                  freeformType = tomlFormat.type;
-                };
+                type = types.submodule { freeformType = tomlFormat.type; };
                 default = { };
                 description = "Account specific meli configuration";
               };
@@ -192,17 +205,12 @@ in
       let
 
         generatedToml = tomlFormat.generate "meli-config" (
-          {
-            accounts = meliAccounts;
-          }
-          // config.programs.meli.settings
+          { accounts = meliAccounts; } // config.programs.meli.settings
         );
 
       in
       if cfg.includes == [ ] then
-        {
-          source = generatedToml;
-        }
+        { source = generatedToml; }
       else
         {
           text = lib.concatStringsSep "\n" (
