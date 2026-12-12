@@ -9,4 +9,5 @@
   qt-qt5ct-settings = ./qt-qt5ct-settings.nix;
   qt-qt6ct-settings = ./qt-qt6ct-settings.nix;
   qt-qtct-settings = ./qt-qtct-settings.nix;
+  qt-style-breeze-no-qt5 = ./qt-style-breeze-no-qt5.nix;
 }
