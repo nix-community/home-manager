@@ -255,7 +255,9 @@ in
             protocol = if jmap.useOauth then "jmap+oauthbearer" else "jmap";
 
             cleanSessionUrl = lib.removePrefix "https://" jmap.sessionUrl;
-            jmapHost' = if jmap.host != null then jmap.host else cleanSessionUrl;
+            # aerc does not look up jmap session from the host
+            # we need to specify the session url manually
+            jmapHost' = if jmap.host != null then "${jmap.host}/.well-known/jmap" else cleanSessionUrl;
           in
           {
             source = "${protocol}://${userName'}@${jmapHost'}";
