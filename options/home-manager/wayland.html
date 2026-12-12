@@ -35,7 +35,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-a93c286d.js";
+            window.path_to_searchindex_js = "../../searchindex-aa53e7c4.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-3f434136.js"></script>
@@ -594,6 +594,12 @@ and D-Bus user environment before reaching the target, including</p>
 <li><code>XDG_CURRENT_DESKTOP</code></li>
 <li><code>XDG_SESSION_TYPE</code></li>
 </ul>
+<p><strong>Note:</strong> Disable this option when Hyprland is started through UWSM, for
+example with the NixOS option <code>programs.hyprland.withUWSM</code>.
+UWSM manages the session targets and the environment itself. The
+startup commands stop <code>hyprland-session.target</code>, which
+propagates the stop to <code>graphical-session.target</code> and ends the
+UWSM session right after Hyprland starts.</p>
 <p><em>Type:</em>
 boolean</p>
 <p><em>Default:</em></p>
