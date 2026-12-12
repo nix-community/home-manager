@@ -324,6 +324,96 @@ in
         can include completions newer than the packaged version.
       '';
     };
+
+    autoload = lib.mkOption {
+      type = types.listOf (
+        types.coercedTo lib.types.path
+          (
+            path:
+            assert lib.assertMsg (lib.hasSuffix ".nu" (toString path)) ''
+              A script in `programs.nushell.autoload` must have a 'nu' file extention.
+              Either:
+                - Rename the file to have `.nu` as the file extention
+              Or:
+                - Use replace `[ "${toString path}" ]` with:
+                  ```nix
+                    [
+                      {
+                        name = "example-name.nu";
+                        contents.source = ${toString path};
+                      }
+                    ]
+                  ```
+            '';
+            {
+              name = baseNameOf path;
+              content.source = path;
+            }
+          )
+          (
+            types.submodule (_: {
+              options = {
+                name = lib.mkOption {
+                  type = types.addCheck types.str (
+                    name:
+                    lib.assertMsg (
+                      (builtins.match "^[^/\\\\]+\\.nu$" name) != null
+                    ) "The Nushell filename. Must be a single filename ending in `.nu`."
+                  );
+                  description = ''
+                    The Nushell filename. Must be a single filename ending in `.nu`.
+                  '';
+                  example = "my-script.nu";
+                };
+
+                content = lib.mkOption {
+                  type = linesOrSource "nushell module";
+                  description = ''
+                    The Nushell script content, either as a path or inline text.
+                  '';
+                };
+              };
+            })
+          )
+      );
+      default = [ ];
+      example = lib.literalExpression ''
+        [
+          ./my-module.nu
+          {
+            name = "my-script.nu";
+            content = {
+              text = \'\'
+                echo "loaded"
+                let x = 1
+              \'\';
+            };
+          }
+          {
+            name = "my-other0script.nu";
+            content = {
+              source = ./no-extenstion-script;
+            };
+          }
+        ]
+      '';
+      description = ''
+        Nushell loads the files in the autoload folders at startup.
+        Thus, this option symlinks files into the "autoload/" folder in the config directory.
+        Kindly make sure a path, added to list dirrectly, has a `.nu` file extention; otherwise, add it as attribute set:
+          ```nix
+            {
+              name = <name of script ending with '.nu'>;
+              content = {
+                text = <inlinednushell script>;
+                source = <path no a file containning a nushell script>;
+              };
+            }
+          ```
+          > NOTE
+          > `content.text` is superseded by `content.source` if both have a value
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -439,6 +529,16 @@ in
           "${cfg.configDir}/plugin.msgpackz".source = "${msgPackz}/plugin.msgpackz";
         }
       )
+
+      (lib.mkMerge (
+        map (script: {
+          "${cfg.configDir}/autoload/${script.name}" =
+            if (lib.isPath script.content.source) then
+              { source = script.content.source; }
+            else
+              { text = script.content.text; };
+        }) cfg.autoload
+      ))
     ];
   };
 }
