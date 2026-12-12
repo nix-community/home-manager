@@ -47,6 +47,9 @@ in
     assertFileRegex home-files/.claude/settings.json '${worktrunkStub}/bin/wt list statusline --format=claude-code'
     assertFileRegex home-files/.claude/settings.json '"command": "${worktrunkStub}/bin/wt config plugins claude hook || true"'
     assertFileRegex home-files/.claude/settings.json '"command": "${worktrunkStub}/bin/wt config plugins claude hook",$'
+    # The marker-only hooks run async, as in upstream's plugin.
+    assertFileRegex home-files/.claude/settings.json '"async": true'
+    assertFileRegex home-files/.claude/settings.json '"StopFailure"'
     # Skills install as symlinked directories under .claude/skills — not as a
     # bogus key in settings.json — and resolve into the package.
     assertFileExists home-files/.claude/skills/wt-switch-create/SKILL.md
