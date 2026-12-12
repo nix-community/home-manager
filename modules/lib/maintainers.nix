@@ -380,6 +380,12 @@
     github = "miku4k";
     githubId = 89653242;
   };
+  lw64 = {
+    name = "Lorenz";
+    github = "lw64";
+    githubId = 80385965;
+    matrix = "@lw64:spline.de";
+  };
   mager = {
     email = "andreas@mager.eu";
     github = "AndreasMager";
