@@ -1,0 +1,7 @@
+# comment
+
+FROM_FILE=file
+QUOTED="quoted value"
+SINGLE='single value'
+SHARED=file
+EMPTY=

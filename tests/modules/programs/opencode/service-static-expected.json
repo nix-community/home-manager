@@ -1,0 +1,12 @@
+{
+  "env": {
+    "DECLARED": "yes",
+    "EMPTY": "",
+    "FROM_FILE": "file",
+    "QUOTED": "quoted value",
+    "SHARED": "app",
+    "SINGLE": "single value"
+  },
+  "password": "s3cret",
+  "port": 4096
+}
