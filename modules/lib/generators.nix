@@ -738,6 +738,63 @@ in
         };
     };
 
+  toSwayConf =
+    v:
+    let
+      toSwayConf' =
+        {
+          outerBlock ? true,
+          indent ? "",
+          indentSpace ? "  ",
+        }@args:
+        v:
+        let
+          outroSpace = "\n" + lib.strings.removeSuffix indentSpace indent;
+          outro = outroSpace + lib.optionalString (!outerBlock) "}";
+          intro =
+            lib.optionalString (!outerBlock) ''
+              {
+            ''
+            + indent;
+
+          innerArgs = args // {
+            outerBlock = false;
+            indent = indent + indentSpace;
+          };
+          genInner = key: value: toString key + indentSpace + toSwayConf' innerArgs value;
+          concatItems = lib.concatStringsSep ''
+
+            ${indent}'';
+        in
+        if lib.isInt v || lib.isFloat v || lib.isStringLike v then
+          toString v
+        else if lib.isList v then
+          intro + concatItems v + outro
+        else if lib.isAttrs v then
+          (
+            if v == { } then
+              throw "toSwayConfig: empty attribute set is unsupported"
+            else
+              intro + concatItems (lib.mapAttrsToList genInner v) + outro
+          )
+        else
+          (throw "toSwayConfig: type ${builtins.typeOf v} is unsupported");
+
+      # include and set should be at the top of the configuration
+      setSettings = lib.filterAttrs (key: _: key == "set") v;
+      includeSettings = lib.filterAttrs (key: _: key == "include") v;
+      otherSettings = lib.filterAttrs (key: _: key != "set" && key != "include") v;
+    in
+    lib.concatStringsSep "\n" (
+      map (toSwayConf' { }) (
+        lib.filter (section: section != { }) [
+          includeSettings
+          setSettings
+          otherSettings
+        ]
+      )
+    );
+
   toHyprconf =
     {
       attrs,

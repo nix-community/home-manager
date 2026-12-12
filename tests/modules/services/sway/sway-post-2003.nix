@@ -1,6 +1,8 @@
 { config, pkgs, ... }:
 
 {
+  imports = [ ./deprecated-config-warning.nix ];
+
   home.stateVersion = "20.09";
 
   wayland.windowManager.sway = {

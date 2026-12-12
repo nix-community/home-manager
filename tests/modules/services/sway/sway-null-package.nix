@@ -6,6 +6,8 @@
 }:
 
 {
+  imports = [ ./deprecated-config-warning.nix ];
+
   # Enables the default bar configuration
   home.stateVersion = "20.09";
 

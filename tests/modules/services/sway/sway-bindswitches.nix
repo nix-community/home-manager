@@ -1,6 +1,8 @@
 { config, pkgs, ... }:
 
 {
+  imports = [ ./deprecated-config-warning.nix ];
+
   home.enableNixpkgsReleaseCheck = false;
   wayland.windowManager.sway = {
     enable = true;
