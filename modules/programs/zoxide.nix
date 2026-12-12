@@ -8,6 +8,17 @@ let
   cfg = config.programs.zoxide;
 
   cfgOptions = lib.concatStringsSep " " cfg.options;
+
+  zshEval = ''eval "$(${lib.getExe cfg.package} init zsh ${cfgOptions})"'';
+
+  # The options are shell text that zsh expands at startup, so only the
+  # default invocation is run in the builder.
+  prebuildZshInit =
+    cfg.options == [ ] && pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+
+  zshInit = pkgs.runCommand "zoxide-init.zsh" { } ''
+    ${lib.getExe cfg.package} init zsh > "$out"
+  '';
 in
 {
   meta.maintainers = [ ];
@@ -46,9 +57,21 @@ in
 
     programs.zsh.initContent = lib.mkIf cfg.enableZshIntegration (
       # After `compInit` in `zsh`
-      lib.mkOrder 851 ''
-        eval "$(${lib.getExe cfg.package} init zsh ${cfgOptions})"
-      ''
+      lib.mkOrder 851 (
+        if prebuildZshInit then
+          ''
+            # `zoxide init` writes these variables into the script it prints.
+            if [[ ''${_ZO_ECHO-} == 1 || ''${_ZO_RESOLVE_SYMLINKS-} == 1 ]]; then
+              ${zshEval}
+            else
+              source ${zshInit}
+            fi
+          ''
+        else
+          ''
+            ${zshEval}
+          ''
+      )
     );
 
     programs.fish.interactiveShellInit = lib.mkIf cfg.enableFishIntegration ''
