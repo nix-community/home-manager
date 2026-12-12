@@ -242,6 +242,7 @@ let
     path = servicePath;
     staticSettingsCommand = serviceStaticCommand;
     mode = "600";
+    applyModeToExisting = true;
     verboseMsg = "Merging OpenCode service configuration into ${servicePath}";
   };
 
@@ -259,8 +260,6 @@ let
 
       service_path=${lib.escapeShellArg servicePath}
       service_opencode_bin=${lib.escapeShellArg serviceOpencodeBin}
-      chmod=${lib.escapeShellArg (lib.getExe' pkgs.coreutils "chmod")}
-      readlink=${lib.escapeShellArg (lib.getExe' pkgs.coreutils "readlink")}
       sha256sum=${lib.escapeShellArg (lib.getExe' pkgs.coreutils "sha256sum")}
 
       service_file_hash() {
@@ -302,16 +301,6 @@ let
       if [[ -n "$missing_secret" ]]; then
         warnEcho "Skipping the OpenCode service configuration. Create the missing files and run home-manager switch again."
         exit 0
-      fi
-
-      # The merger copies an existing file's mode onto its candidate. Make the
-      # target private first so secrets are never written to a public file.
-      # Let the merger report the error when the target resolves into the store.
-      if [[ ! -v DRY_RUN && -f "$service_path" ]]; then
-        service_target="$("$readlink" -f -- "$service_path" 2>/dev/null || printf '%s' "$service_path")"
-        if [[ "$service_target" != ${lib.escapeShellArg builtins.storeDir}/* ]]; then
-          "$chmod" 600 -- "$service_path"
-        fi
       fi
 
       ${lib.optionalString (serviceDisabled != true && serviceCfg.restartOnChange) ''

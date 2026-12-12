@@ -33,8 +33,8 @@ in
       message = "The service configuration must be merged after linkGeneration.";
     }
     {
-      assertion = lib.hasInfix ''"$chmod" 600 -- "$service_path"'' activation.data;
-      message = "An existing service configuration must be private before the merge.";
+      assertion = lib.hasInfix ''chmod 600 -- "$candidate_path"'' activation.data;
+      message = "The merged service configuration must be private.";
     }
     {
       assertion = lib.hasInfix "Skipping the OpenCode service configuration" activation.data;
