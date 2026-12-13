@@ -35,7 +35,7 @@
             const path_to_root = "../../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../../searchindex-7ea2a695.js";
+            window.path_to_searchindex_js = "../../../searchindex-0a4a029e.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../../toc-3f434136.js"></script>
@@ -201,6 +201,136 @@ null or package</p>
 <p><em>Declared by:</em></p>
 <ul>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/herdr.nix">&lt;home-manager/modules/programs/herdr.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.herdr.core.enable"><a class="header" href="#opt-programs.herdr.core.enable">programs.herdr.core.enable</a></h2>
+<p>Whether to enable herdr-core, the Herdr terminal daemon and hc CLI.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">false
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">true
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/herdr-core.nix">&lt;home-manager/modules/programs/herdr-core.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.herdr.core.package"><a class="header" href="#opt-programs.herdr.core.package">programs.herdr.core.package</a></h2>
+<p>The herdr-core package to use.</p>
+<p><em>Type:</em>
+null or package</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">pkgs.herdr-core
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/herdr-core.nix">&lt;home-manager/modules/programs/herdr-core.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.herdr.core.settings"><a class="header" href="#opt-programs.herdr.core.settings">programs.herdr.core.settings</a></h2>
+<p>Configuration written to
+<code>$XDG_CONFIG_HOME/herdr-core/config.toml</code>.</p>
+<p>herdr-core only reads this file (it never writes it), so unlike the
+desktop app’s settings there is no mutable mode. Changes apply to the
+next new shell without restarting the core. See the core’s README and
+<code>hc --help</code> for the available keys (<code>shell</code>, <code>detach_key</code>,
+<code>wait_timeout</code>, <code>notes</code>, <code>notes_quiet</code>, <code>draft_wait</code>, <code>headless</code>,
+<code>history_mb</code>, <code>restore_screen</code>, <code>socket</code>, <code>machine_timeout</code>).</p>
+<p>This is separate from <code>programs.herdr.settings</code> (the TUI at
+<code>$XDG_CONFIG_HOME/herdr/config.toml</code>) and
+<code>programs.herdr.desktop.settings</code> (the app at
+<code>$XDG_CONFIG_HOME/herdr-app/settings.json</code>).</p>
+<p><em>Type:</em>
+TOML value</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">{ }
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">{
+  draft_wait = 60;
+  restore_screen = true;
+  shell = [
+    "nu"
+    "-l"
+  ];
+}
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/herdr-core.nix">&lt;home-manager/modules/programs/herdr-core.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.herdr.desktop.enable"><a class="header" href="#opt-programs.herdr.desktop.enable">programs.herdr.desktop.enable</a></h2>
+<p>Whether to enable the Herdr desktop app.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">false
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">true
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/herdr-desktop.nix">&lt;home-manager/modules/programs/herdr-desktop.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.herdr.desktop.package"><a class="header" href="#opt-programs.herdr.desktop.package">programs.herdr.desktop.package</a></h2>
+<p>The herdr-desktop package to use.</p>
+<p><em>Type:</em>
+null or package</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">pkgs.herdr-desktop
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/herdr-desktop.nix">&lt;home-manager/modules/programs/herdr-desktop.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.herdr.desktop.mutableSettings"><a class="header" href="#opt-programs.herdr.desktop.mutableSettings">programs.herdr.desktop.mutableSettings</a></h2>
+<p>Whether to merge declared settings into a writable
+<code>$XDG_CONFIG_HOME/herdr-app/settings.json</code> during activation,
+preserving settings added by Herdr or the user. Declared values take
+precedence. Removing a declaration does not remove it from the file.
+The default keeps the configuration file immutable. Switching back to
+immutable settings automatically replaces the writable file only when
+it is byte-identical to the declared settings. Changed files use Home
+Manager’s normal collision and backup handling. Empty settings leave
+the file unmanaged.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">false
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/herdr-desktop.nix">&lt;home-manager/modules/programs/herdr-desktop.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.herdr.desktop.settings"><a class="header" href="#opt-programs.herdr.desktop.settings">programs.herdr.desktop.settings</a></h2>
+<p>Configuration written to
+<code>$XDG_CONFIG_HOME/herdr-app/settings.json</code>.</p>
+<p>This is the desktop app’s own settings file. It is separate from
+<code>programs.herdr.settings</code>, which configures the Herdr TUI at
+<code>$XDG_CONFIG_HOME/herdr/config.toml</code>. See the app’s built-in
+guide (<code>herdr-app --skill</code>) for the available keys.</p>
+<p>When <code>programs.herdr.core.enable</code> is on, <code>core</code> defaults to
+the binary from <code>programs.herdr.core.package</code>, so the app does
+not fall back to an installer-managed core.</p>
+<p><em>Type:</em>
+JSON value</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">{ }
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">{
+  font = "Iosevka Term Slab";
+  font_size = 14;
+  sounds = {
+    enabled = true;
+  };
+  telemetry = false;
+}
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/herdr-desktop.nix">&lt;home-manager/modules/programs/herdr-desktop.nix&gt;</a></li>
 </ul>
 <h2 id="opt-programs.herdr.mutableSettings"><a class="header" href="#opt-programs.herdr.mutableSettings">programs.herdr.mutableSettings</a></h2>
 <p>Whether to merge declared settings into a writable Herdr configuration
