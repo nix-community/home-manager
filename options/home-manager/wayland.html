@@ -35,7 +35,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-0a4a029e.js";
+            window.path_to_searchindex_js = "../../searchindex-f3790e0d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-3f434136.js"></script>
@@ -1267,8 +1267,8 @@ null or package</p>
 <ul>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/niri.nix">&lt;home-manager/modules/services/window-managers/niri.nix&gt;</a></li>
 </ul>
-<h2 id="opt-wayland.windowManager.river.enable"><a class="header" href="#opt-wayland.windowManager.river.enable">wayland.windowManager.river.enable</a></h2>
-<p>Whether to enable the river window manager.</p>
+<h2 id="opt-wayland.windowManager.river-classic.enable"><a class="header" href="#opt-wayland.windowManager.river-classic.enable">wayland.windowManager.river-classic.enable</a></h2>
+<p>Whether to enable the river-classic window manager.</p>
 <p><em>Type:</em>
 boolean</p>
 <p><em>Default:</em></p>
@@ -1279,11 +1279,11 @@ boolean</p>
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
-<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river.nix">&lt;home-manager/modules/services/window-managers/river.nix&gt;</a></li>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river-classic.nix">&lt;home-manager/modules/services/window-managers/river-classic.nix&gt;</a></li>
 </ul>
-<h2 id="opt-wayland.windowManager.river.package"><a class="header" href="#opt-wayland.windowManager.river.package">wayland.windowManager.river.package</a></h2>
-<p>The river-classic package to use. Set to <code>null</code> to not add any river package to your path.
-This should be done if you want to use the NixOS river module to install river.</p>
+<h2 id="opt-wayland.windowManager.river-classic.package"><a class="header" href="#opt-wayland.windowManager.river-classic.package">wayland.windowManager.river-classic.package</a></h2>
+<p>The river-classic package to use. Set to <code>null</code> to not add any river-classic package to your path.
+This should be done if you want to use the NixOS river-classic module to install river-classic.</p>
 <p><em>Type:</em>
 null or package</p>
 <p><em>Default:</em></p>
@@ -1291,9 +1291,9 @@ null or package</p>
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
-<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river.nix">&lt;home-manager/modules/services/window-managers/river.nix&gt;</a></li>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river-classic.nix">&lt;home-manager/modules/services/window-managers/river-classic.nix&gt;</a></li>
 </ul>
-<h2 id="opt-wayland.windowManager.river.extraConfig"><a class="header" href="#opt-wayland.windowManager.river.extraConfig">wayland.windowManager.river.extraConfig</a></h2>
+<h2 id="opt-wayland.windowManager.river-classic.extraConfig"><a class="header" href="#opt-wayland.windowManager.river-classic.extraConfig">wayland.windowManager.river-classic.extraConfig</a></h2>
 <p>Extra lines appended to <code>$XDG_CONFIG_HOME/river/init</code>.</p>
 <p><em>Type:</em>
 strings concatenated with “\n”</p>
@@ -1307,9 +1307,9 @@ strings concatenated with “\n”</p>
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
-<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river.nix">&lt;home-manager/modules/services/window-managers/river.nix&gt;</a></li>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river-classic.nix">&lt;home-manager/modules/services/window-managers/river-classic.nix&gt;</a></li>
 </ul>
-<h2 id="opt-wayland.windowManager.river.extraSessionVariables"><a class="header" href="#opt-wayland.windowManager.river.extraSessionVariables">wayland.windowManager.river.extraSessionVariables</a></h2>
+<h2 id="opt-wayland.windowManager.river-classic.extraSessionVariables"><a class="header" href="#opt-wayland.windowManager.river-classic.extraSessionVariables">wayland.windowManager.river-classic.extraSessionVariables</a></h2>
 <p>Extra session variables set when running the compositor.</p>
 <p><em>Type:</em>
 attribute set</p>
@@ -1323,9 +1323,9 @@ attribute set</p>
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
-<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river.nix">&lt;home-manager/modules/services/window-managers/river.nix&gt;</a></li>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river-classic.nix">&lt;home-manager/modules/services/window-managers/river-classic.nix&gt;</a></li>
 </ul>
-<h2 id="opt-wayland.windowManager.river.settings"><a class="header" href="#opt-wayland.windowManager.river.settings">wayland.windowManager.river.settings</a></h2>
+<h2 id="opt-wayland.windowManager.river-classic.settings"><a class="header" href="#opt-wayland.windowManager.river-classic.settings">wayland.windowManager.river-classic.settings</a></h2>
 <p>General settings given to <code>riverctl</code>.</p>
 <p><em>Type:</em>
 River configuration value</p>
@@ -1374,9 +1374,9 @@ River configuration value</p>
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
-<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river.nix">&lt;home-manager/modules/services/window-managers/river.nix&gt;</a></li>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river-classic.nix">&lt;home-manager/modules/services/window-managers/river-classic.nix&gt;</a></li>
 </ul>
-<h2 id="opt-wayland.windowManager.river.systemd.enable"><a class="header" href="#opt-wayland.windowManager.river.systemd.enable">wayland.windowManager.river.systemd.enable</a></h2>
+<h2 id="opt-wayland.windowManager.river-classic.systemd.enable"><a class="header" href="#opt-wayland.windowManager.river-classic.systemd.enable">wayland.windowManager.river-classic.systemd.enable</a></h2>
 <p>Whether to enable <code>river-session.target</code> on
 river startup. This links to <code>graphical-session.target</code>}.
 Some important environment variables will be imported to systemd
@@ -1399,9 +1399,9 @@ boolean</p>
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
-<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river.nix">&lt;home-manager/modules/services/window-managers/river.nix&gt;</a></li>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river-classic.nix">&lt;home-manager/modules/services/window-managers/river-classic.nix&gt;</a></li>
 </ul>
-<h2 id="opt-wayland.windowManager.river.systemd.extraCommands"><a class="header" href="#opt-wayland.windowManager.river.systemd.extraCommands">wayland.windowManager.river.systemd.extraCommands</a></h2>
+<h2 id="opt-wayland.windowManager.river-classic.systemd.extraCommands"><a class="header" href="#opt-wayland.windowManager.river-classic.systemd.extraCommands">wayland.windowManager.river-classic.systemd.extraCommands</a></h2>
 <p>Extra commands to be run after D-Bus activation.</p>
 <p><em>Type:</em>
 list of string</p>
@@ -1413,9 +1413,9 @@ list of string</p>
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
-<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river.nix">&lt;home-manager/modules/services/window-managers/river.nix&gt;</a></li>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river-classic.nix">&lt;home-manager/modules/services/window-managers/river-classic.nix&gt;</a></li>
 </ul>
-<h2 id="opt-wayland.windowManager.river.systemd.variables"><a class="header" href="#opt-wayland.windowManager.river.systemd.variables">wayland.windowManager.river.systemd.variables</a></h2>
+<h2 id="opt-wayland.windowManager.river-classic.systemd.variables"><a class="header" href="#opt-wayland.windowManager.river-classic.systemd.variables">wayland.windowManager.river-classic.systemd.variables</a></h2>
 <p>Environment variables to be imported in the systemd &amp; D-Bus user
 environment.</p>
 <p><em>Type:</em>
@@ -1437,9 +1437,9 @@ list of string</p>
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
-<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river.nix">&lt;home-manager/modules/services/window-managers/river.nix&gt;</a></li>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river-classic.nix">&lt;home-manager/modules/services/window-managers/river-classic.nix&gt;</a></li>
 </ul>
-<h2 id="opt-wayland.windowManager.river.xwayland.enable"><a class="header" href="#opt-wayland.windowManager.river.xwayland.enable">wayland.windowManager.river.xwayland.enable</a></h2>
+<h2 id="opt-wayland.windowManager.river-classic.xwayland.enable"><a class="header" href="#opt-wayland.windowManager.river-classic.xwayland.enable">wayland.windowManager.river-classic.xwayland.enable</a></h2>
 <p>Whether to enable XWayland.</p>
 <p><em>Type:</em>
 boolean</p>
@@ -1451,7 +1451,7 @@ boolean</p>
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
-<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river.nix">&lt;home-manager/modules/services/window-managers/river.nix&gt;</a></li>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/window-managers/river-classic.nix">&lt;home-manager/modules/services/window-managers/river-classic.nix&gt;</a></li>
 </ul>
 <h2 id="opt-wayland.windowManager.sway.enable"><a class="header" href="#opt-wayland.windowManager.sway.enable">wayland.windowManager.sway.enable</a></h2>
 <p>Whether to enable sway wayland compositor.</p>
