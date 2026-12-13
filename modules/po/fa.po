@@ -8,8 +8,9 @@ msgstr ""
 "Project-Id-Version: Home Manager Modules\n"
 "Report-Msgid-Bugs-To: https://github.com/nix-community/home-manager/issues\n"
 "POT-Creation-Date: 2026-01-21 09:53+0100\n"
-"PO-Revision-Date: 2026-03-31 16:13+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"PO-Revision-Date: 2026-12-13 05:02+0000\n"
+"Last-Translator: rafi_ghanbari <rafi-"
+"ghanbari@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/home-manager/"
 "modules/fa/>\n"
 "Language: fa\n"
@@ -17,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 5.17-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: modules/files.nix:214
 msgid "Creating home file links in %s"
@@ -69,7 +70,7 @@ msgstr "فعال‌سازی %s"
 
 #: modules/home-environment.nix:840
 msgid "%s: unknown option '%s'"
-msgstr ""
+msgstr "%s: گزینه ناشناخته '%s'"
 
 #: modules/lib-bash/activation-init.sh:22
 msgid "Migrating profile from %s to %s"
@@ -83,7 +84,7 @@ msgstr "بعد از امتحان کردن %s و %s , دایرکتوری مناس
 #: modules/lib-bash/activation-init.sh:109
 #: modules/lib-bash/activation-init.sh:121
 msgid "%s is \"%s\", expected \"%s\""
-msgstr ""
+msgstr "مقدار %s برابر با \"%s\" است، در حالی که \"%s\" انتظار می‌رفت"
 
 #: modules/lib-bash/activation-init.sh:138
 msgid "Starting Home Manager activation"
