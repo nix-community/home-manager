@@ -9,8 +9,8 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/nix-community/home-manager/issues\n"
 "POT-Creation-Date: 2026-01-21 09:53+0100\n"
 "PO-Revision-Date: 2026-12-10 14:51+0000\n"
-"Last-Translator: Tomas Rivera <tomasriveral@users.noreply.hosted.weblate.org>"
-"\n"
+"Last-Translator: \"Fco. Javier F. Serrador\" "
+"<fserrador@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/home-manager/"
 "modules/es/>\n"
 "Language: es\n"
@@ -86,7 +86,7 @@ msgstr ""
 #: modules/lib-bash/activation-init.sh:109
 #: modules/lib-bash/activation-init.sh:121
 msgid "%s is \"%s\", expected \"%s\""
-msgstr "%s es \"%s\", expectaba \"%s\""
+msgstr "%s es \"%s\", esperiste \"%s\""
 
 #: modules/lib-bash/activation-init.sh:138
 msgid "Starting Home Manager activation"
