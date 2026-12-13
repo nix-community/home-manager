@@ -11,7 +11,7 @@ in
     enable = true;
     package = config.lib.test.mkStubPackage { outPath = "@sway@"; };
     checkConfig = false;
-    config = null;
+    enableDefaultConfig = true;
 
     settings = {
       include = [
