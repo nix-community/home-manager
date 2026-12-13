@@ -8,8 +8,9 @@ msgstr ""
 "Project-Id-Version: Home Manager\n"
 "Report-Msgid-Bugs-To: https://github.com/nix-community/home-manager/issues\n"
 "POT-Creation-Date: 2026-01-21 09:53+0100\n"
-"PO-Revision-Date: 2026-03-31 16:14+0000\n"
-"Last-Translator: Artin Mobasher <mobasherartin.icm@gmail.com>\n"
+"PO-Revision-Date: 2026-12-13 05:02+0000\n"
+"Last-Translator: rafi_ghanbari <rafi-"
+"ghanbari@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Persian <https://hosted.weblate.org/projects/home-manager/cli/"
 "fa/>\n"
 "Language: fa\n"
@@ -17,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 5.17-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #. translators: For example: "home-manager: missing argument for --cores"
 #: home-manager/home-manager:16
@@ -27,7 +28,7 @@ msgstr "%s: مقدار %s یافت نشد"
 #. translators: For example: "home-manager: --rollback can only be used after switch"
 #: home-manager/home-manager:22
 msgid "%s: %s can only be used after %s"
-msgstr ""
+msgstr "%s: از %s تنها پس از %s می‌توان استفاده کرد"
 
 #: home-manager/home-manager:71
 msgid "No configuration file found at %s"
@@ -117,7 +118,7 @@ msgstr "عدم امکان بررسی گزینه‌های تنظیمات Flake"
 #: home-manager/home-manager:340 home-manager/home-manager:363
 #: home-manager/home-manager:769 home-manager/home-manager:1289
 msgid "%s: unknown option '%s'"
-msgstr "%s: آپشن مورد نظر شما یافت نشد %s"
+msgstr "%s: گزینه ناشناخته '%s'"
 
 #: home-manager/home-manager:345 home-manager/home-manager:1290
 msgid "Run '%s --help' for usage help"
@@ -201,7 +202,7 @@ msgstr "نمیتوان دستور build را در یک دایکتوری read-onl
 
 #: home-manager/home-manager:822
 msgid "The configuration does not contain the specialisation \"%s\""
-msgstr ""
+msgstr "پیکربندی شامل تخصص «%s» نیست"
 
 #: home-manager/home-manager:876
 msgid "No generation with ID %s"
