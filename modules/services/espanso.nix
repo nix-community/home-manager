@@ -192,6 +192,8 @@ in
     systemd.user.services.espanso = {
       Unit = {
         Description = "Espanso: cross platform text expander in Rust";
+        After = [ "graphical-session.target" ];
+        PartOf = [ "graphical-session.target" ];
       };
       Service = {
         ExecStart = "${lib.meta.getExe package-bin} launcher";
@@ -199,7 +201,7 @@ in
         RestartSec = 3;
       };
       Install = {
-        WantedBy = [ "default.target" ];
+        WantedBy = [ "graphical-session.target" ];
       };
     };
 

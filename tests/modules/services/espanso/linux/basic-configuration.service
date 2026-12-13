@@ -1,5 +1,5 @@
 [Install]
-WantedBy=default.target
+WantedBy=graphical-session.target
 
 [Service]
 ExecStart=@espanso@/bin/espanso launcher
@@ -7,4 +7,6 @@ Restart=on-failure
 RestartSec=3
 
 [Unit]
+After=graphical-session.target
 Description=Espanso: cross platform text expander in Rust
+PartOf=graphical-session.target
