@@ -68,12 +68,51 @@ in
 {
   meta.maintainers = [ lib.maintainers.GaetanLepage ];
 
-  imports = [
-    (lib.mkRenamedOptionModule
-      [ "wayland" "windowManager" "river" ]
-      [ "wayland" "windowManager" "river-classic" ]
-    )
-  ];
+  imports =
+    let
+      rename =
+        path:
+        lib.mkRenamedOptionModule
+          (
+            [
+              "wayland"
+              "windowManager"
+              "river"
+            ]
+            ++ path
+          )
+          (
+            [
+              "wayland"
+              "windowManager"
+              "river-classic"
+            ]
+            ++ path
+          );
+    in
+    map rename [
+      [ "enable" ]
+      [ "package" ]
+      [
+        "xwayland"
+        "enable"
+      ]
+      [
+        "systemd"
+        "enable"
+      ]
+      [
+        "systemd"
+        "variables"
+      ]
+      [
+        "systemd"
+        "extraCommands"
+      ]
+      [ "extraSessionVariables" ]
+      [ "settings" ]
+      [ "extraConfig" ]
+    ];
 
   options.wayland.windowManager.river-classic = {
     enable = lib.mkEnableOption "the river-classic window manager";
