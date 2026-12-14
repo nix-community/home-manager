@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 {
   config = {
     services.way-displays = {
@@ -30,6 +30,15 @@
         ];
       };
     };
+
+    wayland.windowManager.river-classic.enable = true;
+
+    assertions = [
+      {
+        assertion = lib.elem "XDG_VTNR" config.wayland.windowManager.river-classic.systemd.variables;
+        message = "way-displays should add XDG_VTNR to river-classic systemd variables.";
+      }
+    ];
 
     nmt.script = ''
       serviceFile=home-files/.config/systemd/user/way-displays.service

@@ -1244,7 +1244,7 @@
           - tests/modules/services/i3/**/*
           - tests/modules/services/labwc/**/*
           - tests/modules/services/niri/**/*
-          - tests/modules/services/river/**/*
+          - tests/modules/services/river-classic/**/*
           - tests/modules/services/spectrwm/**/*
           - tests/modules/services/sway/**/*
           - tests/modules/services/wayfire/**/*
