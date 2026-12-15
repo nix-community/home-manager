@@ -22,6 +22,17 @@ in
 
     package = lib.mkPackageOption pkgs "mistral-vibe" { nullable = true; };
 
+    mutableSettings = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      example = true;
+      description = ''
+        Whether to merge declared settings into a writable Mistral Vibe
+        configuration file during activation, preserving settings added by
+        Vibe or the user. Declared values take precedence.
+      '';
+    };
+
     context = lib.mkOption {
       type = lib.types.either lib.types.lines lib.types.path;
       default = "";
@@ -86,23 +97,40 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable {
-    home.packages = lib.mkIf (cfg.package != null) [ cfg.package ];
-
-    home.file = {
-      ".vibe/config.toml".source = settingsFormat.generate "config.toml" cfg.settings;
-
-      ".vibe/AGENTS.md" =
-        if lib.isPath cfg.context then
-          { source = cfg.context; }
-        else
-          lib.mkIf (cfg.context != "") { text = cfg.context; };
-    }
-    // lib.optionalAttrs (cfg.skills != null) {
-      ".vibe/skills" = {
-        source = cfg.skills;
-        recursive = true;
+  config = lib.mkIf cfg.enable (
+    let
+      settingsPath = "${config.home.homeDirectory}/.vibe/config.toml";
+      settingsSource = settingsFormat.generate "config.toml" cfg.settings;
+      mutableSettingsActivation = lib.hm.generators.mkImpureConfigMerger {
+        inherit pkgs settingsPath settingsSource;
+        format = "toml";
+        empty = "{}";
+        jqOperation = "$dynamic * $static";
+        mode = "600";
       };
-    };
-  };
+    in
+    {
+      home.packages = lib.mkIf (cfg.package != null) [ cfg.package ];
+
+      home.file = {
+        ".vibe/config.toml".source = lib.mkIf (!cfg.mutableSettings) settingsSource;
+
+        ".vibe/AGENTS.md" =
+          if lib.isPath cfg.context then
+            { source = cfg.context; }
+          else
+            lib.mkIf (cfg.context != "") { text = cfg.context; };
+      }
+      // lib.optionalAttrs (cfg.skills != null) {
+        ".vibe/skills" = {
+          source = cfg.skills;
+          recursive = true;
+        };
+      };
+
+      home.activation.mistralVibeMutableSettings = lib.mkIf cfg.mutableSettings (
+        lib.hm.dag.entryAfter [ "linkGeneration" ] mutableSettingsActivation
+      );
+    }
+  );
 }
