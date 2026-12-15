@@ -23,6 +23,10 @@ let
     '';
   defaultMode = mkScript "merge-default-mode" { };
   privateMode = mkScript "merge-private-mode" { mode = "600"; };
+  enforcedMode = mkScript "merge-enforced-mode" {
+    mode = "600";
+    applyModeToExisting = true;
+  };
   # An integer such as 600 must fail the same assertion, not a type error.
   invalidModeRejected =
     lib.all
@@ -36,12 +40,17 @@ let
         "u=rw"
         600
       ];
+  flagWithoutModeRejected =
+    !(builtins.tryEval (mkMerger {
+      applyModeToExisting = true;
+    })).success;
 in
 {
   nmt.script = ''
     substitute ${defaultMode} "$TMPDIR/default-mode" --subst-var TMPDIR
     substitute ${privateMode} "$TMPDIR/private-mode" --subst-var TMPDIR
-    chmod +x "$TMPDIR/default-mode" "$TMPDIR/private-mode"
+    substitute ${enforcedMode} "$TMPDIR/enforced-mode" --subst-var TMPDIR
+    chmod +x "$TMPDIR/default-mode" "$TMPDIR/private-mode" "$TMPDIR/enforced-mode"
     settings="$TMPDIR/merger-mode/settings.json"
 
     (umask 022 && "$TMPDIR/default-mode")
@@ -58,8 +67,15 @@ in
     [[ "$(stat -c '%a' "$settings")" == 640 ]] || fail "Existing mode must be preserved"
     ${lib.getExe pkgs.jaq} -e '.managed == true' "$settings" > /dev/null
 
+    "$TMPDIR/enforced-mode"
+    [[ "$(stat -c '%a' "$settings")" == 600 ]] || fail "Opt-in mode must apply to an existing file"
+    ${lib.getExe pkgs.jaq} -e '.managed == true' "$settings" > /dev/null
+
     ${lib.optionalString (!invalidModeRejected) ''
       fail "A non-octal mode must be rejected during evaluation"
+    ''}
+    ${lib.optionalString (!flagWithoutModeRejected) ''
+      fail "applyModeToExisting without mode must be rejected during evaluation"
     ''}
   '';
 }

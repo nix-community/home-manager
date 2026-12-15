@@ -1043,9 +1043,15 @@ in
       `mode` (string or null; optional)
       : Octal permissions for a newly created file. When `null` (the default),
         a new file gets the permissions shell redirection would give it under
-        the activation's umask, usually `644`. Existing files keep their mode.
-        Use `"600"` for files containing tokens, such as gh's `hosts.yml` or
-        Docker's `config.json`.
+        the activation's umask, usually `644`. Existing files keep their mode
+        unless `applyModeToExisting` is set. Use `"600"` for files containing
+        tokens, such as gh's `hosts.yml` or Docker's `config.json`.
+
+      `applyModeToExisting` (bool; optional)
+      : Whether to apply `mode` to an existing file as well. Defaults to `false`,
+        which preserves the current file's mode. Enable this when the merged
+        file can contain secrets and the existing file may be world-readable.
+        Requires `mode` to be set.
 
       `reader` (string or null; optional)
       : Shell command that reads the existing file given as its last argument
@@ -1062,7 +1068,7 @@ in
     # Type
 
     ```
-    mkImpureConfigMerger :: { pkgs :: AttrSet; format :: String; empty :: String; jqOperation :: String; path :: String; staticSettings :: Path; mode ? NullOr String; reader ? NullOr String; verboseMsg ? NullOr String; } -> String
+    mkImpureConfigMerger :: { pkgs :: AttrSet; format :: String; empty :: String; jqOperation :: String; path :: String; staticSettings :: Path; mode ? NullOr String; applyModeToExisting ? Bool; reader ? NullOr String; verboseMsg ? NullOr String; } -> String
     ```
 
     # Examples
@@ -1094,6 +1100,7 @@ in
       path,
       staticSettings,
       mode ? null,
+      applyModeToExisting ? false,
       reader ? null,
       verboseMsg ? null,
     }:
@@ -1135,6 +1142,9 @@ in
     assert lib.assertMsg
       (mode == null || (builtins.isString mode && builtins.match "[0-7]{3,4}" mode != null))
       "mkImpureConfigMerger: mode must be an octal string such as \"600\", got ${builtins.toJSON mode}.";
+    assert lib.assertMsg (
+      !applyModeToExisting || mode != null
+    ) "mkImpureConfigMerger: applyModeToExisting requires mode.";
     ''
       if [[ -v VERBOSE ]]; then
         echo ${lib.escapeShellArg verboseMsg'}
@@ -1199,13 +1209,22 @@ in
           fi
           candidate_path="$(${coreutil "mktemp"} "$settings_path.candidate.XXXXXX")"
           ${writeCmd}
-          if [[ -n "$snapshot_path" ]]; then
-            ${coreutil "chmod"} --reference="$snapshot_path" -- "$candidate_path"
-          else
-            ${coreutil "chmod"} ${
-              if mode == null then ''"$(printf '%o' "$(( 0666 & ~$(umask) ))")"'' else lib.escapeShellArg mode
-            } -- "$candidate_path"
-          fi
+          ${
+            if applyModeToExisting then
+              ''
+                ${coreutil "chmod"} ${lib.escapeShellArg mode} -- "$candidate_path"
+              ''
+            else
+              ''
+                if [[ -n "$snapshot_path" ]]; then
+                  ${coreutil "chmod"} --reference="$snapshot_path" -- "$candidate_path"
+                else
+                  ${coreutil "chmod"} ${
+                    if mode == null then ''"$(printf '%o' "$(( 0666 & ~$(umask) ))")"'' else lib.escapeShellArg mode
+                  } -- "$candidate_path"
+                fi
+              ''
+          }
 
           conflict=
           if [[ -n "$was_symlink" ]]; then
@@ -1235,6 +1254,9 @@ in
           else
             # rename(2) fails with EBUSY when the target is a mount point, such
             # as a file bind-mounted by impermanence; write it in place instead.
+            ${lib.optionalString applyModeToExisting ''
+              ${coreutil "chmod"} ${lib.escapeShellArg mode} -- "$settings_path"
+            ''}
             ${coreutil "cat"} -- "$candidate_path" > "$settings_path"
           fi
         )

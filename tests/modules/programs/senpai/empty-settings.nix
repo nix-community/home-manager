@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   targetPath =
     if pkgs.stdenv.hostPlatform.isDarwin then
@@ -8,6 +13,8 @@ let
 in
 {
   config = {
+    xdg.enable = false;
+
     programs.senpai = {
       enable = true;
       package = config.lib.test.mkStubPackage { };
@@ -21,6 +28,9 @@ in
       assertFileContent \
         "${targetPath}" \
         ${./empty-settings-expected.conf}
+    ''
+    + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+      assertPathNotExists home-files/.config/senpai/senpai.scfg
     '';
   };
 }

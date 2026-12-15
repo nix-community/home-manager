@@ -1,0 +1,14 @@
+%YAML 1.1
+---
+General:
+  Prompt:
+    Normal:
+      ShowFilename: false
+  TabWidth: 4
+KeyBind:
+  delimiter:
+  - ctrl+d
+  page_half_down:
+  - d
+  page_half_up:
+  - u

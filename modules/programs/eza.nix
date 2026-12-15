@@ -93,7 +93,7 @@ in
     package = lib.mkPackageOption pkgs "eza" { nullable = true; };
 
     theme = mkOption {
-      inherit (yamlFormat) type;
+      type = lib.types.either yamlFormat.type lib.types.path;
       default = { };
       description = ''
         Written to {file}`$XDG_CONFIG_HOME/eza/theme.yml`
@@ -136,7 +136,11 @@ in
       home.packages = lib.mkIf (cfg.package != null) [ cfg.package ];
 
       xdg.configFile."eza/theme.yml" = lib.mkIf (cfg.theme != { }) {
-        source = yamlFormat.generate "eza-theme" cfg.theme;
+        source =
+          if lib.hm.strings.isPathLike cfg.theme then
+            cfg.theme
+          else
+            yamlFormat.generate "eza-theme" cfg.theme;
       };
 
       programs.bash.shellAliases = optionsAlias // optionalAttrs cfg.enableBashIntegration aliases;

@@ -88,9 +88,16 @@ in
 
     home.packages = [ cfg.package ];
 
-    wayland.windowManager = lib.mapAttrs (_name: _: {
-      systemd.variables = lib.mkOptionDefault [ "XDG_VTNR" ];
-    }) options.wayland.windowManager;
+    wayland.windowManager =
+      lib.mapAttrs
+        (_name: _: {
+          systemd.variables = lib.mkOptionDefault [ "XDG_VTNR" ];
+        })
+        (
+          lib.filterAttrs (
+            _: opt: lib.isOption (opt.systemd.variables or null) && (opt.systemd.variables.visible or true)
+          ) options.wayland.windowManager
+        );
 
     xdg.configFile."way-displays/cfg.yaml" = mkIf (cfg.settings != null) {
       source = yaml.generate "way-displays-config.yaml" (mergeSets [

@@ -5,7 +5,7 @@
     clean = {
       enable = true;
       dates = "weekly";
-      extraArgs = "--keep-since=1 day";
+      extraArgs = "--keep 5 --keep-since 3d";
     };
   };
 

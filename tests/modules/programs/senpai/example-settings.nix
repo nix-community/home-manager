@@ -1,11 +1,4 @@
-{ config, pkgs, ... }:
-let
-  targetPath =
-    if pkgs.stdenv.hostPlatform.isDarwin then
-      "home-files/Library/Application Support/senpai/senpai.scfg"
-    else
-      "home-files/.config/senpai/senpai.scfg";
-in
+{ config, ... }:
 {
   config = {
     programs.senpai = {
@@ -38,8 +31,9 @@ in
 
     nmt.script = ''
       assertFileContent \
-        "${targetPath}" \
+        home-files/.config/senpai/senpai.scfg \
         ${./example-settings-expected.conf}
+      assertPathNotExists "home-files/Library/Application Support/senpai/senpai.scfg"
     '';
   };
 }
