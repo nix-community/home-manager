@@ -139,6 +139,11 @@ in
       assert "exclude" not in actual, \
         f"Paths containing \"*exclude*\" got backed up incorrectly. output: {actual}"
 
+    with subtest("Shell parameter expansion"):
+      systemctl_succeed_as_alice("start restic-backups-shell-param-expansion.service")
+      actual = succeed_as_alice("restic-shell-param-expansion ls latest")
+      assert_list("restic-shell-param-expansion ls latest", expectedIncluded, actual)
+
     with subtest("Basic restore"):
       succeed_as_alice("restic-basic restore latest --target restore/basic")
       actual = fail_as_alice("diff -urNa restore/basic/home/alice/files files")

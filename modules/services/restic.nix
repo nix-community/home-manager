@@ -39,6 +39,25 @@ let
 
   toShellEnvVal = v: if lib.isBool v then lib.boolToString v else escapeShellArgAllowingVars v;
 
+  expandSystemdHome =
+    v:
+    if lib.isString v then
+      lib.concatStrings (
+        map (
+          part:
+          if lib.isList part then
+            # The first capture is the complete shell variable token; the
+            # second is the character terminating an unbraced `$HOME`.
+            "%h" + lib.concatStrings (lib.filter lib.isString (lib.tail part))
+          else
+            part
+        ) (builtins.split "([$][{]HOME[}]|[$]HOME([^A-Za-z0-9_]|$))" v)
+      )
+    else
+      v;
+
+  toSystemdEnvVal = v: toEnvVal (expandSystemdHome v);
+
   attrsToEnvs =
     formatValue: attrs:
     lib.pipe attrs [
@@ -74,7 +93,7 @@ let
 
   # Systemd consumes environment entries as data, while the helper script
   # consumes them as shell code that can expand variables.
-  mkEnvironment = mkEnvironmentWith toEnvVal;
+  mkEnvironment = mkEnvironmentWith toSystemdEnvVal;
   mkShellEnvironment = mkEnvironmentWith toShellEnvVal;
 
   # Until we have launchd support (#7924), mark the options
@@ -122,6 +141,11 @@ in
                 default = null;
                 description = ''
                   A file containing the repository password.
+
+                  Shell variables are expanded in the helper script. In the
+                  systemd service, {env}`$HOME` and {env}`''${HOME}` are
+                  expanded to the user's home directory; other shell variables
+                  are not expanded there.
 
                   Set exactly one of this option and
                   [](#opt-services.restic.backups._name_.passwordCommand).
