@@ -114,21 +114,23 @@ in
     {
       home.packages = lib.mkIf (cfg.package != null) [ cfg.package ];
 
-      home.file = {
-        ".vibe/config.toml".source = lib.mkIf (!cfg.mutableSettings) settingsSource;
-
-        ".vibe/AGENTS.md" =
-          if lib.isPath cfg.context then
-            { source = cfg.context; }
-          else
-            lib.mkIf (cfg.context != "") { text = cfg.context; };
-      }
-      // lib.optionalAttrs (cfg.skills != null) {
-        ".vibe/skills" = {
-          source = cfg.skills;
-          recursive = true;
+      home.file =
+        lib.optionalAttrs (!cfg.mutableSettings) {
+          ".vibe/config.toml".source = settingsSource;
+        }
+        // {
+          ".vibe/AGENTS.md" =
+            if lib.isPath cfg.context then
+              { source = cfg.context; }
+            else
+              lib.mkIf (cfg.context != "") { text = cfg.context; };
+        }
+        // lib.optionalAttrs (cfg.skills != null) {
+          ".vibe/skills" = {
+            source = cfg.skills;
+            recursive = true;
+          };
         };
-      };
 
       home.activation.mistralVibeMutableSettings = lib.mkIf cfg.mutableSettings (
         lib.hm.dag.entryAfter [ "linkGeneration" ] mutableSettingsActivation
