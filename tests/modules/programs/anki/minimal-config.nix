@@ -18,12 +18,29 @@ let
       withAddons = _: fakeAnki;
     };
   };
+
+  prefsFile =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      "Library/Application Support/Anki2/prefs21.db"
+    else
+      "${config.xdg.dataHome}/Anki2/prefs21.db";
 in
 {
   programs.anki = {
     enable = true;
     package = fakeAnki;
   };
+
+  assertions = [
+    {
+      assertion = !config.programs.anki.forcePreferencesFile;
+      message = "Anki must not force replacement of prefs21.db by default.";
+    }
+    {
+      assertion = !config.home.file.${prefsFile}.force;
+      message = "Anki must not overwrite an existing prefs21.db by default.";
+    }
+  ];
 
   nmt.script =
     let

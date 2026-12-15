@@ -50,6 +50,21 @@ in
 
     package = lib.mkPackageOption pkgs "anki" { };
 
+    forcePreferencesFile = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      example = true;
+      description = ''
+        Whether to replace an existing `prefs21.db` during activation.
+
+        Anki may create or rewrite this file before the Home Manager add-on
+        blocks saves. Enabling this option makes Home Manager overwrite the
+        existing file with the declaratively generated preferences instead of
+        failing with a file collision. Any imperative preference changes will
+        be lost.
+      '';
+    };
+
     language = lib.mkOption {
       type = lib.types.nonEmptyStr;
       default = "en_US";
@@ -414,6 +429,9 @@ in
     home.file."${ankiBaseDir}/gldriver6" = lib.mkIf (cfg.videoDriver != null) {
       source = "${helper.ankiConfig}/gldriver6";
     };
-    home.file."${ankiBaseDir}/prefs21.db".source = "${helper.ankiConfig}/prefs21.db";
+    home.file."${ankiBaseDir}/prefs21.db" = {
+      source = "${helper.ankiConfig}/prefs21.db";
+      force = lib.mkDefault cfg.forcePreferencesFile;
+    };
   };
 }
