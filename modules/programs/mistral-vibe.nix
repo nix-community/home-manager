@@ -102,7 +102,9 @@ in
       settingsPath = "${config.home.homeDirectory}/.vibe/config.toml";
       settingsSource = settingsFormat.generate "config.toml" cfg.settings;
       mutableSettingsActivation = lib.hm.generators.mkImpureConfigMerger {
-        inherit pkgs settingsPath settingsSource;
+        inherit pkgs;
+        path = settingsPath;
+        staticSettings = settingsSource;
         format = "toml";
         empty = "{}";
         jqOperation = "$dynamic * $static";
