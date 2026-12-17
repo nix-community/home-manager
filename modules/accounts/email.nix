@@ -210,6 +210,15 @@ let
           session.
         '';
       };
+
+      useOauth = mkOption {
+        type = types.bool;
+        default = false;
+        example = true;
+        description = ''
+          Whether to use OAUTHBEARER authentication method.
+        '';
+      };
     };
   };
 
@@ -666,6 +675,7 @@ let
           jmap = {
             host = "fastmail.com";
             sessionUrl = "https://jmap.fastmail.com/.well-known/jmap";
+            useOauth = true;
           };
         })
 
