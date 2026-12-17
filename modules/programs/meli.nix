@@ -26,21 +26,39 @@ let
   mkMeliAccounts = (
     _name: account:
     {
-      root_mailbox = "${config.accounts.email.maildirBasePath}/${account.maildir.path}";
-      format = "Maildir";
-      identity = account.address;
+      root_mailbox = "INBOX";
       display_name = account.realName;
-      subscribed_mailboxes = account.meli.mailboxes;
-      send_mail = mkSmtp account;
+      identity = account.address;
       mailboxes = account.meli.mailboxAliases;
+      subscribed_mailboxes = account.meli.mailboxes;
     }
-    // lib.optionalAttrs (account.flavor == "fastmail.com") {
-      server_username = account.userName;
-      server_password_command = lib.concatMapStringsSep " " lib.escapeShellArg account.passwordCommand;
-      format = "jmap";
-      server_url = "https://api.fastmail.com/jmap/session";
-      use_token = true;
-    }
+    // (
+      if account.flavor == "fastmail.com" then
+        {
+          server_username = account.userName;
+          server_password.command = lib.concatMapStringsSep " " lib.escapeShellArg account.passwordCommand;
+          format = "jmap";
+          server_url = "https://api.fastmail.com/jmap/session";
+          send_mail = "server_submission";
+          use_token = true;
+        }
+      else if account.jmap != null then
+        {
+          format = "jmap";
+          server_url =
+            if account.jmap.host != null then "https://${account.jmap.host}" else account.jmap.sessionUrl;
+          server_username = account.userName;
+          server_password.command = lib.concatMapStringsSep " " lib.escapeShellArg account.passwordCommand;
+          send_mail = "server_submission";
+          use_token = account.jmap.useOauth;
+        }
+      else
+        {
+          format = "Maildir";
+          root_mailbox = "${config.accounts.email.maildirBasePath}/${account.maildir.path}";
+          send_mail = mkSmtp account;
+        }
+    )
     // account.meli.settings
   );
 
@@ -80,6 +98,12 @@ in
       enable = mkEnableOption "meli email client";
 
       package = lib.mkPackageOption pkgs "meli" { };
+
+      checkConfig = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Validate the configuration file at build time.";
+      };
 
       includes = mkOption {
         type = with types; listOf str;
@@ -188,27 +212,29 @@ in
 
     home.packages = [ config.programs.meli.package ];
 
-    # Generate meli configuration from email accounts
-    xdg.configFile."meli/config.toml" =
+    # Generate and validate meli configuration from email accounts
+    xdg.configFile."meli/config.toml".source =
       let
-
-        generatedToml = tomlFormat.generate "meli-config" (
+        generatedToml = tomlFormat.generate "config" (
           {
             accounts = meliAccounts;
           }
           // config.programs.meli.settings
         );
-
+        finalConfig =
+          if cfg.includes == [ ] then
+            generatedToml
+          else
+            pkgs.writeText "meli-includes.toml" (
+              lib.concatStringsSep "\n" (map (inc: "include(\"${inc}\")") (cfg.includes ++ [ generatedToml ]))
+            );
       in
-      if cfg.includes == [ ] then
-        {
-          source = generatedToml;
-        }
+      if cfg.checkConfig && cfg.package != null then
+        pkgs.runCommand "meli-config.toml" { } ''
+          ${lib.getExe cfg.package} test-config ${finalConfig}
+          cp ${finalConfig} $out
+        ''
       else
-        {
-          text = lib.concatStringsSep "\n" (
-            map (inc: "include(\"${inc}\")") (cfg.includes ++ [ generatedToml ])
-          );
-        };
+        finalConfig;
   };
 }
