@@ -2,6 +2,7 @@ modulePath:
 {
   config,
   lib,
+  pkgs,
   realPkgs,
   ...
 }:
@@ -59,3 +60,8 @@ in
     })
   ];
 }
+# Override null option defaults (priority 1500) without beating test-level
+# lib.mkDefault overrides (priority 1000), such as librewolf.nix.
+// lib.setAttrByPath (modulePath ++ [ "package" ]) (
+  lib.mkOverride 1400 pkgs.${cfg.wrappedPackageName}
+)

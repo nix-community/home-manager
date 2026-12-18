@@ -19,8 +19,8 @@ lib.mkIf config.test.enableBig (
     _module.args.pkgs = lib.mkForce realPkgs;
 
     nmt.script = ''
-      package=${cfg.package}
-      finalPackage=${cfg.finalPackage}
+      package=${lib.escapeShellArg (toString cfg.package)}
+      finalPackage=${lib.escapeShellArg (toString cfg.finalPackage)}
       if [[ $package != $finalPackage ]]; then
         fail "Expected finalPackage ($finalPackage) to equal package ($package)"
       fi
