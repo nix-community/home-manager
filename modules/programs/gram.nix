@@ -50,6 +50,10 @@ let
           ln -s "$drv/$path"/* $out/
         fi
       done
+
+      if [ -e "$drv/extension.toml" ]; then
+        ln -s "$drv" "$out/"
+      fi
     done
   '';
 in
