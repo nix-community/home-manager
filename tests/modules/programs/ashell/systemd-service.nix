@@ -1,7 +1,7 @@
 { pkgs, ... }:
 
 let
-  ashellPackage = pkgs.runCommand "ashell-0.5.0" { } ''
+  ashellPackage = pkgs.runCommand "ashell-0.5.0" { meta.mainProgram = "ashell"; } ''
     mkdir -p $out/bin
     echo '#!/bin/sh' > $out/bin/ashell
     chmod +x $out/bin/ashell
