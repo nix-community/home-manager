@@ -4,6 +4,7 @@
   description ? null,
   wrappedPackageName ? null,
   unwrappedPackageName ? null,
+  hasDefaultPackage ? true,
   platforms,
   enableBookmarks ? true,
 }:
@@ -263,36 +264,44 @@ in
       '';
     };
 
-    package = mkOption {
-      type = with types; nullOr package;
-      default = pkgs.${defaultPackageName};
-      defaultText = literalExpression "pkgs.${packageName}";
-      example = literalExpression ''
-        pkgs.${packageName}.override {
-          # See nixpkgs' firefox/wrapper.nix to check which options you can use
-          nativeMessagingHosts = [
-            # Gnome shell native connector
-            pkgs.gnome-browser-connector
-            # Tridactyl native connector
-            pkgs.tridactyl-native
-          ];
-        }
-      '';
-      description = ''
-        The ${appName} package to use. If state version ≥ 19.09 then
-        this should be a wrapped ${appName} package. For earlier state
-        versions it should be an unwrapped ${appName} package.
-        Set to `null` to disable installing ${appName}.
+    package = mkOption (
+      {
+        type = with types; nullOr package;
+        default = if hasDefaultPackage then pkgs.${defaultPackageName} else null;
+        example = literalExpression ''
+          pkgs.${packageName}.override {
+            # See nixpkgs' firefox/wrapper.nix to check which options you can use
+            nativeMessagingHosts = [
+              # Gnome shell native connector
+              pkgs.gnome-browser-connector
+              # Tridactyl native connector
+              pkgs.tridactyl-native
+            ];
+          }
+        '';
+        description = ''
+          The ${appName} package to use. If state version ≥ 19.09 then
+          this should be a wrapped ${appName} package. For earlier state
+          versions it should be an unwrapped ${appName} package.
+          Set to `null` to disable installing ${appName}.
+          ${optionalString (!hasDefaultPackage) ''
 
-        Note that by default ${appName} will attempt to update the `profiles.ini`
-        configuration file on startup which will fail if Home Manager is managing
-        it. If you wish to use an unwrapped ${appName} (e.g. from outside Nix),
-        consider setting the environment variable `MOZ_LEGACY_PROFILES=1` to
-        disable attempts to write to the file. For macOS specifically, this
-        should be done via `/bin/launchctl setenv MOZ_LEGACY_PROFILES 1` to
-        ensure it is set when ${appName} is launched through the Finder or Dock.
-      '';
-    };
+            Nixpkgs no longer provides ${appName}, so Home Manager installs a
+            package only when this option is set.
+          ''}
+          Note that by default ${appName} will attempt to update the `profiles.ini`
+          configuration file on startup which will fail if Home Manager is managing
+          it. If you wish to use an unwrapped ${appName} (e.g. from outside Nix),
+          consider setting the environment variable `MOZ_LEGACY_PROFILES=1` to
+          disable attempts to write to the file. For macOS specifically, this
+          should be done via `/bin/launchctl setenv MOZ_LEGACY_PROFILES 1` to
+          ensure it is set when ${appName} is launched through the Finder or Dock.
+        '';
+      }
+      // lib.optionalAttrs hasDefaultPackage {
+        defaultText = literalExpression "pkgs.${packageName}";
+      }
+    );
 
     release = mkOption {
       internal = true;
