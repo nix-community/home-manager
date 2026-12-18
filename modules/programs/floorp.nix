@@ -18,6 +18,7 @@ in
       name = "Floorp";
       wrappedPackageName = "floorp-bin";
       unwrappedPackageName = "floorp-bin-unwrapped";
+      hasDefaultPackage = false;
 
       platforms.linux = {
         configPath = ".floorp";
