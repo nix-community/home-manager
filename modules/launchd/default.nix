@@ -33,23 +33,28 @@ let
     }
     EOF
   '';
-  certificateWrapper = pkgs.writeText "launchd-certificate-environment" (
-    lib.concatLines (
-      [
-        ''if [ "''${NIX_SSL_CERT_FILE+x}" != x ] && [ "''${SSL_CERT_FILE+x}" != x ]; then''
-        "  export NIX_SSL_CERT_FILE=${lib.escapeShellArg caBundle}"
-      ]
-      ++ lib.optionals (darwinConfig == null) [
-        "  if ${caBundleMissing} \"$NIX_SSL_CERT_FILE\"; then"
-        "    export NIX_SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
-        "  fi"
-      ]
-      ++ [
-        "fi"
-        ''exec "$@"''
-      ]
-    )
+  certificateWrapperText = lib.concatLines (
+    [
+      ''if [ "''${NIX_SSL_CERT_FILE+x}" != x ] && [ "''${SSL_CERT_FILE+x}" != x ]; then''
+      "  export NIX_SSL_CERT_FILE=${lib.escapeShellArg caBundle}"
+    ]
+    ++ lib.optionals (darwinConfig == null) [
+      "  if ${caBundleMissing} \"$NIX_SSL_CERT_FILE\"; then"
+      "    export NIX_SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
+      "  fi"
+    ]
+    ++ [
+      "fi"
+      ''exec "$@"''
+    ]
   );
+  # Avoid reloading agents when only the toolchain that writes this file changes.
+  # The standalone wrapper and store-backed CA bundles still need a derivation.
+  certificateWrapper =
+    if builtins.hasContext certificateWrapperText then
+      pkgs.writeText "launchd-certificate-environment" certificateWrapperText
+    else
+      builtins.toFile "launchd-certificate-environment" certificateWrapperText;
 
   launchdConfig =
     { name, config, ... }:
