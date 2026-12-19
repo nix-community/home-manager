@@ -1,0 +1,7 @@
+{
+  "port": 4096,
+  "env": {
+    "DECLARED": "yes",
+    "SHARED": "app"
+  }
+}
