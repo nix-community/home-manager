@@ -17,7 +17,8 @@ in
 {
   local-backup = {
     repository = "/mnt/backup-hdd";
-    inherit passwordFile paths exclude;
+    passwordFile = "$HOME/secrets/toto";
+    inherit paths exclude;
     initialize = true;
   };
 

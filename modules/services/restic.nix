@@ -29,10 +29,39 @@ let
 
   toEnvVal = v: if lib.isBool v then lib.boolToString v else lib.escapeShellArg v;
 
+  escapeShellArgAllowingVars =
+    v:
+    let
+      string = toString v;
+      escaped = lib.replaceStrings [ "\\" "\"" "`" "$(" ] [ "\\\\" "\\\"" "\\`" "\\$(" ] string;
+    in
+    if lib.hasInfix "$" string then "\"${escaped}\"" else lib.escapeShellArg v;
+
+  toShellEnvVal = v: if lib.isBool v then lib.boolToString v else escapeShellArgAllowingVars v;
+
+  expandSystemdHome =
+    v:
+    if lib.isString v then
+      lib.concatStrings (
+        map (
+          part:
+          if lib.isList part then
+            # The first capture is the complete shell variable token; the
+            # second is the character terminating an unbraced `$HOME`.
+            "%h" + lib.concatStrings (lib.filter lib.isString (lib.tail part))
+          else
+            part
+        ) (builtins.split "([$][{]HOME[}]|[$]HOME([^A-Za-z0-9_]|$))" v)
+      )
+    else
+      v;
+
+  toSystemdEnvVal = v: toEnvVal (expandSystemdHome v);
+
   attrsToEnvs =
-    attrs:
+    formatValue: attrs:
     lib.pipe attrs [
-      (lib.mapAttrsToList (k: v: if v != null then "${k}=${toEnvVal v}" else [ ]))
+      (lib.mapAttrsToList (k: v: if v != null then "${k}=${formatValue v}" else [ ]))
       lib.flatten
     ];
 
@@ -45,14 +74,12 @@ let
     which
   ];
 
-  # Create the base restic environment variables for both systemd
-  # and the helper script
-  mkEnvironment =
-    backup:
+  mkEnvironmentWith =
+    formatValue: backup:
     lib.flatten [
       "PATH=${backup.ssh-package}/bin"
 
-      (attrsToEnvs (
+      (attrsToEnvs formatValue (
         {
           RESTIC_PROGRESS_FPS = backup.progressFps;
           RESTIC_PASSWORD_COMMAND = backup.passwordCommand;
@@ -63,6 +90,11 @@ let
         // backup.rcloneOptions
       ))
     ];
+
+  # Systemd consumes environment entries as data, while the helper script
+  # consumes them as shell code that can expand variables.
+  mkEnvironment = mkEnvironmentWith toSystemdEnvVal;
+  mkShellEnvironment = mkEnvironmentWith toShellEnvVal;
 
   # Until we have launchd support (#7924), mark the options
   # not used in the helper script as "linux exclusive"
@@ -109,6 +141,11 @@ in
                 default = null;
                 description = ''
                   A file containing the repository password.
+
+                  Shell variables are expanded in the helper script. In the
+                  systemd service, {env}`$HOME` and {env}`''${HOME}` are
+                  expanded to the user's home directory; other shell variables
+                  are not expanded there.
 
                   Set exactly one of this option and
                   [](#opt-services.restic.backups._name_.passwordCommand).
@@ -593,7 +630,7 @@ in
       name: backup:
       let
         serviceName = "restic-backups-${name}";
-        environment = mkEnvironment backup;
+        environment = mkShellEnvironment backup;
         notPathVar = x: !(lib.hasPrefix "PATH" x);
         extraOptions = lib.concatMap (arg: [
           "-o"
