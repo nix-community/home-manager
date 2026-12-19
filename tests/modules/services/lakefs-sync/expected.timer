@@ -1,0 +1,9 @@
+[Install]
+WantedBy=timers.target
+
+[Timer]
+OnStartupSec=2min
+OnUnitInactiveSec=900s
+
+[Unit]
+Description=Folders kept in step with lakeFS
