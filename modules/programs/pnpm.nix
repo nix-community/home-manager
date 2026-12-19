@@ -10,6 +10,17 @@ let
 
   cfg = config.programs.pnpm;
 
+  yamlFormat = pkgs.formats.yaml { };
+
+  # https://pnpm.io/configuring#global-configuration
+  configDir =
+    if config.xdg.enable then
+      "${config.xdg.configHome}/pnpm"
+    else if pkgs.stdenv.hostPlatform.isDarwin then
+      "${config.home.homeDirectory}/Library/Preferences/pnpm"
+    else
+      "${config.home.homeDirectory}/.config/pnpm";
+
   # https://pnpm.io/11.x/settings#storedir
   defaultPnpmHome =
     if config.xdg.enable then
@@ -46,18 +57,52 @@ in
           packages, and global executables.
         '';
       };
+
+      settings = mkOption {
+        inherit (yamlFormat) type;
+        default = { };
+        example = lib.literalExpression ''
+          {
+            minimumReleaseAge = 4320;
+            saveExact = true;
+            trustPolicy = "no-downgrade";
+          }
+        '';
+        description = ''
+          Global pnpm settings written to {file}`config.yaml` in pnpm's
+          configuration directory. Requires pnpm 11 or later.
+
+          Settings that define a project's structure, such as `nodeLinker`,
+          are only read from a project's {file}`pnpm-workspace.yaml`; pnpm
+          ignores them here. See <https://pnpm.io/settings> for available
+          settings.
+        '';
+      };
     };
   };
 
   config = mkIf cfg.enable {
+    assertions = [
+      {
+        assertion =
+          cfg.settings == { } || cfg.package == null || lib.versionAtLeast cfg.package.version "11";
+        message = "programs.pnpm.settings requires pnpm 11 or later.";
+      }
+    ];
+
     home = {
       packages = mkIf (cfg.package != null) [ cfg.package ];
 
-      sessionVariables = {
-        PNPM_HOME = cfg.pnpmHome;
+      file."${configDir}/config.yaml" = mkIf (cfg.settings != { }) {
+        source = yamlFormat.generate "pnpm-config.yaml" cfg.settings;
       };
 
-      sessionPath = [ "${cfg.pnpmHome}/bin" ];
+      sessionVariables = {
+        PNPM_HOME = cfg.pnpmHome;
+        PNPM_CONFIG_HOME = mkIf (cfg.settings != { }) configDir;
+      };
+
+      sessionPath = [ cfg.settings.globalBinDir or "${cfg.pnpmHome}/bin" ];
     };
   };
 }
