@@ -111,6 +111,14 @@ in
     let
       packageVersion = lib.getVersion cfg.package;
       isVersion236orHigher = lib.versionAtLeast packageVersion "2.36.0";
+
+      zshEval = ''eval "$(${getExe cfg.package} hook zsh)"'';
+
+      prebuildZshHook = pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform;
+
+      zshHook = pkgs.runCommand "direnv-hook.zsh" { } ''
+        ${getExe cfg.package} hook zsh > "$out"
+      '';
     in
     mkIf cfg.enable {
       home.packages = [ cfg.package ];
@@ -145,9 +153,21 @@ in
           ''
         );
 
-        zsh.initContent = mkIf cfg.enableZshIntegration ''
-          eval "$(${getExe cfg.package} hook zsh)"
-        '';
+        zsh.initContent = mkIf cfg.enableZshIntegration (
+          if prebuildZshHook then
+            ''
+              # `direnv hook` writes this path into the script it prints.
+              if [[ -n ''${DIRENV_EXE_PATH-} ]]; then
+                ${zshEval}
+              else
+                source ${zshHook}
+              fi
+            ''
+          else
+            ''
+              ${zshEval}
+            ''
+        );
 
         # Using `mkAfter` to make it more likely to appear after other
         # manipulations of the prompt.
