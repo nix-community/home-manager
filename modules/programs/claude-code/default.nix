@@ -51,9 +51,11 @@ let
 
   transformedMcpServers = lib.mapAttrs transformMcpServer sharedMcpServers;
 
-  disabledMcpServerNames = lib.attrNames (
-    lib.filterAttrs (_: server: !(isMcpServerEnabled server)) (sharedMcpServers // cfg.mcpServers)
-  );
+  # Claude Code has no per-server enabled field, and `disabledMcpjsonServers`
+  # does not apply to plugin servers, so disabled servers are omitted. The
+  # check uses the merged entry so a Claude Code server can override a shared
+  # one either way.
+  mcpServerIsEnabled = lib.mapAttrs (_: isMcpServerEnabled) (sharedMcpServers // cfg.mcpServers);
 
 in
 {
@@ -88,13 +90,8 @@ in
         // lib.optionalAttrs (cfg.marketplaces != { }) {
           extraKnownMarketplaces = lib.mapAttrs mkMarketplaceEntry cfg.marketplaces;
         }
-        // lib.optionalAttrs (disabledMcpServerNames != [ ]) {
-          disabledMcpjsonServers = lib.unique (
-            (cfg.settings.disabledMcpjsonServers or [ ]) ++ disabledMcpServerNames
-          );
-        }
       );
-      hasSettings = cfg.settings != { } || cfg.marketplaces != { } || disabledMcpServerNames != [ ];
+      hasSettings = cfg.settings != { } || cfg.marketplaces != { };
       installedMarketplaces = lib.mapAttrs (
         name: content:
         let
@@ -145,9 +142,10 @@ in
       # plugins or skills. See issue #9446.
       generatedPluginName = "hm";
 
-      mergedMcpServers =
+      mergedMcpServers = lib.filterAttrs (name: _: mcpServerIsEnabled.${name}) (
         transformedMcpServers
-        // lib.mapAttrs (_: server: removeAttrs (lib.hm.mcp.addType server) [ "enabled" ]) cfg.mcpServers;
+        // lib.mapAttrs (_: server: removeAttrs (lib.hm.mcp.addType server) [ "enabled" ]) cfg.mcpServers
+      );
 
       generatedPluginFiles =
         lib.optional (mergedMcpServers != { }) {
