@@ -32,6 +32,14 @@ let
     command = "${claudeHook.command} || true";
   };
 
+  # Upstream's plugin runs the marker-only hooks asynchronously, so Claude Code
+  # doesn't wait for the marker write. PermissionRequest and SessionEnd stay on
+  # claudeMarkerHook, as in the plugin: Claude Code ignores the EnterWorktree
+  # approval PermissionRequest prints if the hook is async.
+  claudeAsyncMarkerHook = claudeMarkerHook // {
+    async = true;
+  };
+
   skillsPackage = pkgs.runCommandLocal "worktrunk-skills" { } ''
     if [ -d "${cfg.package}/share/skills/worktrunk" ]; then
       ln -s "${cfg.package}/share/skills/worktrunk" "$out"
@@ -155,17 +163,17 @@ in
           # user, cleared when the session ends. The hook-list type merges with
           # claude-code.nix's own hooks (e.g. the GUI Notification) by concatenation.
           (lib.mkIf cfg.claudeCodeIntegration.activityTrackingHooks {
-            UserPromptSubmit = [ { hooks = [ claudeMarkerHook ]; } ];
+            UserPromptSubmit = [ { hooks = [ claudeAsyncMarkerHook ]; } ];
             Notification = [
               {
                 matcher = "";
-                hooks = [ claudeMarkerHook ];
+                hooks = [ claudeAsyncMarkerHook ];
               }
             ];
             PreToolUse = [
               {
                 matcher = "AskUserQuestion";
-                hooks = [ claudeMarkerHook ];
+                hooks = [ claudeAsyncMarkerHook ];
               }
             ];
             # Also approves an EnterWorktree into a worktrunk-managed worktree.
@@ -175,7 +183,9 @@ in
                 hooks = [ claudeMarkerHook ];
               }
             ];
-            Stop = [ { hooks = [ claudeMarkerHook ]; } ];
+            Stop = [ { hooks = [ claudeAsyncMarkerHook ]; } ];
+            # A turn that ends on an API error fires StopFailure instead of Stop.
+            StopFailure = [ { hooks = [ claudeAsyncMarkerHook ]; } ];
             SessionEnd = [
               {
                 matcher = "";
