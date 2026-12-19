@@ -18,6 +18,39 @@ let
   hasGeneratedConfig = cfg.settings != { } || cfg.presets != [ ];
 
   initFish = if cfg.enableInteractive then "interactiveShellInit" else "shellInitLast";
+
+  finalPackage =
+    if cfg.extraPackages != [ ] then
+      pkgs.symlinkJoin {
+        name = "${lib.getName cfg.package}-wrapped-${lib.getVersion cfg.package}";
+        paths = [ cfg.package ];
+        preferLocalBuild = true;
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/starship \
+            --suffix PATH : ${lib.makeBinPath cfg.extraPackages}
+        '';
+      }
+    else
+      cfg.package;
+
+  # Generating the init script at build time requires running starship on the
+  # build platform, so fall back to generating it at runtime otherwise.
+  fishInit =
+    if pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform then
+      "source ${
+        pkgs.runCommand "starship-fish-config.fish"
+          {
+            nativeBuildInputs = [ pkgs.writableTmpDirAsHomeHook ];
+          }
+          ''
+            # The init script calls the first `starship` found in PATH, so put
+            # the possibly wrapped package first to keep `extraPackages`.
+            PATH=${lib.makeBinPath [ finalPackage ]}:$PATH starship init fish --print-full-init > "$out"
+          ''
+      }"
+    else
+      "${lib.getExe cfg.package} init fish | source";
 in
 {
   meta.maintainers = [ lib.maintainers.kallisti-dev ];
@@ -137,22 +170,7 @@ in
 
   config = mkIf cfg.enable {
     home = {
-      packages =
-        if cfg.extraPackages != [ ] then
-          [
-            (pkgs.symlinkJoin {
-              name = "${lib.getName cfg.package}-wrapped-${lib.getVersion cfg.package}";
-              paths = [ cfg.package ];
-              preferLocalBuild = true;
-              nativeBuildInputs = [ pkgs.makeWrapper ];
-              postBuild = ''
-                wrapProgram $out/bin/starship \
-                  --suffix PATH : ${lib.makeBinPath cfg.extraPackages}
-              '';
-            })
-          ]
-        else
-          [ cfg.package ];
+      packages = [ finalPackage ];
 
       sessionVariables.STARSHIP_CONFIG = cfg.configPath;
 
@@ -216,7 +234,7 @@ in
 
       fish.${initFish} = mkIf cfg.enableFishIntegration ''
         if test "$TERM" != "dumb" -a "$TERM" != "linux"
-          ${lib.getExe cfg.package} init fish | source
+          ${fishInit}
           ${lib.optionalString cfg.enableTransience "enable_transience"}
         end
       '';
