@@ -9,6 +9,26 @@ let
 
   cfg = config.programs.htop;
 
+  hasScreens = cfg.screens != [ ];
+
+  # Top-level keys that htop (Settings.c) treats as legacy screen settings.
+  # When config_reader_min_version is absent or <= 2, reading any of them
+  # makes htop add its default Main and I/O screens.
+  legacyScreenKeys = [
+    "all_branches_collapsed"
+    "fields"
+    "sort_direction"
+    "sort_key"
+    "tree_sort_direction"
+    "tree_sort_key"
+    "tree_view"
+    "tree_view_always_by_pid"
+  ];
+
+  usedLegacyScreenKeys = lib.filter (k: cfg.settings ? ${k}) legacyScreenKeys;
+
+  configReaderMinVersion = cfg.settings.config_reader_min_version or 0;
+
   formatOption =
     n: v:
     let
@@ -127,6 +147,33 @@ let
   led = meter modes.LED;
   blank = text "Blank";
 
+  # Value type shared by `settings` and the free-form keys of each screen.
+  settingsValueType =
+    with lib.types;
+    oneOf [
+      bool
+      int
+      str
+      (listOf (oneOf [
+        int
+        str
+      ]))
+    ];
+
+  screenType = lib.types.submodule {
+    freeformType = lib.types.attrsOf settingsValueType;
+    options = {
+      name = lib.mkOption {
+        type = lib.types.str;
+        description = "Name that shows on the screen tab.";
+      };
+      fields = lib.mkOption {
+        type = with lib.types; either str (listOf str);
+        example = "PID USER M_VIRT STATE PERCENT_CPU PERCENT_MEM TIME Command";
+        description = "Fields to show in the screen.";
+      };
+    };
+  };
 in
 {
   meta.maintainers = [ lib.hm.maintainers.bjpbakker ];
@@ -135,17 +182,7 @@ in
     enable = lib.mkEnableOption "htop";
 
     settings = lib.mkOption {
-      type =
-        with lib.types;
-        attrsOf (oneOf [
-          bool
-          int
-          str
-          (listOf (oneOf [
-            int
-            str
-          ]))
-        ]);
+      type = lib.types.attrsOf settingsValueType;
       default = { };
       example = lib.literalExpression ''
         {
@@ -184,6 +221,44 @@ in
       description = ''
         Configuration options to add to
         {file}`$XDG_CONFIG_HOME/htop/htoprc`.
+
+        When {option}`programs.htop.screens` is used, do not set the legacy
+        top-level screen options (`all_branches_collapsed`, `fields`,
+        `sort_direction`, `sort_key`, `tree_sort_direction`, `tree_sort_key`,
+        `tree_view` and `tree_view_always_by_pid`) here unless
+        `config_reader_min_version` is set to 3 or higher. Otherwise htop adds
+        its default screens in front of the configured ones. Set them in the
+        matching entry of {option}`programs.htop.screens` instead.
+      '';
+    };
+
+    screens = lib.mkOption {
+      type = lib.types.listOf screenType;
+      default = [ ];
+      example = lib.literalExpression ''
+        [
+          {
+            name = "Main";
+            fields = "PID USER PRIORITY NICE M_VIRT M_RESIDENT M_SHARE STATE PERCENT_CPU PERCENT_MEM TIME Command";
+            sort_key = "PERCENT_MEM";
+          }
+          {
+            name = "I/O";
+            fields = "PID STATE STARTTIME M_RESIDENT COMM EXE USER IO_PRIORITY IO_RATE IO_READ_RATE IO_WRITE_RATE";
+            sort_key = "IO_RATE";
+          }
+        ]
+      '';
+      description = ''
+        Screen definitions for htop, in the order they appear as tabs.
+        Each entry is written as a `screen:<name>=<fields>` line in
+        {file}`$XDG_CONFIG_HOME/htop/htoprc`, followed by every other
+        attribute as a `.<key>=<value>` line.
+
+        When any screens are defined, `settings.screen_tabs` defaults to
+        `true` so the tabs are shown, and the default global `fields`
+        setting is no longer written. Set `settings.screen_tabs = false`
+        to disable the tabs.
       '';
     };
 
@@ -191,6 +266,21 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion =
+          !hasScreens
+          || usedLegacyScreenKeys == [ ]
+          || (lib.isInt configReaderMinVersion && configReaderMinVersion >= 3);
+        message =
+          "programs.htop.settings contains legacy top-level screen options "
+          + "(${lib.concatStringsSep ", " usedLegacyScreenKeys}) that make htop add its "
+          + "default Main and I/O screens in front of programs.htop.screens. Move them "
+          + "into the matching entry of programs.htop.screens, or set "
+          + "programs.htop.settings.config_reader_min_version = 3.";
+      }
+    ];
+
     lib.htop = {
       inherit
         fields
@@ -214,18 +304,40 @@ in
           fields = if isDarwin then lib.remove fields.M_SHARE defaultFields else defaultFields;
         };
 
-        before = lib.optionalAttrs (cfg.settings ? header_layout) {
-          inherit (cfg.settings) header_layout;
-        };
+        # Written first, so that htop sees them before any option that
+        # depends on them. In particular config_reader_min_version must
+        # precede the legacy screen keys, which sort ahead of it
+        # alphabetically.
+        before =
+          lib.optionalAttrs (cfg.settings ? config_reader_min_version) {
+            inherit (cfg.settings) config_reader_min_version;
+          }
+          // lib.optionalAttrs (cfg.settings ? header_layout) {
+            inherit (cfg.settings) header_layout;
+          };
 
-        settings = defaults // (removeAttrs cfg.settings (lib.attrNames before));
+        settings =
+          (lib.optionalAttrs (!hasScreens) defaults)
+          // (lib.optionalAttrs hasScreens { screen_tabs = true; })
+          // (removeAttrs cfg.settings (lib.attrNames before));
 
         formatOptions = lib.mapAttrsToList formatOption;
 
+        formatScreen =
+          screen:
+          [ (formatOption "screen:${screen.name}" screen.fields) ]
+          ++ lib.mapAttrsToList (k: formatOption ".${k}") (
+            removeAttrs screen [
+              "name"
+              "fields"
+            ]
+          );
+
+        screenLines = lib.concatMap formatScreen cfg.screens;
       in
-      lib.mkIf (cfg.settings != { }) {
+      lib.mkIf (cfg.settings != { } || hasScreens) {
         source = pkgs.writeTextDir "htoprc" (
-          lib.concatStringsSep "\n" (formatOptions before ++ formatOptions settings) + "\n"
+          lib.concatStringsSep "\n" (formatOptions before ++ formatOptions settings ++ screenLines) + "\n"
         );
       };
   };

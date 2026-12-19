@@ -1,0 +1,2 @@
+screen_tabs=0
+screen:Main=PID USER PERCENT_CPU PERCENT_MEM Command
