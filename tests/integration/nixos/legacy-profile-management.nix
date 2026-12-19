@@ -16,33 +16,52 @@
 
     users.users.alice = {
       isNormalUser = true;
+      uid = 12345;
+      password = "foobar";
     };
 
-    specialisation = {
-      legacy.configuration = {
-        home-manager = {
-          # Force legacy profile management.
-          enableLegacyProfileManagement = true;
+    specialisation =
+      let
+        common = { name, ... }: {
+          configuration = {
+            home-manager = {
+              users.alice = {
+                home.stateVersion = "24.11";
+                home.file.test.text = "testfile ${name}";
+              };
+            };
+          };
+        };
 
-          users.alice = {
-            home.stateVersion = "24.11";
-            home.file.test.text = "testfile legacy";
+        modern = _: {
+          imports = [ common ];
+
+          configuration = {
+            # Assert that we expect the option to default to false.
+            home-manager.enableLegacyProfileManagement = pkgs.lib.mkOptionDefault false;
+          };
+        };
+      in
+      {
+        inherit modern;
+
+        legacy = _: {
+          imports = [ common ];
+
+          configuration = {
+            # Force legacy profile management.
+            home-manager.enableLegacyProfileManagement = true;
+          };
+        };
+
+        postmodern = _: {
+          imports = [ modern ];
+
+          configuration = {
+            home-manager.startAsUserService = true;
           };
         };
       };
-
-      modern.configuration = {
-        home-manager = {
-          # Assert that we expect the option to default to false.
-          enableLegacyProfileManagement = pkgs.lib.mkOptionDefault false;
-
-          users.alice = {
-            home.stateVersion = "24.11";
-            home.file.test.text = "testfile modern";
-          };
-        };
-      };
-    };
   };
 
   testScript =
@@ -50,30 +69,24 @@
     let
       legacy = "${nodes.machine.system.build.toplevel}/specialisation/legacy";
       modern = "${nodes.machine.system.build.toplevel}/specialisation/modern";
-      userServiceDropIn =
-        enableLegacyProfileManagement:
-        let
-          nixosEval = import "${pkgs.path}/nixos/lib/eval-config.nix" {
-            system = pkgs.stdenv.hostPlatform.system;
-            modules = [
-              ../../../nixos
-              {
-                system.stateVersion = "24.11";
-                users.users.alice.isNormalUser = true;
-                home-manager = {
-                  startAsUserService = true;
-                  inherit enableLegacyProfileManagement;
-                  users.alice.home.stateVersion = "24.11";
-                };
-              }
-            ];
-          };
-        in
-        (builtins.head nixosEval.config.users.users.alice.packages).text;
+      postmodern = "${nodes.machine.system.build.toplevel}/specialisation/postmodern";
     in
-    assert pkgs.lib.hasInfix " --driver-version 0\n" (userServiceDropIn true);
-    assert pkgs.lib.hasInfix " --driver-version 1\n" (userServiceDropIn false);
     ''
+      from contextlib import contextmanager
+
+      @contextmanager
+      def login_as_alice():
+        machine.wait_until_tty_matches("1", "login: ")
+        machine.send_chars("alice\n")
+        machine.wait_until_tty_matches("1", "Password: ")
+        machine.send_chars("foobar\n")
+        machine.wait_until_tty_matches("1", "alice\\@machine")
+
+        try:
+          yield
+        finally:
+          machine.send_chars("exit\n")
+
       start_all()
 
       machine.wait_for_unit("multi-user.target")
@@ -123,5 +136,18 @@
         actual = machine.succeed(f"cat {path}")
         expected = "testfile legacy"
         assert actual == expected, f"expected {path} to contain {expected}, but got {actual}"
+
+      with subtest("Switch back to profile management with systemd user service implementation"):
+        machine.succeed("${postmodern}/bin/switch-to-configuration test >&2")
+
+        with login_as_alice():
+          machine.wait_for_console_text("Finished Home Manager environment for alice.")
+
+          # The file should be linked with the expected content.
+          path = "/home/alice/test"
+          machine.succeed(f"test -L {path}")
+          actual = machine.succeed(f"cat {path}")
+          expected = "testfile postmodern"
+          assert actual == expected, f"expected {path} to contain {expected}, but got {actual}"
     '';
 }
