@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  osConfig,
   ...
 }:
 let
@@ -195,6 +196,16 @@ in
 
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
+      (lib.mkIf
+        (
+          osConfig ? virtualisation
+          && osConfig.virtualisation ? podman
+          && osConfig.virtualisation.podman.enable
+        )
+        {
+          services.podman.package = lib.mkDefault osConfig.virtualisation.podman.package;
+        }
+      )
       {
         home.packages = [ cfg.package ];
 
