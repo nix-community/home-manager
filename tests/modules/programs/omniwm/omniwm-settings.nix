@@ -23,7 +23,6 @@ in
     launchd.enable = true;
 
     settings = {
-      appearance.mode = "dark";
       general = {
         defaultLayoutType = "niri";
         updateChecksEnabled = false;
@@ -57,8 +56,8 @@ in
   };
 
   nmt.script = ''
-    assertFileExists "home-files/.config/omniwm/settings.toml"
-    assertFileContent "home-files/.config/omniwm/settings.toml" ${./omniwm-settings-expected.toml}
+    assertFileExists "home-files/.config/omniwm/settings.luau"
+    assertFileContent "home-files/.config/omniwm/settings.luau" ${./omniwm-settings-expected.luau}
 
     serviceFile=$(normalizeStorePaths LaunchAgents/org.nix-community.home.omniwm.plist)
     assertFileExists $serviceFile
