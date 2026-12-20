@@ -186,6 +186,9 @@ in
             Stop = [ { hooks = [ claudeAsyncMarkerHook ]; } ];
             # A turn that ends on an API error fires StopFailure instead of Stop.
             StopFailure = [ { hooks = [ claudeAsyncMarkerHook ]; } ];
+            # An interrupted turn (e.g. Esc) fires Interrupt instead of Stop.
+            # Claude Code ignores `async` on Interrupt, so it uses claudeMarkerHook.
+            Interrupt = [ { hooks = [ claudeMarkerHook ]; } ];
             SessionEnd = [
               {
                 matcher = "";

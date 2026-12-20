@@ -50,6 +50,7 @@ in
     # The marker-only hooks run async, as in upstream's plugin.
     assertFileRegex home-files/.claude/settings.json '"async": true'
     assertFileRegex home-files/.claude/settings.json '"StopFailure"'
+    assertFileRegex home-files/.claude/settings.json '"Interrupt"'
     # Skills install as symlinked directories under .claude/skills — not as a
     # bogus key in settings.json — and resolve into the package.
     assertFileExists home-files/.claude/skills/wt-switch-create/SKILL.md
