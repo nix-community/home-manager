@@ -1,0 +1,4 @@
+scan_timeout = 20
+
+[directory]
+style = "cyan"
