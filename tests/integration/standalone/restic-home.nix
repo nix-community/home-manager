@@ -54,13 +54,6 @@ in
         repository = "/home/alice/repos/basic";
       };
 
-      shell-param-expansion = {
-        inherit paths exclude;
-        passwordFile = "$HOME/password";
-        initialize = true;
-        repository = "/home/alice/repos/shell-param-expansion";
-      };
-
       repository-spaced = {
         inherit passwordFile paths exclude;
         initialize = true;

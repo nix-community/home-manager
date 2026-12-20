@@ -32,31 +32,11 @@ let
   escapeShellArgAllowingVars =
     v:
     let
-      string = toString v;
-      escaped = lib.replaceStrings [ "\\" "\"" "`" "$(" ] [ "\\\\" "\\\"" "\\`" "\\$(" ] string;
+      escaped = lib.replaceStrings [ "\\" "\"" ] [ "\\\\" "\\\"" ] (toString v);
     in
-    if lib.hasInfix "$" string then "\"${escaped}\"" else lib.escapeShellArg v;
+    "\"${escaped}\"";
 
   toShellEnvVal = v: if lib.isBool v then lib.boolToString v else escapeShellArgAllowingVars v;
-
-  expandSystemdHome =
-    v:
-    if lib.isString v then
-      lib.concatStrings (
-        map (
-          part:
-          if lib.isList part then
-            # The first capture is the complete shell variable token; the
-            # second is the character terminating an unbraced `$HOME`.
-            "%h" + lib.concatStrings (lib.filter lib.isString (lib.tail part))
-          else
-            part
-        ) (builtins.split "([$][{]HOME[}]|[$]HOME([^A-Za-z0-9_]|$))" v)
-      )
-    else
-      v;
-
-  toSystemdEnvVal = v: toEnvVal (expandSystemdHome v);
 
   attrsToEnvs =
     formatValue: attrs:
@@ -74,27 +54,32 @@ let
     which
   ];
 
+  environmentAttrs =
+    backup:
+    {
+      RESTIC_PROGRESS_FPS = backup.progressFps;
+      RESTIC_PASSWORD_COMMAND = backup.passwordCommand;
+      RESTIC_PASSWORD_FILE = backup.passwordFile;
+      RESTIC_REPOSITORY = backup.repository;
+      RESTIC_REPOSITORY_FILE = backup.repositoryFile;
+    }
+    // backup.rcloneOptions;
+
   mkEnvironmentWith =
     formatValue: backup:
     lib.flatten [
       "PATH=${backup.ssh-package}/bin"
 
-      (attrsToEnvs formatValue (
-        {
-          RESTIC_PROGRESS_FPS = backup.progressFps;
-          RESTIC_PASSWORD_COMMAND = backup.passwordCommand;
-          RESTIC_PASSWORD_FILE = backup.passwordFile;
-          RESTIC_REPOSITORY = backup.repository;
-          RESTIC_REPOSITORY_FILE = backup.repositoryFile;
-        }
-        // backup.rcloneOptions
-      ))
+      (attrsToEnvs formatValue (environmentAttrs backup))
     ];
 
   # Systemd consumes environment entries as data, while the helper script
-  # consumes them as shell code that can expand variables.
-  mkEnvironment = mkEnvironmentWith toSystemdEnvVal;
-  mkShellEnvironment = mkEnvironmentWith toShellEnvVal;
+  # consumes them as shell code that can expand variables when no systemd
+  # service is generated.
+  mkEnvironment = mkEnvironmentWith toEnvVal;
+  mkShellEnvironment = mkEnvironmentWith (
+    if config.systemd.user.enable then toEnvVal else toShellEnvVal
+  );
 
   # Until we have launchd support (#7924), mark the options
   # not used in the helper script as "linux exclusive"
@@ -126,6 +111,13 @@ in
 
         On non-Linux platforms, only the helper wrapper script
         will be created.
+
+        Environment-backed values must not contain shell expressions such as
+        {env}`$HOME` or backticks when a systemd service is generated; use
+        Nix string interpolation, for example
+        `"''${config.home.homeDirectory}/secrets/restic-password"`, instead.
+        When only helper scripts are generated, shell expressions are expanded
+        by the helper script.
       '';
       type = lib.types.attrsOf (
         lib.types.submodule (
@@ -141,11 +133,6 @@ in
                 default = null;
                 description = ''
                   A file containing the repository password.
-
-                  Shell variables are expanded in the helper script. In the
-                  systemd service, {env}`$HOME` and {env}`''${HOME}` are
-                  expanded to the user's home directory; other shell variables
-                  are not expanded there.
 
                   Set exactly one of this option and
                   [](#opt-services.restic.backups._name_.passwordCommand).
@@ -474,8 +461,20 @@ in
           assertion = _n: v: lib.xor (v.passwordCommand == null) (v.passwordFile == null);
           message = "exactly one of passwordCommand or passwordFile should be set";
         };
+
+        shellExpressionsUnsupported = assertBackup {
+          assertion =
+            _n: v:
+            !config.systemd.user.enable
+            || !(lib.any (value: lib.hasInfix "$" (toString value) || lib.hasInfix "`" (toString value)) (
+              lib.filter (value: value != null) (lib.attrValues (environmentAttrs v))
+            ));
+          message = ''
+            Please use a nix string interpolation such as "''${config.home.homeDirectory}" or "''${config.xdg.configHome}" as bash expressions aren't supported when generating both the helper script and the systemd service.
+          '';
+        };
       in
-      mustSetPassword ++ mustSetRepository;
+      mustSetPassword ++ mustSetRepository ++ shellExpressionsUnsupported;
 
     systemd.user.services = lib.mapAttrs' (
       name: backup:
