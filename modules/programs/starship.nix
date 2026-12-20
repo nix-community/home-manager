@@ -63,13 +63,21 @@ in
     };
 
     presets = mkOption {
-      type = with types; listOf str;
+      type = with types; listOf (either str path);
       default = [ ];
-      example = [ "nerd-font-symbols" ];
+      example = literalExpression ''
+        [
+          "nerd-font-symbols"
+          ./custom-preset.toml
+        ]
+      '';
       description = ''
         Preset files to be merged with settings in order.
 
-        See <https://starship.rs/presets/> for the full list of available presets.
+        Each entry can be either the name of a built-in Starship preset or a
+        path to a TOML file.
+
+        See <https://starship.rs/presets/> for the full list of available built-in presets.
       '';
     };
 
@@ -163,6 +171,9 @@ in
             inherit pkgs tomlFormat schema;
           };
           settingsFile = orderedTomlFormat.generate "starship-config" cfg.settings;
+          presetFile =
+            f:
+            if lib.hm.strings.isPathLike f then "${f}" else "${cfg.package}/share/starship/presets/${f}.toml";
         in
         if cfg.presets == [ ] then
           {
@@ -181,10 +192,8 @@ in
                 (
                   ''
                     tomlq -s -t 'reduce .[] as $item ({}; . * $item)' \
-                      ${
-                        lib.concatStringsSep " " (map (f: "${cfg.package}/share/starship/presets/${f}.toml") cfg.presets)
-                      } \
-                      ${settingsFile} \
+                      ${lib.escapeShellArgs (map presetFile cfg.presets)} \
+                      ${lib.escapeShellArg "${settingsFile}"} \
                       > $out
                   ''
                   + (lib.optionalString (schema != null) ''
