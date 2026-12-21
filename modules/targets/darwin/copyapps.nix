@@ -136,11 +136,25 @@ in
                 --specials
                 --delete
                 --chmod=+w
-                # Copied files inherit the current user and group. Avoid copying the file timestamps,
-                # because macOS 26.3 throws a signature verification error when mtime = 1.
+                # Inherit the current user and group. Omit --times so
+                # LaunchServices can detect upgrades by the executable's mtime.
               )
 
               run ${lib.getExe pkgs.rsync} "''${rsyncFlags[@]}" ${applications}/Applications/ "$targetFolder"
+
+              # Earlier activations preserved the Nix store mtime of 1.
+              # rsync leaves that timestamp on unchanged files and directories.
+              # LaunchServices skips the executable mtime check if it registered
+              # the app with that timestamp.
+              #
+              # Refresh affected bundles, including nested helpers, to force
+              # re-registration. Refresh executables too so future upgrades
+              # are detected.
+              run find "$targetFolder" \
+                \( -type d -name '*.app' \
+                   -o -type f -path '*.app/Contents/MacOS/*' -perm -100 \) \
+                ! -newermt '@1' \
+                -exec touch -hm {} +
             ''
           );
     };
