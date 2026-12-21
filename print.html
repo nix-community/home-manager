@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-4a0e5190.js";
+            window.path_to_searchindex_js = "searchindex-5e946cd7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-3f434136.js"></script>
@@ -33147,9 +33147,68 @@ package</p>
 <ul>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/htop.nix">&lt;home-manager/modules/programs/htop.nix&gt;</a></li>
 </ul>
+<h2 id="opt-programs.htop.screens"><a class="header" href="#opt-programs.htop.screens">programs.htop.screens</a></h2>
+<p>Screen definitions for htop, in the order they appear as tabs.
+Each entry is written as a <code>screen:&lt;name&gt;=&lt;fields&gt;</code> line in
+<code>$XDG_CONFIG_HOME/htop/htoprc</code>, followed by every other
+attribute as a <code>.&lt;key&gt;=&lt;value&gt;</code> line.</p>
+<p>When any screens are defined, <code>settings.screen_tabs</code> defaults to
+<code>true</code> so the tabs are shown, and the default global <code>fields</code>
+setting is no longer written. Set <code>settings.screen_tabs = false</code>
+to disable the tabs.</p>
+<p><em>Type:</em>
+list of (open submodule of attribute set of (boolean or signed integer or string or list of (signed integer or string)))</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">[ ]
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">[
+  {
+    name = "Main";
+    fields = "PID USER PRIORITY NICE M_VIRT M_RESIDENT M_SHARE STATE PERCENT_CPU PERCENT_MEM TIME Command";
+    sort_key = "PERCENT_MEM";
+  }
+  {
+    name = "I/O";
+    fields = "PID STATE STARTTIME M_RESIDENT COMM EXE USER IO_PRIORITY IO_RATE IO_READ_RATE IO_WRITE_RATE";
+    sort_key = "IO_RATE";
+  }
+]
+
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/htop.nix">&lt;home-manager/modules/programs/htop.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.htop.screens._.fields"><a class="header" href="#opt-programs.htop.screens._.fields">programs.htop.screens.*.fields</a></h2>
+<p>Fields to show in the screen.</p>
+<p><em>Type:</em>
+string or list of string</p>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">"PID USER M_VIRT STATE PERCENT_CPU PERCENT_MEM TIME Command"
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/htop.nix">&lt;home-manager/modules/programs/htop.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.htop.screens._.name"><a class="header" href="#opt-programs.htop.screens._.name">programs.htop.screens.*.name</a></h2>
+<p>Name that shows on the screen tab.</p>
+<p><em>Type:</em>
+string</p>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/htop.nix">&lt;home-manager/modules/programs/htop.nix&gt;</a></li>
+</ul>
 <h2 id="opt-programs.htop.settings"><a class="header" href="#opt-programs.htop.settings">programs.htop.settings</a></h2>
 <p>Configuration options to add to
 <code>$XDG_CONFIG_HOME/htop/htoprc</code>.</p>
+<p>When <code>programs.htop.screens</code> is used, do not set the legacy
+top-level screen options (<code>all_branches_collapsed</code>, <code>fields</code>,
+<code>sort_direction</code>, <code>sort_key</code>, <code>tree_sort_direction</code>, <code>tree_sort_key</code>,
+<code>tree_view</code> and <code>tree_view_always_by_pid</code>) here unless
+<code>config_reader_min_version</code> is set to 3 or higher. Otherwise htop adds
+its default screens in front of the configured ones. Set them in the
+matching entry of <code>programs.htop.screens</code> instead.</p>
 <p><em>Type:</em>
 attribute set of (boolean or signed integer or string or list of (signed integer or string))</p>
 <p><em>Default:</em></p>
