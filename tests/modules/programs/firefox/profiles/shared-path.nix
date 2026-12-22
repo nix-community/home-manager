@@ -14,7 +14,7 @@ in
       profiles = {
         main = {
           isDefault = true;
-          id = 1;
+          id = 0;
           bookmarks = {
             force = true;
             settings = [
@@ -55,7 +55,7 @@ in
           };
         };
         "dev-edition-default" = {
-          id = 2;
+          id = 1;
           path = "main";
         };
       };

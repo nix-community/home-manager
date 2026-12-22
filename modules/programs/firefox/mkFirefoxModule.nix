@@ -501,6 +501,8 @@ in
                 default = 0;
                 description = ''
                   Profile ID. This should be set to a unique number per profile.
+                  The IDs must be consecutive and start at 0, because
+                  ${appName} stops reading profiles at the first missing ID.
                 '';
               };
 
@@ -1173,6 +1175,21 @@ in
         )
       ]
       ++ (lib.concatMap (profile: profile.assertions) (attrValues cfg.profiles));
+
+      warnings =
+        let
+          ids = mapAttrsToList (_: profile: profile.id) cfg.profiles;
+          firstMissingId = lib.findFirst (id: !lib.elem id ids) null (lib.range 0 (length ids));
+          unreachable = lib.filterAttrs (_: profile: profile.id > firstMissingId) cfg.profiles;
+        in
+        lib.optional (unreachable != { }) ''
+          ${appName} expects profile IDs to be consecutive, starting from 0, but
+          no profile has ID ${toString firstMissingId}. It will not find these profiles until
+          they are renumbered from ${toString firstMissingId}:
+          ${concatStringsSep "\n" (
+            mapAttrsToList (name: profile: "  - ${name} (ID ${toString profile.id})") unreachable
+          )}
+        '';
 
       targets.darwin.defaults = (
         mkIf (cfg.darwinDefaultsId != null && isDarwin) {
