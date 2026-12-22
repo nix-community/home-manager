@@ -228,10 +228,9 @@ in
           ) cfg.skills
         );
 
-      home.activation.mistralVibeMutableSettings =
-        lib.mkIf (cfg.mutableSettings && cfg.settings != { }) (
-          lib.hm.dag.entryAfter [ "linkGeneration" ] mutableSettingsActivation
-        );
+      home.activation.mistralVibeMutableSettings = lib.mkIf (cfg.mutableSettings && cfg.settings != { }) (
+        lib.hm.dag.entryAfter [ "linkGeneration" ] mutableSettingsActivation
+      );
 
       # Turning mutableSettings off links config.toml again; remove an
       # unchanged merged copy first so the link can replace it.
