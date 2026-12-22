@@ -9,6 +9,7 @@ let
   inherit (lib) mkIf mkOption;
 
   cfg = config.programs.herdr;
+  claudeCodeCfg = config.programs.claude-code;
 
   tomlFormat = pkgs.formats.toml { };
   generatedSettings = tomlFormat.generate "herdr-settings.toml" cfg.settings;
@@ -32,6 +33,9 @@ let
 
   herdrBin = if cfg.package == null then "herdr" else lib.escapeShellArg (lib.getExe cfg.package);
   reloadConfig = "${herdrBin} server reload-config || true";
+
+  # `herdr integration status` looks for the hook at this path.
+  claudeCodeHook = "${claudeCodeCfg.configDir}/hooks/herdr-agent-state.sh";
 in
 {
   meta.maintainers = [ lib.maintainers.amadejkastelic ];
@@ -98,10 +102,62 @@ in
         See <https://herdr.dev/docs/configuration/> for the full list of options.
       '';
     };
+
+    integrations.claude-code.enable = mkOption {
+      type = lib.types.bool;
+      default = false;
+      example = true;
+      description = ''
+        Whether to install Herdr's Claude Code integration, as
+        {command}`herdr integration install claude` would. This links the hook
+        script shipped with {option}`programs.herdr.package` and registers it
+        in {option}`programs.claude-code.settings`.
+
+        Requires {option}`programs.claude-code.enable`.
+      '';
+    };
   };
 
   config = mkIf cfg.enable {
+    assertions = mkIf cfg.integrations.claude-code.enable [
+      {
+        assertion = claudeCodeCfg.enable;
+        message = ''
+          `programs.herdr.integrations.claude-code.enable` requires
+          `programs.claude-code.enable`, which manages the settings file the
+          hook is registered in.
+        '';
+      }
+      {
+        assertion = cfg.package != null;
+        message = ''
+          `programs.herdr.integrations.claude-code.enable` requires
+          `programs.herdr.package`, which provides the hook script.
+        '';
+      }
+    ];
+
+    # Mirrors the registration written by `herdr integration install claude`.
+    programs.claude-code.settings = mkIf cfg.integrations.claude-code.enable {
+      hooks.SessionStart = [
+        {
+          matcher = "^(startup|resume|clear|compact|fork)$";
+          hooks = [
+            {
+              type = "command";
+              command = "bash ${lib.escapeShellArg claudeCodeHook} session";
+              timeout = 10;
+            }
+          ];
+        }
+      ];
+    };
+
     home = {
+      file = mkIf (cfg.integrations.claude-code.enable && cfg.package != null) {
+        ${claudeCodeHook}.source = "${cfg.package}/share/herdr/integrations/claude/herdr-agent-state.sh";
+      };
+
       packages = mkIf (cfg.package != null) [ cfg.package ];
 
       activation.herdrMutableSettings = lib.mkIf (cfg.mutableSettings && cfg.settings != { }) (
