@@ -18,7 +18,7 @@ in
 
       profiles.my-profile = {
         isDefault = true;
-        id = 1;
+        id = 0;
 
         containers.shopping = {
           id = 0;

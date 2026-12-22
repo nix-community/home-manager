@@ -16,7 +16,7 @@ in
       test.asserts.assertions.expected = [
         ''
           Must not have a ${cfg.name} profile with an existing ID but
-            - ID 1 is used by first, second''
+            - ID 0 is used by first, second''
       ];
     }
     // lib.setAttrByPath modulePath {
@@ -25,10 +25,11 @@ in
       profiles = {
         first = {
           isDefault = true;
-          id = 1;
+          id = 0;
         };
         second = {
-          id = 1;
+          isDefault = false;
+          id = 0;
         };
       };
     }

@@ -22,7 +22,7 @@ in
       profiles = {
         basic.isDefault = true;
         test = {
-          id = 6;
+          id = 1;
           preConfig = ''
             user_pref("browser.search.suggest.enabled", false);
           '';
