@@ -33,7 +33,7 @@
   nmt.script = ''
     assertFileExists home-files/.vibe/config.toml
     assertFileContent home-files/.vibe/config.toml ${./expected.toml}
-    assertFileContent home-files/.vibe/AGENTS.md 'Use concise responses.'
+    assertFileContent home-files/.vibe/AGENTS.md ${./expected-agents.md}
     assertFileExists home-files/.vibe/skills/example/SKILL.md
   '';
 }
