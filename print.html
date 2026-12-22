@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-5e946cd7.js";
+            window.path_to_searchindex_js = "searchindex-806c74f7.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-3f434136.js"></script>
@@ -57090,16 +57090,20 @@ list of package</p>
 </ul>
 <h2 id="opt-programs.starship.presets"><a class="header" href="#opt-programs.starship.presets">programs.starship.presets</a></h2>
 <p>Preset files to be merged with settings in order.</p>
-<p>See <a href="https://starship.rs/presets/">https://starship.rs/presets/</a> for the full list of available presets.</p>
+<p>Each entry can be either the name of a built-in Starship preset or a
+path to a TOML file.</p>
+<p>See <a href="https://starship.rs/presets/">https://starship.rs/presets/</a> for the full list of available built-in presets.</p>
 <p><em>Type:</em>
-list of string</p>
+list of (string or absolute path)</p>
 <p><em>Default:</em></p>
 <pre><code class="language-nix">[ ]
 </code></pre>
 <p><em>Example:</em></p>
 <pre><code class="language-nix">[
   "nerd-font-symbols"
+  ./custom-preset.toml
 ]
+
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
