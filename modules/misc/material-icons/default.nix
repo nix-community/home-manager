@@ -6,12 +6,20 @@
 }:
 let
   inherit (lib)
+    attrNames
+    attrValues
+    concatMap
     concatMapAttrs
+    concatStringsSep
+    count
+    filter
     mapAttrs
     mkEnableOption
     mkIf
     mkOption
+    sort
     types
+    unique
     ;
 
   cfg = config.misc.material-icons;
@@ -38,6 +46,14 @@ let
       inherit (iconGroupCfg) color;
     }) iconGroupCfg.icons
   ) cfg.groups;
+
+  allDestinationPaths =
+    attrNames cfg.icons
+    ++ concatMap (iconGroupCfg: attrNames iconGroupCfg.icons) (attrValues cfg.groups);
+
+  duplicateDestinationPaths = sort builtins.lessThan (
+    unique (filter (path: count (x: x == path) allDestinationPaths > 1) allDestinationPaths)
+  );
 
   finalIconEntries = individualIconEntrys // groupedIconEntrys;
   rootIconPath = "share/icons/material";
@@ -143,6 +159,10 @@ in
       {
         assertion = finalIconEntries != { };
         message = "misc.material-icons: add at least one entry to `icons` or `groups`.";
+      }
+      {
+        assertion = duplicateDestinationPaths == [ ];
+        message = "misc.material-icons: duplicate destination paths found across `icons` and `groups`: ${concatStringsSep ", " duplicateDestinationPaths}.";
       }
     ];
 
