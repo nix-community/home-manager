@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-04dbdf04.js";
+            window.path_to_searchindex_js = "searchindex-4b0ded54.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-ac6e874e.js"></script>
@@ -74653,6 +74653,24 @@ string</p>
 <ul>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/home-manager-auto-upgrade.nix">&lt;home-manager/modules/services/home-manager-auto-upgrade.nix&gt;</a></li>
 </ul>
+<h2 id="opt-services.home-manager.autoUpgrade.flakeUrl"><a class="header" href="#opt-services.home-manager.autoUpgrade.flakeUrl">services.home-manager.autoUpgrade.flakeUrl</a></h2>
+<p>Flake reference passed to <code>home-manager switch --flake</code>.
+When set to <code>"."</code>, the service changes to
+<code>services.home-manager.autoUpgrade.flakeDir</code> before running
+pre-switch commands. Otherwise, it keeps its working directory
+(your home by default).</p>
+<p><em>Type:</em>
+string</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">"."
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">"github:your-user/dotfiles"
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/home-manager-auto-upgrade.nix">&lt;home-manager/modules/services/home-manager-auto-upgrade.nix&gt;</a></li>
+</ul>
 <h2 id="opt-services.home-manager.autoUpgrade.frequency"><a class="header" href="#opt-services.home-manager.autoUpgrade.frequency">services.home-manager.autoUpgrade.frequency</a></h2>
 <p>The interval at which the Home Manager auto upgrade is run.
 This value is passed to the systemd timer configuration
@@ -74674,6 +74692,7 @@ list of string</p>
 <p><em>Default:</em></p>
 <pre><code class="language-nix">if lib.versionAtLeast config.home.stateVersion "26.05"
    || !config.services.home-manager.autoUpgrade.useFlake
+   || config.services.home-manager.autoUpgrade.flakeUrl != "."
 then
   [ ]
 else
