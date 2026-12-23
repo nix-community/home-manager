@@ -582,8 +582,19 @@ in
       };
 
       confD = mkOption {
-        type = types.attrsOf confDFile;
+        type = with types; attrsOf (either lines confDFile);
         default = { };
+        example = literalExpression ''
+          {
+            greeting = '''
+              set -g fish_greeting
+            ''';
+
+            fzf.source = pkgs.runCommand "fzf.fish" { } '''
+              ''${lib.getExe pkgs.fzf} --fish > $out
+            ''';
+          }
+        '';
         description = ''
           Fish files to be put in
           {file}`$XDG_CONFIG_HOME/fish/conf.d/`.
@@ -921,7 +932,7 @@ in
         xdg.configFile = lib.mapAttrs' (
           name: file:
           lib.nameValuePair "fish/conf.d/${name}.fish" {
-            inherit (file) source;
+            source = if isAttrs file then file.source else fishIndent "${name}.fish" file;
           }
         ) cfg.confD;
       })
