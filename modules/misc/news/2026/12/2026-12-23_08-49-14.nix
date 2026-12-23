@@ -1,6 +1,6 @@
 { config, pkgs, ... }:
 {
-  time = "2026-12-19T22:01:34+00:00";
+  time = "2026-12-23T11:49:14+00:00";
   condition = pkgs.stdenv.hostPlatform.isDarwin && config.programs.omniwm.enable;
   message = ''
     The 'programs.omniwm.settings' option now writes 'settings.luau'
