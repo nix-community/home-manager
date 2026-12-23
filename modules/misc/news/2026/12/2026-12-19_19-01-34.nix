@@ -9,8 +9,9 @@
     Older packages keep getting 'settings.toml'.
 
     OmniWM 0.9.0 also retired or moved some settings, and it cannot load
-    a 'settings.luau' that contains unknown settings. Home Manager warns
-    about retired settings it finds in 'programs.omniwm.settings'.
+    a 'settings.luau' that contains unknown settings. Home Manager does
+    not check for these, so remove retired settings from
+    'programs.omniwm.settings' when migrating.
 
     If you set 'programs.omniwm.settings' to a path, make sure the file
     matches the format for your OmniWM version. OmniWM only converts an
