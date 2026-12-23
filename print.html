@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-806c74f7.js";
+            window.path_to_searchindex_js = "searchindex-04dbdf04.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-3f434136.js"></script>
+        <script src="toc-ac6e874e.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -12725,6 +12725,7 @@ string</p>
 <li><a href="#yopass">yopass</a></li>
 <li><a href="#yt-dlp">yt-dlp</a></li>
 <li><a href="#z-lua">z-lua</a></li>
+<li><a href="#zapfast">zapfast</a></li>
 <li><a href="#zapzap">zapzap</a></li>
 <li><a href="#zathura">zathura</a></li>
 <li><a href="#zed-editor">zed-editor</a></li>
@@ -66959,6 +66960,80 @@ list of string</p>
 <p><em>Declared by:</em></p>
 <ul>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/z-lua.nix">&lt;home-manager/modules/programs/z-lua.nix&gt;</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="zapfast"><a href="#zapfast" class="header">zapfast</a></h1>
+<h2 id="opt-programs.zapfast.enable"><a class="header" href="#opt-programs.zapfast.enable">programs.zapfast.enable</a></h2>
+<p>Whether to enable zapfast.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">false
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">true
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/zapfast.nix">&lt;home-manager/modules/programs/zapfast.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.zapfast.package"><a class="header" href="#opt-programs.zapfast.package">programs.zapfast.package</a></h2>
+<p>The zapfast package to use.</p>
+<p><em>Type:</em>
+null or package</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">pkgs.zapfast
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/zapfast.nix">&lt;home-manager/modules/programs/zapfast.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.zapfast.mutableSettings"><a class="header" href="#opt-programs.zapfast.mutableSettings">programs.zapfast.mutableSettings</a></h2>
+<p>Whether to merge declared settings into a writable ZapFast settings
+file during activation, preserving preferences saved by ZapFast.
+Declared values take precedence. Removing a declaration does not
+remove it from the file. Formatting is not preserved.</p>
+<p>The default links the settings file from the Nix store, so ZapFast
+replaces it with a regular file when it saves a preference. Switching
+back to immutable settings replaces the writable file only when it is
+byte-identical to the declared settings; otherwise Home Manager’s
+normal collision and backup handling applies.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">false
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">true
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/zapfast.nix">&lt;home-manager/modules/programs/zapfast.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.zapfast.settings"><a class="header" href="#opt-programs.zapfast.settings">programs.zapfast.settings</a></h2>
+<p>Configuration settings for ZapFast, written to
+<code>$XDG_CONFIG_HOME/zapfast/settings.json</code> on Linux or
+<code>~/Library/Application Support/me.paolino.zapfast/settings.json</code>
+on Darwin. Set <code>programs.zapfast.mutableSettings</code> to keep
+preferences saved by ZapFast.
+See <a href="https://zapfast.rocks/settings-and-files/">https://zapfast.rocks/settings-and-files/</a> for available options.</p>
+<p><em>Type:</em>
+JSON value</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">{ }
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">{
+  theme = "dark";
+  notifications = true;
+  message_sound = "none";
+  mention_sound = "none";
+}
+
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/zapfast.nix">&lt;home-manager/modules/programs/zapfast.nix&gt;</a></li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="zapzap"><a href="#zapzap" class="header">zapzap</a></h1>
