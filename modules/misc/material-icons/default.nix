@@ -171,7 +171,12 @@ in
       inherit rootIconPath;
       iconEntries = finalIconEntries;
     };
-    misc.material-icons.absolutePath = relativePath: "${cfg.package}/${rootIconPath}/${relativePath}";
+    misc.material-icons.absolutePath =
+      relativePath:
+      if finalIconEntries ? ${relativePath} then
+        "${cfg.package}/${rootIconPath}/${relativePath}"
+      else
+        throw "misc.material-icons.absolutePath: unknown icon '${relativePath}'.";
 
     home.packages = [ cfg.package ];
   };
