@@ -15,49 +15,6 @@ let
   useLuau = version == "" || lib.versionAtLeast version "0.9.0";
   settingsFile = if useLuau then "settings.luau" else "settings.toml";
   settingsFormat = if useLuau then luaFormat else tomlFormat;
-
-  # Settings from `settings.toml` that `settings.luau` no longer accepts,
-  # following OmniWM's TOML importer. OmniWM cannot load a
-  # `settings.luau` that contains unknown settings.
-  retiredTopLevelSettings = [
-    "schemaVersion"
-    "monitorRoutingOverrides"
-  ];
-  retiredSectionSettings = {
-    appearance = [ "mode" ];
-    gestures = [
-      "mouseMoveModifierKey"
-      "mouseResizeModifierKey"
-      "resizePreviewStyle"
-      "adoptNativeResize"
-      "adoptNativeMoveAcrossDisplays"
-    ];
-    niri = [
-      "macOSFusion"
-      "macOSFusionModifier"
-      "naturalWindowDrag"
-      "naturalWindowDragModifier"
-      "edgePeek"
-    ];
-    commandPalette = [ "modifier" ];
-    appTheming = [ "herdr" ];
-  };
-
-  retiredSettingsInUse =
-    let
-      s = cfg.settings;
-      niriOverrides = s.monitorNiriOverrides or [ ];
-    in
-    lib.filter (name: lib.hasAttr name s) retiredTopLevelSettings
-    ++ lib.concatLists (
-      lib.mapAttrsToList (
-        section: keys:
-        map (key: "${section}.${key}") (lib.filter (key: lib.hasAttrByPath [ section key ] s) keys)
-      ) retiredSectionSettings
-    )
-    ++ lib.optional (
-      lib.isList niriOverrides && lib.any (o: o ? edgePeek) niriOverrides
-    ) "monitorNiriOverrides[].edgePeek";
 in
 {
   meta.maintainers = with lib.maintainers; [ davsanchez ];
@@ -118,19 +75,6 @@ in
     assertions = [
       (lib.hm.assertions.assertPlatform "programs.omniwm" pkgs lib.platforms.darwin)
     ];
-
-    warnings =
-      lib.optional (useLuau && !lib.hm.strings.isPathLike cfg.settings && retiredSettingsInUse != [ ])
-        ''
-          programs.omniwm.settings contains settings that OmniWM 0.9.0 and
-          later no longer accept in settings.luau:
-
-            ${lib.concatStringsSep "\n  " retiredSettingsInUse}
-
-          OmniWM cannot load a settings.luau that contains unknown
-          settings. Remove these settings or move them to their
-          replacements, see <https://github.com/BarutSRB/OmniWM>.
-        '';
 
     home.packages = [ cfg.package ];
 
