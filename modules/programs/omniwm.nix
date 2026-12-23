@@ -11,6 +11,7 @@ let
 
   # OmniWM 0.9.0 replaced `settings.toml` with `settings.luau`. Packages
   # without a version are assumed to be recent.
+  # TODO: remove the TOML branch once nixos-26.11 (OmniWM 0.8.0) is EOL.
   version = lib.getVersion cfg.package;
   useLuau = version == "" || lib.versionAtLeast version "0.9.0";
   settingsFile = if useLuau then "settings.luau" else "settings.toml";
