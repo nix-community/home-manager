@@ -2,6 +2,9 @@
 
 let
   inherit (pkgs) writeScriptBin writeTextDir;
+
+  rootExtension = writeTextDir "extension.toml" "";
+  rootExtensionName = baseNameOf (toString rootExtension);
 in
 
 {
@@ -11,7 +14,7 @@ in
     extensionPackages = [
       (writeTextDir "share/gram/extensions/foo/.keep" "")
       (writeTextDir "share/zed/extensions/bar/.keep" "")
-      (writeTextDir "baz/extension.toml" "")
+      rootExtension
     ];
   };
 
@@ -23,6 +26,6 @@ in
 
     assertFileExists "$extensionsDir/foo/.keep"
     assertFileExists "$extensionsDir/bar/.keep"
-    assertFileExists "$extensionsDir/baz/extension.toml"
+    assertFileExists "$extensionsDir/${rootExtensionName}/extension.toml"
   '';
 }
