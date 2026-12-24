@@ -35,7 +35,7 @@
             const path_to_root = "../../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../../searchindex-4b0ded54.js";
+            window.path_to_searchindex_js = "../../../searchindex-be33ea0f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../../toc-ac6e874e.js"></script>
@@ -226,7 +226,9 @@ strings concatenated with “\n” or attribute set of (strings concatenated wit
 <h2 id="opt-programs.aerc.extraBinds"><a class="header" href="#opt-programs.aerc.extraBinds">programs.aerc.extraBinds</a></h2>
 <p>Extra lines added to <code>binds.conf</code> in aerc’s configuration
 directory (see <a href="#opt-programs.aerc.extraConfig"></a>).
-Global keybindings can be set in the <code>global</code> section.</p>
+Global keybindings can be set in the <code>global</code> section.
+These replace aerc’s default keybindings unless
+<a href="#opt-programs.aerc.includeDefaultBinds"></a> is enabled.</p>
 <p>See <code>aerc-config(5)</code>.</p>
 <p><em>Type:</em>
 strings concatenated with “\n” or attribute set of (strings concatenated with “\n” or attribute set of (values (null, bool, int, string, or float) or a list of values, that will be joined with a comma))</p>
@@ -269,6 +271,26 @@ strings concatenated with “\n” or attribute set of (strings concatenated wit
     sort = "-r date";
   };
 }
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/aerc">&lt;home-manager/modules/programs/aerc&gt;</a></li>
+</ul>
+<h2 id="opt-programs.aerc.includeDefaultBinds"><a class="header" href="#opt-programs.aerc.includeDefaultBinds">programs.aerc.includeDefaultBinds</a></h2>
+<p>Whether to start <code>binds.conf</code> with the default keybindings
+shipped by <a href="#opt-programs.aerc.package"></a>, so that
+<a href="#opt-programs.aerc.extraBinds"></a> and the per-account
+<code>extraBinds</code> add to and override them rather than replace them.
+Later bindings for the same key win.</p>
+<p>Requires <a href="#opt-programs.aerc.package"></a> to be set.</p>
+<p>See <code>aerc-binds(5)</code>.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">false
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">true
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
