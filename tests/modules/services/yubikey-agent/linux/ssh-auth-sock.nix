@@ -11,7 +11,7 @@
       'export SSH_AUTH_SOCK="''${XDG_RUNTIME_DIR:-/run/user/$UID}/yubikey-agent/yubikey-agent.sock"'
     assertFileContains \
       home-files/.config/fish/config.fish \
-      'set -x SSH_AUTH_SOCK "''${XDG_RUNTIME_DIR:-/run/user/$UID}/yubikey-agent/yubikey-agent.sock"'
+      'set -x SSH_AUTH_SOCK (test -n "$XDG_RUNTIME_DIR"; and echo $XDG_RUNTIME_DIR; or echo /run/user/(id -u))/yubikey-agent/yubikey-agent.sock'
     assertFileContains \
       home-files/.config/nushell/config.nu \
       '$env.SSH_AUTH_SOCK = $"($env.XDG_RUNTIME_DIR | default $"/run/user/(id -u)")/yubikey-agent/yubikey-agent.sock"'
