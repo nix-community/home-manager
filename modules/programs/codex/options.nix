@@ -19,7 +19,8 @@ in
 
         Note: Settings defined in {option}`programs.mcp.servers` are merged
         with {option}`programs.codex.settings.mcp_servers`, with settings-based
-        values taking precedence.
+        values taking precedence. A server that sets `command` or `url` in the
+        settings replaces the shared server entirely.
       '';
     };
 
