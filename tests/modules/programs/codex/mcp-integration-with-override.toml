@@ -17,3 +17,30 @@ url = "http://localhost:3000/mcp"
 command = "final-command"
 enabled = false
 tool_timeout_sec = 45
+
+[mcp_servers.extended-http]
+enabled = false
+url = "https://extended.example.com/mcp"
+
+[mcp_servers.extended-http.http_headers]
+X-Extra = "1"
+X-Shared = "1"
+
+[mcp_servers.extended-stdio]
+args = ["extended-server"]
+command = "npx"
+enabled_tools = []
+env_vars = ["SOME_TOKEN"]
+
+[mcp_servers.file-env]
+command = "/nix/store/00000000000000000000000000000000-mcp-file-env-wrapper"
+
+[mcp_servers.file-env.env]
+LITERAL = "shared"
+OVERRIDDEN = "final"
+
+[mcp_servers.to-http]
+url = "https://new.example.com/mcp"
+
+[mcp_servers.to-stdio]
+command = "new-command"
