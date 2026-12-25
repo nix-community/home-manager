@@ -1,6 +1,11 @@
 {
   services.restic = {
     enable = true;
+    backups.literal = {
+      repository = "/mnt/backup-hdd";
+      passwordCommand = "echo $1";
+      rcloneOptions.config = "$HOME/`literal`";
+    };
     backups.local-backup = {
       repository = "/mnt/backup-hdd";
       # ShellCheck does not flag `$-` in single quotes, so the assertion
