@@ -152,6 +152,9 @@ in
         Unit.Description = "Nh clean (user)";
         Service = {
           Type = "oneshot";
+          # Outside NixOS the systemd user manager has no `nix` on its PATH,
+          # which nh needs to run `nix --version` and the garbage collection.
+          Environment = lib.mkBefore [ "PATH=${lib.makeBinPath [ nixPackage ]}" ];
           ExecStart =
             let
               extraArgs =

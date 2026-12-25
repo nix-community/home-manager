@@ -1,4 +1,5 @@
 [Service]
+Environment=PATH=@nix@/bin
 ExecStart=@nh@/bin/nh clean user "--keep-since" "1\nday"
 Type=oneshot
 
