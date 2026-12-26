@@ -40,6 +40,15 @@ let
         "u=rw"
         600
       ];
+  missingStaticRejected =
+    !(builtins.tryEval (mkMerger {
+      staticSettings = null;
+    })).success;
+  bothStaticSourcesRejected =
+    !(builtins.tryEval (mkMerger {
+      staticSettings = builtins.toFile "settings.json" ''{"managed":true}'';
+      staticSettingsCommand = "echo '{}'";
+    })).success;
   flagWithoutModeRejected =
     !(builtins.tryEval (mkMerger {
       applyModeToExisting = true;
@@ -73,6 +82,12 @@ in
 
     ${lib.optionalString (!invalidModeRejected) ''
       fail "A non-octal mode must be rejected during evaluation"
+    ''}
+    ${lib.optionalString (!missingStaticRejected) ''
+      fail "A missing static settings source must be rejected during evaluation"
+    ''}
+    ${lib.optionalString (!bothStaticSourcesRejected) ''
+      fail "Both static settings sources must be rejected during evaluation"
     ''}
     ${lib.optionalString (!flagWithoutModeRejected) ''
       fail "applyModeToExisting without mode must be rejected during evaluation"
