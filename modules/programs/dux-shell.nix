@@ -27,7 +27,6 @@ let
   common = {
     packages =
       lib.optional (cfg.package != null) cfg.package
-      ++ lib.optional cfg.enableSystemMonitoring cfg.dgop.package
       ++ lib.optionals cfg.enableVPN [
         pkgs.glib
         pkgs.networkmanager
