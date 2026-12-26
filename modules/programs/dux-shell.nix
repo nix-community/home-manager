@@ -11,8 +11,6 @@ let
     mkEnableOption
     mkPackageOption
     mkOption
-    mkRenamedOptionModule
-    mkRemovedOptionModule
     ;
 
   cfg = config.programs.dux-shell;
