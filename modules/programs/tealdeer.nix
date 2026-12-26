@@ -51,7 +51,7 @@ let
 
 in
 {
-  meta.maintainers = [ lib.hm.maintainers.pedorich-n ];
+  meta.maintainers = [ lib.maintainers.pedorich-n ];
 
   imports = [
     (lib.mkRemovedOptionModule [ "programs" "tealdeer" "updateOnActivation" ] ''
