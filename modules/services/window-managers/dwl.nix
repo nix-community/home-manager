@@ -75,7 +75,9 @@ in
           ${cfg.package}/bin/dwl -s ${systemdActivation} "$@"
         '';
       in
-      mkIf (cfg.package != null) (if cfg.systemd.enable then [ dwlWrapped ] else [ cfg.package ]);
+      mkIf (cfg.package != null) (
+        [ cfg.package ] ++ lib.optional cfg.systemd.enable (lib.hiPrio dwlWrapped)
+      );
 
     systemd.user.targets = mkIf cfg.systemd.enable {
       dwl-session.Unit = {
