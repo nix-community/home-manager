@@ -22,6 +22,26 @@ let
 
   extendedLib = import ../modules/lib/stdlib-extended.nix lib;
 
+  usersUsingUserPackages = lib.filterAttrs (
+    _username: usercfg: usercfg.home.useUserPackages
+  ) cfg.users;
+
+  # `defaultOverridePriority` (and its legacy counterpart `defaultPriority`)
+  # represents the priority of option definitions that do not explicity specify
+  # a priority; that is, definitions of the form `{ foo = "bar"; }`.
+  #
+  # Setting an option with `mkUserDefault` permits the module system to resolve
+  # the so-defined option's priority without evaluating its value.  We use this
+  # to define `home.username` and `home.homeDirectory` at the default priority,
+  # while also allowing consumers to override these values with `mkForce`, and,
+  # crucially, allowing consumers to define `home-manager.users` entries
+  # **without those users needing to have corresponding entries in
+  # `config.users.users`**.
+  #
+  # In other respects, `{ foo = mkUserDefault "bar"; }` quacks like
+  # `{ foo = "bar"; }`.
+  mkUserDefault = lib.mkOverride (lib.modules.defaultOverridePriority or lib.modules.defaultPriority);
+
   hmModule = types.submoduleWith {
     description = "Home Manager module";
     class = "homeManager";
@@ -35,7 +55,7 @@ let
 
     modules = [
       (
-        { name, options, ... }:
+        { name, options, ... }@usercfg:
         {
           imports =
             import ../modules/modules.nix {
@@ -49,7 +69,7 @@ let
           config = {
             submoduleSupport = {
               enable = true;
-              externalPackageInstall = cfg.useUserPackages;
+              externalPackageInstall = usercfg.config.home.useUserPackages;
             };
 
             home = {
@@ -61,8 +81,8 @@ let
                   userUid = builtins.tryEval config.users.users.${name}.uid;
                 in
                 mkIf (userUid.success && userUid.value != null) userUid.value;
-              username = config.users.users.${name}.name;
-              homeDirectory = config.users.users.${name}.home;
+              username = mkUserDefault config.users.users.${name}.name;
+              homeDirectory = mkUserDefault config.users.users.${name}.home;
             };
 
             nix = {
@@ -89,8 +109,8 @@ in
 {
   options.home-manager = {
     useUserPackages = mkEnableOption ''
-      installation of user packages through the
-      {option}`users.users.<name>.packages` option'';
+      the per-user option {option}`home-manager.users.<name>.useUserPackages`
+      by default'';
 
     useGlobalPkgs = mkEnableOption ''
       using the system configuration's `pkgs`
@@ -177,8 +197,10 @@ in
 
   config = lib.mkMerge [
     # Fix potential recursion when configuring home-manager users based on values in users.users #594
-    (mkIf (cfg.useUserPackages && cfg.users != { }) {
-      users.users = lib.mapAttrs (_username: usercfg: { packages = [ usercfg.home.path ]; }) cfg.users;
+    (mkIf (usersUsingUserPackages != { }) {
+      users.users = lib.mapAttrs (_username: usercfg: {
+        packages = [ usercfg.home.path ];
+      }) usersUsingUserPackages;
       environment.pathsToLink = [ "/etc/profile.d" ];
     })
     (mkIf (cfg.users != { }) {
