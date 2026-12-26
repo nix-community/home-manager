@@ -1,7 +1,7 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 let
   tests = import ./common.nix {
-    inherit lib;
+    inherit lib pkgs;
     name = "librewolf";
   };
 in
