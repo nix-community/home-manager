@@ -155,10 +155,11 @@ in
     managePluginSettings = mkOption {
       type = lib.types.bool;
       default = lib.any (plugin: plugin.enable) (lib.attrValues cfg.plugins);
-      defaultText = lib.literalExpression ''
-        true if any enabled plugin has non-empty `settings`, otherwise false
+      defaultText = lib.literalMD "`true` if any plugin is enabled, otherwise `false`";
+      description = ''
+        Whether to write {file}`$XDG_CONFIG_HOME/dms/plugin_settings.json`
+        with the `enabled` flag and settings of each enabled plugin.
       '';
-      description = "Whether to manage plugin settings. Automatically enabled if any plugins have settings configured.";
     };
 
     systemd = {
