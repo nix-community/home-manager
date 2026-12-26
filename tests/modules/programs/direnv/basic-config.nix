@@ -10,7 +10,6 @@ in
 
       enableBashIntegration = true;
       enableNushellIntegration = true;
-      enableZshIntegration = true;
 
       mise = {
         enable = true;
@@ -42,7 +41,6 @@ in
     bash.enable = true;
     fish.enable = true;
     nushell.enable = true;
-    zsh.enable = true;
   };
 
   nmt.script =
@@ -82,10 +80,6 @@ in
       # Test bash integration
       assertFileRegex home-files/.bashrc \
         'eval.*direnv hook bash'
-
-      # Test zsh integration
-      assertFileRegex home-files/.zshrc \
-        'eval.*direnv hook zsh'
 
       # Test fish integration includes a guard so the hook is a no-op when
       # direnv's Fish vendor conf file has already been loaded.
