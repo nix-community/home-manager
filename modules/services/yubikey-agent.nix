@@ -25,23 +25,18 @@ in
     sshAuthSock = {
       enable = true;
       initialization =
-        let
-          socketPath =
-            if pkgs.stdenv.hostPlatform.isDarwin then
-              "/tmp/yubikey-agent.sock"
-            else
-              "\${XDG_RUNTIME_DIR:-/run/user/$UID}/yubikey-agent/yubikey-agent.sock";
-        in
-        {
-          bash = ''export SSH_AUTH_SOCK="${socketPath}"'';
-          fish = ''set -x SSH_AUTH_SOCK "${socketPath}"'';
-          nushell = "$env.SSH_AUTH_SOCK = ${
-            if pkgs.stdenv.hostPlatform.isDarwin then
-              "/tmp/yubikey-agent.sock"
-            else
-              ''$"($env.XDG_RUNTIME_DIR | default $"/run/user/(id -u)")/yubikey-agent/yubikey-agent.sock"''
-          }";
-        };
+        if pkgs.stdenv.hostPlatform.isDarwin then
+          {
+            bash = ''export SSH_AUTH_SOCK="/tmp/yubikey-agent.sock"'';
+            fish = ''set -x SSH_AUTH_SOCK "/tmp/yubikey-agent.sock"'';
+            nushell = "$env.SSH_AUTH_SOCK = /tmp/yubikey-agent.sock";
+          }
+        else
+          {
+            bash = ''export SSH_AUTH_SOCK="''${XDG_RUNTIME_DIR:-/run/user/$UID}/yubikey-agent/yubikey-agent.sock"'';
+            fish = ''set -x SSH_AUTH_SOCK (test -n "$XDG_RUNTIME_DIR"; and echo $XDG_RUNTIME_DIR; or echo /run/user/(id -u))/yubikey-agent/yubikey-agent.sock'';
+            nushell = ''$env.SSH_AUTH_SOCK = $"($env.XDG_RUNTIME_DIR | default $"/run/user/(id -u)")/yubikey-agent/yubikey-agent.sock"'';
+          };
       systemd.socketProviderUnit = "yubikey-agent.socket";
     };
 
