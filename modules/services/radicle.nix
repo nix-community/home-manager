@@ -81,6 +81,10 @@ in
   };
 
   config = mkIf cfg.node.enable {
+    assertions = [
+      (lib.hm.assertions.assertPlatform "services.radicle" pkgs lib.platforms.linux)
+    ];
+
     systemd.user = {
       services = {
         "radicle-node" =
