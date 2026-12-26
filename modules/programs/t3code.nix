@@ -17,8 +17,63 @@ let
   jsonFormat = pkgs.formats.json { };
   json5 = pkgs.python3Packages.toPythonApplication pkgs.python3Packages.json5;
 
+  toKeyValueList = lib.mapAttrsToList (
+    name: value: {
+      inherit name value;
+      sensitive = false;
+    }
+  );
+
+  transformMcpServer =
+    name: server:
+    let
+      resolvedEnabled = lib.hm.mcp.resolveEnabled server;
+      isHttp = (server.url or null) != null;
+      wrapped = lib.hm.mcp.wrapEnvFilesCommand { inherit pkgs name; } server;
+    in
+    {
+      enabled = if resolvedEnabled == null then true else resolvedEnabled;
+      transport =
+        if isHttp then
+          {
+            type = "http";
+            inherit (server) url;
+            headers = toKeyValueList (server.headers or { });
+          }
+        else
+          {
+            type = "stdio";
+            inherit (wrapped) command;
+            args = wrapped.args or [ ];
+            env = toKeyValueList (wrapped.env or { });
+          };
+    };
+
+  transformedMcpServers = lib.optionalAttrs (cfg.enableMcpIntegration && config.programs.mcp.enable) (
+    lib.mapAttrs transformMcpServer config.programs.mcp.servers
+  );
+
+  mergedUserSettings = lib.recursiveUpdate (lib.optionalAttrs (transformedMcpServers != { }) {
+    mcpServers = transformedMcpServers;
+  }) cfg.userSettings;
+
+  reservedMcpServerNames = [
+    "t3-code"
+    "t3-code-direct"
+  ];
+
+  validMcpServerName =
+    name:
+    builtins.match "^[a-z][a-z0-9_-]{0,47}$" name != null && !lib.elem name reservedMcpServerNames;
+
+  invalidMcpServerNames = lib.filter (name: !validMcpServerName name) (
+    lib.optionals (builtins.isAttrs (mergedUserSettings.mcpServers or null)) (
+      lib.attrNames mergedUserSettings.mcpServers
+    )
+  );
+
   immutableFiles = {
-    settings = !cfg.mutableUserSettings && cfg.userSettings != { };
+    settings = !cfg.mutableUserSettings && mergedUserSettings != { };
     keybindings = !cfg.mutableKeybindings && cfg.keybindings != [ ];
     client-settings = !cfg.mutableClientSettings && cfg.clientSettings != { };
   };
@@ -104,6 +159,26 @@ in
         t3code's {env}`PATH` by default. Override it to enable other CLIs,
         such as Claude Code or OpenCode, for both the desktop app and the
         server.
+      '';
+    };
+
+    enableMcpIntegration = mkOption {
+      type = types.bool;
+      default = false;
+      example = true;
+      description = ''
+        Whether to integrate the MCP server config from
+        {option}`programs.mcp.servers` into
+        {option}`programs.t3code.userSettings.mcpServers`.
+
+        Servers with file-backed environment variables are wrapped in a script
+        that reads them at startup. Server names must be 1 to 48 characters
+        matching `^[a-z][a-z0-9_-]*$` and must not be `t3-code` or
+        `t3-code-direct`.
+
+        Note: Settings defined in {option}`programs.mcp.servers` are merged
+        with {option}`programs.t3code.userSettings.mcpServers`, with
+        {option}`programs.t3code.userSettings` taking precedence.
       '';
     };
 
@@ -265,7 +340,7 @@ in
           lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ]
             immutableConfigCleanup;
       })
-      (mkIf (cfg.mutableUserSettings && cfg.userSettings != { }) {
+      (mkIf (cfg.mutableUserSettings && mergedUserSettings != { }) {
         t3codeSettingsActivation = lib.hm.dag.entryAfter [ "linkGeneration" ] (
           lib.hm.generators.mkImpureConfigMerger {
             inherit pkgs;
@@ -274,7 +349,7 @@ in
             jqOperation = "$dynamic * $static";
             path = "${userDataDir}/settings.json";
             mode = "600";
-            staticSettings = jsonFormat.generate "t3code-user-settings" cfg.userSettings;
+            staticSettings = jsonFormat.generate "t3code-user-settings" mergedUserSettings;
             reader = "${lib.getExe json5} --as-json";
           }
         );
@@ -334,8 +409,8 @@ in
     ];
 
     home.file = mkMerge [
-      (mkIf (!cfg.mutableUserSettings && cfg.userSettings != { }) {
-        ".t3/userdata/settings.json".source = jsonFormat.generate "t3code-user-settings" cfg.userSettings;
+      (mkIf (!cfg.mutableUserSettings && mergedUserSettings != { }) {
+        ".t3/userdata/settings.json".source = jsonFormat.generate "t3code-user-settings" mergedUserSettings;
       })
       (mkIf (!cfg.mutableKeybindings && cfg.keybindings != [ ]) {
         ".t3/userdata/keybindings.json".source =
@@ -355,6 +430,13 @@ in
       {
         assertion = builtins.all validThemeId (lib.attrNames cfg.themes);
         message = "programs.t3code.themes contains an invalid or reserved theme id.";
+      }
+      {
+        assertion = invalidMcpServerNames == [ ];
+        message = ''
+          programs.t3code: invalid or reserved MCP server names: ${lib.concatStringsSep ", " invalidMcpServerNames}.
+          Server names must be 1 to 48 characters matching ^[a-z][a-z0-9_-]*$ and cannot be "t3-code" or "t3-code-direct".
+        '';
       }
     ];
 
