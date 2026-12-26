@@ -49,6 +49,10 @@ in
     assertFileRegex $serviceFile "Environment=RESTIC_REPOSITORY=/mnt/backup-hdd"
     assertFileRegex $serviceFile "Environment=RESTIC_PASSWORD_FILE"
 
+    helperScript=home-path/bin/restic-"$backup"
+    assertFileExists $helperScript
+    assertFileContains $helperScript "RESTIC_PASSWORD_FILE=/path/to/password"
+
     backup=remote-backup
     serviceFile=$serviceFiles/restic-backups-"$backup".service
     assertFileRegex $serviceFile "Environment=RESTIC_REPOSITORY=sftp:backup@host:/backups/home"
