@@ -61,44 +61,28 @@ in
       '';
     };
 
-    dgop = {
-      package = mkPackageOption pkgs "dgop" { };
-    };
-
-    enableSystemMonitoring = mkOption {
-      type = types.bool;
-      default = true;
-      description = "Add needed dependencies to use system monitoring widgets";
-    };
-
     enableVPN = mkOption {
       type = types.bool;
       default = true;
-      description = "Add needed dependencies to use the VPN widget";
+      description = "Add needed dependencies to use the VPN widget.";
     };
 
     enableDynamicTheming = mkOption {
       type = types.bool;
       default = true;
-      description = "Add needed dependencies to have dynamic theming support";
+      description = "Add needed dependencies to have dynamic theming support.";
     };
 
     enableAudioWavelength = mkOption {
       type = types.bool;
       default = true;
-      description = "Add needed dependencies to have audio wavelength support";
+      description = "Add needed dependencies to have audio wavelength support.";
     };
 
     enableCalendarEvents = mkOption {
       type = types.bool;
       default = true;
-      description = "Add calendar events support via khal";
-    };
-
-    enableClipboardPaste = mkOption {
-      type = types.bool;
-      default = true;
-      description = "Deprecated: paste is built into dux-shell; no extra dependencies needed. Kept as a no-op for compatibility.";
+      description = "Add calendar events support via khal.";
     };
 
     quickshell = {
