@@ -16,6 +16,23 @@ let
 
   xml = pkgs.formats.xml { };
 
+  fontconfigFallback = pkgs.writeTextFile {
+    name = "hm-fontconfig-fallback";
+    destination = "/etc/fonts/fonts.conf";
+    text = ''
+      <?xml version="1.0"?>
+      <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+      <fontconfig>
+        <include ignore_missing="yes">${pkgs.fontconfig.out}/etc/fonts/fonts.conf</include>
+        <include ignore_missing="yes">${pkgs.fontconfig.out}/etc/fonts/conf.d</include>
+      </fontconfig>
+    '';
+  };
+
+  fontconfigPath = "/etc/fonts:${fontconfigFallback}/etc/fonts";
+
+  isStandaloneLinux = pkgs.stdenv.hostPlatform.isLinux && nixosConfig == null;
+
   globalConfig = config;
   fontConfigFileType = lib.types.submodule (
     let
@@ -311,6 +328,14 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    home.sessionVariables = lib.mkIf isStandaloneLinux {
+      FONTCONFIG_PATH = lib.mkDefault "\${FONTCONFIG_PATH:-${fontconfigPath}}";
+    };
+
+    systemd.user.sessionVariables = lib.mkIf isStandaloneLinux {
+      FONTCONFIG_PATH = lib.mkDefault "\${FONTCONFIG_PATH:-${fontconfigPath}}";
+    };
+
     home.packages = [
       # Make sure that buildEnv creates a real directory path so that we avoid
       # trying to write to a read-only location.
