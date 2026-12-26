@@ -236,7 +236,7 @@ in
 
         (mkIf cfg.sway.enable {
           wayland.windowManager.sway = {
-            config = {
+            settings = {
               seat = {
                 "*" = {
                   xcursor_theme = ''"${lib.escape [ "\\" "\"" ] cfg.name}" ${toString cfg.sway.size}'';
