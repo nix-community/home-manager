@@ -1,0 +1,50 @@
+{
+  "branch": "main",
+  "credentialsFile": "/run/secrets/lakefs.json",
+  "folders": [
+    {
+      "filters": "/nix/store/00000000000000000000000000000000-Archive.filters",
+      "maxDelete": 50,
+      "mode": "copy",
+      "name": "Archive",
+      "path": "/home/hm-user/Archive"
+    },
+    {
+      "filters": "/nix/store/00000000000000000000000000000000-Documents.filters",
+      "maxDelete": 50,
+      "mode": "both",
+      "name": "Documents",
+      "path": "/home/hm-user/Documents"
+    },
+    {
+      "filters": "/nix/store/00000000000000000000000000000000-Projects.filters",
+      "maxDelete": 50,
+      "mode": "both",
+      "name": "Projects",
+      "path": "/home/hm-user/Projects"
+    },
+    {
+      "filters": "/nix/store/00000000000000000000000000000000-Recovery-laptop.filters",
+      "maxDelete": 50,
+      "mode": "push",
+      "name": "Recovery/laptop",
+      "path": "/var/lib/recovery"
+    }
+  ],
+  "host": "laptop",
+  "maxDuration": 1200,
+  "rclone": "@rclone@/bin/rclone",
+  "repository": "files",
+  "routes": [
+    {
+      "endpoint": "http://lakefs.lan:8000",
+      "name": "lan"
+    },
+    {
+      "endpoint": "https://lakefs.example.ts.net",
+      "name": "tailnet"
+    }
+  ],
+  "state": "/home/hm-user/.local/state/lakefs-sync",
+  "trashDays": 30
+}
