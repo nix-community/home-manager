@@ -91,7 +91,14 @@ in
           # - "headers" is renamed to "http_headers"
           # See: https://developers.openai.com/codex/mcp#other-configuration-options
           lib.hm.mcp.transformMcpServer {
-            inherit server;
+            # The wrapper for file-backed env entries contains `args` and `env`,
+            # so the settings for them have to be merged before it is built.
+            server = lib.recursiveUpdate server (
+              lib.intersectAttrs {
+                args = null;
+                env = null;
+              } (settingMcpServers.${name} or { })
+            );
             exclude = [
               "headers"
               "type"
@@ -142,7 +149,22 @@ in
         };
       mergedSettingsWithoutMcp = lib.recursiveUpdate baseSettings generatedPluginSettings;
       settingMcpServers = lib.attrByPath [ "mcp_servers" ] { } mergedSettingsWithoutMcp;
-      mergedMcpServers = transformedMcpServers // settingMcpServers;
+      # Settings that declare a transport replace the shared server, as Codex
+      # rejects a server that has both transports or none.
+      mergedMcpServers =
+        transformedMcpServers
+        // lib.mapAttrs (
+          name: server:
+          if server ? command || server ? url || !(transformedMcpServers ? ${name}) then
+            server
+          else
+            lib.recursiveUpdate transformedMcpServers.${name} (
+              lib.removeAttrs server [
+                "args"
+                "env"
+              ]
+            )
+        ) settingMcpServers;
 
       mergedSettings =
         mergedSettingsWithoutMcp
