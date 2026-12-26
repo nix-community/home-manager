@@ -97,6 +97,13 @@
     name = "Carlos Lobo";
     source = "home-manager";
   };
+  Cleboost = {
+    email = "clement.balarot@gmail.com";
+    github = "Cleboost";
+    githubId = 61158869;
+    name = "Clément Balarot";
+    source = "nixpkgs";
+  };
   DOD-101 = {
     email = "david.thievon@proton.me";
     github = "DOD-101";
@@ -2136,11 +2143,10 @@
     source = "nixpkgs";
   };
   pedorich-n = {
-    email = "pedorich.n@gmail.com";
     github = "pedorich-n";
     githubId = 15573098;
-    name = "Mykyta Pedorich";
-    source = "home-manager";
+    name = "Nikita Pedorich";
+    source = "nixpkgs";
   };
   pedromiguelvc = {
     email = "108361383+pedromiguelvc@users.noreply.github.com";
@@ -2243,7 +2249,7 @@
     github = "qacow37";
     githubId = 147836833;
     name = "qacow37";
-    source = "home-manager";
+    source = "nixpkgs";
   };
   rachitvrma = {
     email = "rachitverma1122+nixpkgs@gmail.com";
