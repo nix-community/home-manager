@@ -7,7 +7,6 @@
 
 let
   inherit (lib)
-    concatStringsSep
     hm
     maintainers
     mkEnableOption
@@ -44,7 +43,14 @@ in
 
       variables = mkOption {
         type = types.listOf types.str;
-        default = [ ];
+        default = [
+          "DISPLAY"
+          "WAYLAND_DISPLAY"
+          "XDG_CURRENT_DESKTOP"
+          "NIXOS_OZONE_WL"
+          "XCURSOR_THEME"
+          "XCURSOR_SIZE"
+        ];
         description = "Environment variables imported into the systemd and D-Bus user environment.";
       };
     };
@@ -61,11 +67,13 @@ in
 
     home.packages =
       let
-        systemdVariables = concatStringsSep " " cfg.systemd.variables;
+        systemdVariables = lib.escapeShellArgs cfg.systemd.variables;
 
         systemdActivation = pkgs.writeShellScript "dwl-startup" ''
-          ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd ${systemdVariables}
-          ${pkgs.systemd}/bin/systemctl --user import-environment ${systemdVariables}
+          ${lib.optionalString (cfg.systemd.variables != [ ]) ''
+            ${pkgs.dbus}/bin/dbus-update-activation-environment --systemd ${systemdVariables}
+            ${pkgs.systemd}/bin/systemctl --user import-environment ${systemdVariables}
+          ''}
           ${pkgs.systemd}/bin/systemctl --user reset-failed
           ${pkgs.systemd}/bin/systemctl --user start dwl-session.target
         '';
