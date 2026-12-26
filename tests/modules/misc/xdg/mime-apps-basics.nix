@@ -8,18 +8,24 @@
         "image/png" = [
           "foo1.desktop"
           "foo2.desktop"
+          "foo1.desktop"
           "foo3.desktop"
         ];
         "image/jpeg" = "foo4.desktop";
       };
       removed = {
-        "image/png" = "foo5.desktop";
+        "image/png" = [
+          "foo5.desktop"
+          "foo5.desktop"
+        ];
       };
     };
     defaultApplications = {
       "image/png" = [
         "default1.desktop"
+        "test.desktop"
         "default2.desktop"
+        "default1.desktop"
       ];
     };
     defaultApplicationPackages = [
@@ -41,7 +47,7 @@
         Name=Viewer
         Exec=true
         mimetype=image/gif;
-        MimeType=application/pdf;image/PNG;
+        MimeType=application/pdf;image/PNG;image/png;
         EOF
       '')
     ];
