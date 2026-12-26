@@ -765,11 +765,19 @@ in
 
             nixProfileRemove 'home-manager-path'
 
-            run $oldNix profile install $1
+            run $oldNix profile $PROFILE_ADD_SUBCMD $1
           }
 
           if [[ -e ${cfg.profileDirectory}/manifest.json ]] ; then
-            INSTALL_CMD="nix profile install"
+            # Recent Nix warns that `nix profile install` is a deprecated alias
+            # for `add`, but Lix has no `add` subcommand. See
+            # https://github.com/nix-community/home-manager/issues/9598.
+            if nix profile add --help &> /dev/null ; then
+              PROFILE_ADD_SUBCMD="add"
+            else
+              PROFILE_ADD_SUBCMD="install"
+            fi
+            INSTALL_CMD="nix profile $PROFILE_ADD_SUBCMD"
             INSTALL_CMD_ACTUAL="nixReplaceProfile"
             LIST_CMD="nix profile list"
             REMOVE_CMD_SYNTAX='nix profile remove {number | store path}'
@@ -786,7 +794,7 @@ in
             exit 1
           fi
           unset -f nixReplaceProfile
-          unset INSTALL_CMD INSTALL_CMD_ACTUAL LIST_CMD REMOVE_CMD_SYNTAX
+          unset INSTALL_CMD INSTALL_CMD_ACTUAL LIST_CMD REMOVE_CMD_SYNTAX PROFILE_ADD_SUBCMD
         ''
     );
 
