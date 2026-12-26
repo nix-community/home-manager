@@ -28,11 +28,11 @@ in
           userChrome = ./chrome/userChrome.css;
         };
         derivation-file = {
-          id = 4;
+          id = 3;
           userChrome = pkgs.writeText "userChrome.css" (builtins.readFile ./chrome/userChrome.css);
         };
         legacyUserPrCuSt-Disabled = {
-          id = 5;
+          id = 4;
           userChrome = pkgs.writeText "userChrome.css" (builtins.readFile ./chrome/userChrome.css);
           settings."toolkit.legacyUserProfileCustomizations.stylesheets" = false;
         };
