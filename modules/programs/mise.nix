@@ -14,7 +14,7 @@ let
   tomlFormat = pkgs.formats.toml { };
 in
 {
-  meta.maintainers = [ lib.hm.maintainers.pedorich-n ];
+  meta.maintainers = [ lib.maintainers.pedorich-n ];
 
   imports =
     let

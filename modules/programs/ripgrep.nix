@@ -10,7 +10,7 @@ in
 {
   meta.maintainers = [
     lib.maintainers.khaneliman
-    lib.hm.maintainers.pedorich-n
+    lib.maintainers.pedorich-n
   ];
 
   options = {
