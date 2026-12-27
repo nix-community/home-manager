@@ -1,0 +1,6 @@
+%YAML 1.1
+---
+default:
+  colors:
+    background: '040312'
+    foreground: e6e6e6

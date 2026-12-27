@@ -1,0 +1,8 @@
+%YAML 1.1
+---
+defaults:
+  image_protocol: kitty-local
+  theme: dark
+options:
+  implicit_slide_ends: false
+  incremental_lists: false
