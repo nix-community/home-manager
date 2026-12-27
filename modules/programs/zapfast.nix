@@ -67,9 +67,37 @@ in
         normal collision and backup handling applies.
       '';
     };
+
+    autostart = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      example = true;
+      description = ''
+        Whether to start ZapFast automatically on login through the XDG autostart
+        mechanism. This requires {option}`xdg.autostart.enable`, which is only
+        supported on Linux.
+      '';
+    };
   };
 
   config = mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = cfg.autostart -> config.xdg.autostart.enable;
+        message = ''
+          `xdg.autostart.enable` has to be enabled in order for
+          `programs.zapfast.autostart` to be effective.
+        '';
+      }
+      {
+        assertion = cfg.autostart -> cfg.package != null;
+        message = ''
+          `programs.zapfast.autostart` requires `programs.zapfast.package` to be
+          non-null for the installation of the desktop entry.
+        '';
+      }
+    ];
+
     home = {
       packages = mkIf (cfg.package != null) [ cfg.package ];
 
@@ -100,5 +128,9 @@ in
         );
       };
     };
+
+    xdg.autostart.entries = lib.mkIf (cfg.autostart && cfg.package != null) [
+      "${cfg.package}/share/applications/zapfast.desktop"
+    ];
   };
 }
