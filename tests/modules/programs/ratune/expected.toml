@@ -1,0 +1,6 @@
+[server]
+url = "https://music.example.org"
+username = "alice"
+
+[ui.general]
+show_volume_indicator = true
