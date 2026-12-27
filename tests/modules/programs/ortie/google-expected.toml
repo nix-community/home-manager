@@ -1,0 +1,21 @@
+[accounts.usp]
+auto-refresh = true
+client-id = "1234567890-abc.apps.googleusercontent.com"
+default = true
+scopes = ["https://mail.google.com/"]
+
+[accounts.usp.client-secret]
+raw = "GOCSPX-topsecret"
+
+[accounts.usp.endpoints]
+authorization = "https://accounts.google.com/o/oauth2/v2/auth"
+token = "https://oauth2.googleapis.com/token"
+
+[accounts.usp.extras]
+access_type = "offline"
+
+[accounts.usp.storage.read]
+command = "cat /tokens/usp.json 2>/dev/null || true"
+
+[accounts.usp.storage.write]
+command = "umask 077; cat > /tokens/usp.json"

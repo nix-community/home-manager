@@ -1,0 +1,4 @@
+default-account = "usp"
+
+[accounts.usp]
+default = true
