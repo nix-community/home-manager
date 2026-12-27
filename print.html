@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-4fc3af14.js";
+            window.path_to_searchindex_js = "searchindex-f93b88dd.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-ac6e874e.js"></script>
+        <script src="toc-dc726ca9.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -12684,6 +12684,7 @@ string</p>
 <li><a href="#trippy">trippy</a></li>
 <li><a href="#ttyper">ttyper</a></li>
 <li><a href="#tuicr">tuicr</a></li>
+<li><a href="#tuios">tuios</a></li>
 <li><a href="#twitch-tui">twitch-tui</a></li>
 <li><a href="#ty">ty</a></li>
 <li><a href="#urxvt">urxvt</a></li>
@@ -61272,6 +61273,66 @@ attribute set of absolute path</p>
 <p><em>Declared by:</em></p>
 <ul>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/tuicr.nix">&lt;home-manager/modules/programs/tuicr.nix&gt;</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="tuios"><a href="#tuios" class="header">tuios</a></h1>
+<h2 id="opt-programs.tuios.enable"><a class="header" href="#opt-programs.tuios.enable">programs.tuios.enable</a></h2>
+<p>Whether to enable TUIOS terminal window manager.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">false
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">true
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/tuios.nix">&lt;home-manager/modules/programs/tuios.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.tuios.package"><a class="header" href="#opt-programs.tuios.package">programs.tuios.package</a></h2>
+<p>The tuios package to use.</p>
+<p><em>Type:</em>
+null or package</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">pkgs.tuios
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/tuios.nix">&lt;home-manager/modules/programs/tuios.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.tuios.settings"><a class="header" href="#opt-programs.tuios.settings">programs.tuios.settings</a></h2>
+<p>Configuration written to
+<code>$XDG_CONFIG_HOME/tuios/config.d/10-home-manager.toml</code>
+on Linux or on Darwin if <a href="#opt-xdg.enable"></a> is set, otherwise
+<code>~/Library/Application Support/tuios/config.d/10-home-manager.toml</code>.</p>
+<p>TUIOS reads drop-ins in name order, then applies <code>config.toml</code>
+last. Settings saved interactively may therefore override these
+defaults. Home Manager leaves <code>config.toml</code> unmanaged so that
+TUIOS can save changes without writing to the Nix store.</p>
+<p>See <a href="https://github.com/Gaurav-Gosain/tuios/blob/main/docs/CONFIGURATION.md">https://github.com/Gaurav-Gosain/tuios/blob/main/docs/CONFIGURATION.md</a>
+for supported settings and configuration precedence.</p>
+<p><em>Type:</em>
+TOML value</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">{ }
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">{
+  appearance = {
+    theme = "catppuccin_mocha";
+  };
+  keybindings = {
+    preset = "tmux";
+  };
+  startup = {
+    tiled = true;
+  };
+}
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/tuios.nix">&lt;home-manager/modules/programs/tuios.nix&gt;</a></li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="twitch-tui"><a href="#twitch-tui" class="header">twitch-tui</a></h1>
