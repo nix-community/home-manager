@@ -14,9 +14,18 @@ let
   '';
 in
 {
+  programs.mcp = {
+    enable = true;
+    servers.shared_stdio = {
+      command = "shared-mcp";
+      args = [ "--shared" ];
+    };
+  };
+
   programs.codex = {
     enable = true;
     package = null;
+    enableMcpIntegration = true;
     mutableSettings = true;
     settings.mcp_servers = {
       to_http = {
@@ -31,6 +40,7 @@ in
       unchanged_stdio.command = "unchanged-mcp";
       unchanged_http.url = "https://unchanged.example.com/mcp";
       partial.startup_timeout_sec = 60;
+      shared_stdio.args = [ ];
     };
   };
   home.preferXdgDirectories = true;

@@ -155,11 +155,10 @@ in
           if server ? command || server ? url || !(transformedMcpServers ? ${name}) then
             server
           else
+            # An explicit empty list stays, so that it clears the arguments that
+            # a mutable config file may still contain.
             lib.recursiveUpdate transformedMcpServers.${name} (
-              lib.removeAttrs server [
-                "args"
-                "env"
-              ]
+              lib.removeAttrs server ([ "env" ] ++ lib.optional (server.args or null != [ ]) "args")
             )
         ) settingMcpServers;
 
