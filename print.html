@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-f93b88dd.js";
+            window.path_to_searchindex_js = "searchindex-71ba0e9f.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-dc726ca9.js"></script>
+        <script src="toc-64b80380.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -12534,6 +12534,7 @@ string</p>
 <li><a href="#mujmap">mujmap</a></li>
 <li><a href="#mullvad-vpn">mullvad-vpn</a></li>
 <li><a href="#mypy">mypy</a></li>
+<li><a href="#nano">nano</a></li>
 <li><a href="#navi">navi</a></li>
 <li><a href="#ncmpcpp">ncmpcpp</a></li>
 <li><a href="#ncspot">ncspot</a></li>
@@ -43615,6 +43616,66 @@ attribute set of section of an INI file (attrs of INI atom (null, bool, int, flo
 <p><em>Declared by:</em></p>
 <ul>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/mypy.nix">&lt;home-manager/modules/programs/mypy.nix&gt;</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="nano"><a href="#nano" class="header">nano</a></h1>
+<h2 id="opt-programs.nano.enable"><a class="header" href="#opt-programs.nano.enable">programs.nano.enable</a></h2>
+<p>Whether to enable nano, a small user-friendly console text editor.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">false
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">true
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/nano.nix">&lt;home-manager/modules/programs/nano.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.nano.package"><a class="header" href="#opt-programs.nano.package">programs.nano.package</a></h2>
+<p>The nano package to use.</p>
+<p><em>Type:</em>
+null or package</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">pkgs.nano
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/nano.nix">&lt;home-manager/modules/programs/nano.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.nano.extraConfig"><a class="header" href="#opt-programs.nano.extraConfig">programs.nano.extraConfig</a></h2>
+<p>Extra lines that get appended to the user-wide nano configuration.
+(<code>~/.nanorc</code>, or <code>$XDG_CONFIG_HOME/nano/nanorc</code> if
+<code>home.preferXdgDirectories</code> is enabled)
+For available options see <code>nanorc(5)</code>.</p>
+<p><em>Type:</em>
+strings concatenated with “\n”</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">""
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">''
+  set nowrap
+  set tabstospaces
+  set tabsize 2
+''
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/nano.nix">&lt;home-manager/modules/programs/nano.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.nano.syntaxHighlight"><a class="header" href="#opt-programs.nano.syntaxHighlight">programs.nano.syntaxHighlight</a></h2>
+<p>Whether to enable syntax highlighting for various languages
+by including config files from the installed package in the nanorc.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">config.programs.nano.package != null
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/nano.nix">&lt;home-manager/modules/programs/nano.nix&gt;</a></li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="navi"><a href="#navi" class="header">navi</a></h1>
