@@ -31,31 +31,33 @@ let
     else
       { };
 
-  mkSkillDir =
-    content:
-    if lib.isPath content then
-      pkgs.writeTextDir "SKILL.md" (builtins.readFile content)
-    else if lib.hm.strings.isPathLike content then
-      pkgs.runCommandLocal "pi-coding-agent-skill" { } ''
-        source=${lib.escapeShellArg "${content}"}
-        if [[ -d "$source" ]]; then
-          ln -s "$source" "$out"
-        elif [[ -f "$source" ]]; then
-          mkdir -p "$out"
-          cp "$source" "$out/SKILL.md"
-        else
-          echo "Pi skill source '$source' is neither a file nor a directory" >&2
-          exit 1
-        fi
-      ''
-    else
-      pkgs.writeTextDir "SKILL.md" content;
-
   mkSkillEntry =
     name: content:
-    lib.nameValuePair "${skillsDir}/${name}" {
-      source = if lib.isPath content && lib.pathIsDirectory content then content else mkSkillDir content;
-    };
+    if lib.isPath content && lib.pathIsDirectory content then
+      lib.nameValuePair "${skillsDir}/${name}" {
+        source = content;
+        recursive = true;
+      }
+    else if lib.isPath content then
+      lib.nameValuePair "${skillsDir}/${name}/SKILL.md" { source = content; }
+    else if lib.hm.strings.isPathLike content then
+      lib.nameValuePair "${skillsDir}/${name}" {
+        source = pkgs.runCommandLocal "pi-coding-agent-skill-${lib.strings.sanitizeDerivationName name}" { } ''
+          source=${lib.escapeShellArg "${content}"}
+          if [[ -d "$source" ]]; then
+            ln -s "$source" "$out"
+          elif [[ -f "$source" ]]; then
+            mkdir -p "$out"
+            ln -s "$source" "$out/SKILL.md"
+          else
+            echo "Pi skill source '$source' is neither a file nor a directory" >&2
+            exit 1
+          fi
+        '';
+        recursive = true;
+      }
+    else
+      lib.nameValuePair "${skillsDir}/${name}/SKILL.md" { text = content; };
 
   normalizedSkills = pkgs.runCommandLocal "pi-coding-agent-skills" { } ''
     source=${lib.escapeShellArg "${cfg.skills}"}

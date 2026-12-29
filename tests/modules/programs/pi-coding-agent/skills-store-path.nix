@@ -15,13 +15,13 @@ in
   };
 
   nmt.script = ''
-    assertLinkExists home-files/.pi/agent/skills/dir-skill
     assertFileExists home-files/.pi/agent/skills/dir-skill/SKILL.md
+    assertLinkExists home-files/.pi/agent/skills/dir-skill/SKILL.md
     assertFileContent home-files/.pi/agent/skills/dir-skill/SKILL.md \
       "${src}/skills/external-skill/SKILL.md"
 
-    assertLinkExists home-files/.pi/agent/skills/file-skill
     assertFileExists home-files/.pi/agent/skills/file-skill/SKILL.md
+    assertLinkExists home-files/.pi/agent/skills/file-skill/SKILL.md
     assertFileContent home-files/.pi/agent/skills/file-skill/SKILL.md \
       "${src}/skills/external-skill/SKILL.md"
   '';
