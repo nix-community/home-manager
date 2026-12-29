@@ -380,6 +380,12 @@
     github = "miku4k";
     githubId = 89653242;
   };
+  lw64 = {
+    name = "Lorenz";
+    github = "lw64";
+    githubId = 80385965;
+    matrix = "@lw64:spline.de";
+  };
   mager = {
     email = "andreas@mager.eu";
     github = "AndreasMager";
@@ -487,12 +493,6 @@
     github = "owm111";
     githubId = 7798336;
   };
-  pedorich-n = {
-    name = "Mykyta Pedorich";
-    email = "pedorich.n@gmail.com";
-    github = "pedorich-n";
-    githubId = 15573098;
-  };
   pedromiguelvc = {
     name = "Pedro Miguel";
     email = "108361383+pedromiguelvc@users.noreply.github.com";
@@ -528,12 +528,6 @@
     email = "81748286+ps1ph3r@users.noreply.github.com";
     github = "ps1ph3r";
     githubId = 81748286;
-  };
-  qacow37 = {
-    name = "qacow37";
-    email = "daily.cow37@proton.me";
-    github = "qacow37";
-    githubId = 147836833;
   };
   rasmus-kirk = {
     name = "Rasmus Kirk";

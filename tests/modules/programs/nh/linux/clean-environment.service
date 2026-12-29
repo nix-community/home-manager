@@ -1,0 +1,8 @@
+[Service]
+Environment=PATH=@nix@/bin
+Environment=FOO=bar
+ExecStart=@nh@/bin/nh clean user
+Type=oneshot
+
+[Unit]
+Description=Nh clean (user)

@@ -14,4 +14,6 @@
   nh-clean-extra-args-newline = ./linux/clean-extra-args-newline.nix;
   nh-clean-extra-args-string = ./linux/clean-extra-args-string.nix;
   nh-clean-extra-args-empty = ./linux/clean-extra-args-empty.nix;
+  nh-clean-nix-package = ./linux/clean-nix-package.nix;
+  nh-clean-environment = ./linux/clean-environment.nix;
 })

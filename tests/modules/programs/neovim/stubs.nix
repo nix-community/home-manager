@@ -7,7 +7,7 @@
       outPath = null;
       buildScript = ''
         mkdir -p $out/bin $out/share/applications
-        echo "Name=Neovim" > $out/share/applications/nvim.desktop
+        echo "Name=Neovim" > $out/share/applications/org.neovim.nvim.desktop
 
         cp ${pkgs.writeShellScript "nvim" "exit 0"} $out/bin/nvim
         chmod +x $out/bin/nvim

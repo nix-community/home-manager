@@ -97,6 +97,13 @@
     name = "Carlos Lobo";
     source = "home-manager";
   };
+  Cleboost = {
+    email = "clement.balarot@gmail.com";
+    github = "Cleboost";
+    githubId = 61158869;
+    name = "Clément Balarot";
+    source = "nixpkgs";
+  };
   DOD-101 = {
     email = "david.thievon@proton.me";
     github = "DOD-101";
@@ -1387,6 +1394,18 @@
     name = "Bhe Hongtyu";
     source = "nixpkgs";
   };
+  hmajid2301 = {
+    email = "hello@haseebmajid.dev";
+    github = "hmajid2301";
+    githubId = 998807;
+    keys = [
+      {
+        fingerprint = "A236 785D 59F1 9076 1E9C E8EC 7828 3DB3 D233 E1F9";
+      }
+    ];
+    name = "Haseeb Majid";
+    source = "nixpkgs";
+  };
   iamanaws = {
     email = "iamanaws@httpd.dev";
     github = "iamanaws";
@@ -1754,6 +1773,13 @@
     github = "lukasngl";
     githubId = 69244516;
     name = "Lukas Nagel";
+    source = "home-manager";
+  };
+  lw64 = {
+    github = "lw64";
+    githubId = 80385965;
+    matrix = "@lw64:spline.de";
+    name = "Lorenz";
     source = "home-manager";
   };
   magicquark = {
@@ -2136,11 +2162,10 @@
     source = "nixpkgs";
   };
   pedorich-n = {
-    email = "pedorich.n@gmail.com";
     github = "pedorich-n";
     githubId = 15573098;
-    name = "Mykyta Pedorich";
-    source = "home-manager";
+    name = "Nikita Pedorich";
+    source = "nixpkgs";
   };
   pedromiguelvc = {
     email = "108361383+pedromiguelvc@users.noreply.github.com";
@@ -2243,7 +2268,7 @@
     github = "qacow37";
     githubId = 147836833;
     name = "qacow37";
-    source = "home-manager";
+    source = "nixpkgs";
   };
   rachitvrma = {
     email = "rachitverma1122+nixpkgs@gmail.com";

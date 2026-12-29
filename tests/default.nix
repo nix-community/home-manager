@@ -177,6 +177,7 @@ import nmtSrc {
           ./lib/generators
           ./lib/mcp
           ./lib/strings
+          ./lib/systemd
           ./lib/types
           ./modules/files
           ./modules/home-environment

@@ -30,7 +30,13 @@ let
 
   mopidyEnv = pkgs.buildEnv {
     name = "mopidy-with-extensions-${pkgs.mopidy.version}";
-    paths = lib.closePropagation cfg.extensionPackages;
+    paths =
+      cfg.extensionPackages
+      ++ lib.optionals (cfg.extensionPackages != [ ]) (
+        pkgs.mopidyPackages.python.pkgs.requiredPythonModules (
+          lib.concatMap (p: p.propagatedBuildInputs or [ ]) cfg.extensionPackages
+        )
+      );
     pathsToLink = [ "/${pkgs.mopidyPackages.python.sitePackages}" ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
     ignoreCollisions = true;
