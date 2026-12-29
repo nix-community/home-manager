@@ -10,7 +10,7 @@ let
 
 in
 {
-  meta.maintainers = [ ];
+  meta.maintainers = [ lib.maintainers.assembledev ];
 
   options = {
     services.kdeconnect = {
