@@ -1394,6 +1394,18 @@
     name = "Bhe Hongtyu";
     source = "nixpkgs";
   };
+  hmajid2301 = {
+    email = "hello@haseebmajid.dev";
+    github = "hmajid2301";
+    githubId = 998807;
+    keys = [
+      {
+        fingerprint = "A236 785D 59F1 9076 1E9C E8EC 7828 3DB3 D233 E1F9";
+      }
+    ];
+    name = "Haseeb Majid";
+    source = "nixpkgs";
+  };
   iamanaws = {
     email = "iamanaws@httpd.dev";
     github = "iamanaws";
@@ -1761,6 +1773,13 @@
     github = "lukasngl";
     githubId = 69244516;
     name = "Lukas Nagel";
+    source = "home-manager";
+  };
+  lw64 = {
+    github = "lw64";
+    githubId = 80385965;
+    matrix = "@lw64:spline.de";
+    name = "Lorenz";
     source = "home-manager";
   };
   magicquark = {
