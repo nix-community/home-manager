@@ -9,58 +9,25 @@ let
   cfg = config.services.kdeconnect;
   inherit (lib) mkOption types;
 
-  nameType = types.strMatching "[a-zA-Z0-9_-]+";
+  iniFormat = pkgs.formats.ini { };
+  validDeviceId = id: builtins.match "[a-zA-Z0-9_-]+" id != null;
 
   deviceType = types.submodule {
-    options = {
-      enabledPlugins = mkOption {
-        type = types.nullOr (types.listOf nameType);
-        default = null;
-        example = [
-          "clipboard"
-          "share"
-        ];
-        description = ''
-          Enable only these plugins, using names without the `kdeconnect_`
-          prefix. An empty list disables all plugins. Leave this unset to
-          manage plugin selection in KDE Connect.
-
-          Home Manager makes the device's plugin selection read-only.
-          Plugins added to the package later are disabled unless listed.
-        '';
-      };
+    options.settings = mkOption {
+      inherit (iniFormat) type;
+      default = { };
+      example.Plugins.kdeconnect_clipboardEnabled = false;
+      description = ''
+        Settings for {file}`$XDG_CONFIG_HOME/kdeconnect/<id>/config`.
+        When non-empty, Home Manager manages the entire file as read-only.
+        Plugins not listed in the `Plugins` group use their KDE Connect defaults.
+      '';
     };
   };
 
-  # KDE Connect uses each plugin's default when its key is missing.
-  # Discover the packaged plugins at build time so we can disable the rest.
-  pluginConfig =
-    plugins:
-    pkgs.runCommand "kdeconnect-plugins.ini" { } ''
-      cd ${cfg.package}/${pkgs.qt6.qtbase.qtPluginPrefix}/kdeconnect
-      shopt -s failglob
-      declare -A enabled
-      for name in ${lib.escapeShellArgs plugins}; do
-        file="kdeconnect_$name.so"
-        if [[ ! -f "$file" ]]; then
-          echo "Unknown KDE Connect plugin: $name" >&2
-          exit 1
-        fi
-        enabled[$file]=true
-      done
-
-      echo '[Plugins]' > "$out"
-      for file in kdeconnect_*.so; do
-        echo "''${file%.so}Enabled=''${enabled[$file]:-false}" >> "$out"
-      done
-    '';
-
-  deviceFiles = lib.concatMapAttrs (
-    id: device:
-    lib.optionalAttrs (device.enabledPlugins != null) {
-      "kdeconnect/${id}/config".source = pluginConfig device.enabledPlugins;
-    }
-  ) cfg.devices;
+  deviceFiles = lib.mapAttrs (id: device: iniFormat.generate "kdeconnect-${id}.ini" device.settings) (
+    lib.filterAttrs (id: device: validDeviceId id && device.settings != { }) cfg.devices
+  );
 
 in
 {
@@ -82,7 +49,7 @@ in
       devices = mkOption {
         type = types.attrsOf deviceType;
         default = { };
-        example."0123456789abcdef0123456789abcdef".enabledPlugins = [ "clipboard" ];
+        example."0123456789abcdef0123456789abcdef".settings.Plugins.kdeconnect_shareEnabled = false;
         description = ''
           Per-device preferences keyed by the device ID shown by
           {command}`kdeconnect-cli --list-devices`. KDE Connect still
@@ -97,22 +64,22 @@ in
       assertions = [
         (lib.hm.assertions.assertPlatform "services.kdeconnect" pkgs lib.platforms.linux)
         {
-          assertion = lib.all nameType.check (lib.attrNames cfg.devices);
+          assertion = lib.all validDeviceId (lib.attrNames cfg.devices);
           message = "KDE Connect device IDs may only contain letters, digits, underscores and hyphens.";
         }
       ];
 
       home.packages = [ cfg.package ];
-      xdg.configFile = deviceFiles;
+      xdg.configFile = lib.mapAttrs' (
+        id: source: lib.nameValuePair "kdeconnect/${id}/config" { inherit source; }
+      ) deviceFiles;
 
       systemd.user.services.kdeconnect = {
         Unit = {
           Description = "Adds communication between your desktop and your smartphone";
           After = [ "graphical-session.target" ];
           PartOf = [ "graphical-session.target" ];
-          X-Restart-Triggers = lib.mkIf (deviceFiles != { }) [
-            (builtins.hashString "sha256" (builtins.toJSON deviceFiles))
-          ];
+          X-Restart-Triggers = lib.attrValues deviceFiles;
         };
 
         Install = {
