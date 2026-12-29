@@ -57,7 +57,7 @@ in
         ];
 
         input_config.mappings = {
-          "; i" = [ "cmd hintshare feh" ];
+          "; i" = [ "cmd share feh hint" ];
           "y" = [
             "confirm in articles read all"
             "nextunread"
