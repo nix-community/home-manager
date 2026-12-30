@@ -101,7 +101,7 @@ in
         Unit.Description = "Run a game save backup with Ludusavi";
         Service = {
           Type = "oneshot";
-          ExecStart = "${lib.getExe cfg.package} backup --force";
+          ExecStart = "${lib.getExe cfg.package} --try-manifest-update backup --force";
           ExecStartPre = "${pkgs.writeShellScript "ludusavi-migrate-backup" ''
             old_base_dir="${config.home.homeDirectory}/\$XDG_STATE_HOME"
             old_dir="$old_base_dir/backups/ludusavi"
