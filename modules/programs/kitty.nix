@@ -396,10 +396,14 @@ in
       '';
       onChange =
         let
-          prefix = if pkgs.stdenv.hostPlatform.isDarwin then "/usr" else pkgs.procps;
+          pkill =
+            if pkgs.stdenv.hostPlatform.isDarwin then
+              "/usr/bin/pkill -USR1 -a"
+            else
+              "${pkgs.procps}/bin/pkill -USR1";
         in
         ''
-          ${prefix}/bin/pkill -USR1 -u $USER kitty || true
+          ${pkill} -u $USER kitty || true
         '';
     };
 
