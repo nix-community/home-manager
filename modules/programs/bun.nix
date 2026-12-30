@@ -40,8 +40,9 @@ in
       '';
     };
 
-    enableGitIntegration = lib.mkEnableOption "Git integration" // {
+    enableGitIntegration = lib.hm.git.mkGitIntegrationOption "bun" {
       default = true;
+      example = false;
     };
   };
 

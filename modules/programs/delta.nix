@@ -56,15 +56,11 @@ in
       '';
     };
 
-    enableGitIntegration = mkOption {
-      type = types.bool;
-      default = false;
-      description = ''
-        Whether to enable git integration for delta.
-
-        When enabled, delta will be configured as git's pager for
+    enableGitIntegration = lib.hm.git.mkGitIntegrationOption "delta" {
+      extraDescription = ''
+        When enabled, delta will be configured as Git's pager for
         {command}`blame`, {command}`diff`, {command}`log`, and {command}`show`,
-        and as git's diff filter for interactive staging.
+        and as Git's diff filter for interactive staging.
       '';
     };
 
