@@ -46,7 +46,11 @@
         home-files/.config/kitty/kitty.conf \
         ${./example-settings-expected.conf}
     ''
+    + lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+      assertFileContains activate '@procps@/bin/pkill -USR1 -u $USER kitty || true'
+    ''
     + lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
+      assertFileContains activate '/usr/bin/pkill -USR1 -a -u $USER kitty || true'
       assertFileContent \
         home-files/.config/kitty/macos-launch-services-cmdline \
         ${./example-macos-launch-services-cmdline}
