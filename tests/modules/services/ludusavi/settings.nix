@@ -1,3 +1,5 @@
+{ lib, pkgs, ... }:
+
 {
   services.ludusavi = {
     enable = true;
@@ -19,5 +21,10 @@
     assertFileExists home-files/.config/ludusavi/config.yaml
     assertFileContent home-files/.config/ludusavi/config.yaml \
       ${./config.yaml}
+
+    ${lib.optionalString pkgs.stdenv.hostPlatform.isLinux ''
+      assertFileRegex home-files/.config/systemd/user/ludusavi.service \
+        '^ExecStart=.*/bin/ludusavi --try-manifest-update backup --force$'
+    ''}
   '';
 }
