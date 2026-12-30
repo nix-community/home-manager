@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: Home Manager Modules\n"
 "Report-Msgid-Bugs-To: https://github.com/nix-community/home-manager/issues\n"
 "POT-Creation-Date: 2026-01-21 09:53+0100\n"
-"PO-Revision-Date: 2026-09-21 17:51+0000\n"
-"Last-Translator: xiezhihai <xiezhihai7321@outlook.com>\n"
+"PO-Revision-Date: 2026-12-30 10:52+0000\n"
+"Last-Translator: Brian E <brian-ed@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Faroese <https://hosted.weblate.org/projects/home-manager/"
 "modules/fo/>\n"
 "Language: fo\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.10.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: modules/files.nix:214
 msgid "Creating home file links in %s"
@@ -50,6 +50,18 @@ msgid ""
 "\n"
 "Then try activating your Home Manager configuration again."
 msgstr ""
+"Ups, Nix feilti og kundi ikki installera tín nýggja Heimvørður profil!\n"
+"\n"
+"Kanska er tað ikki samsvær frá einum pakka ið var installeraður við\n"
+"\"%s\"? Prøv at koyra\n"
+"\n"
+"    %s\n"
+"\n"
+"og vissi tað er ein ósamsværandi pakki, so kanst tú sletta hann við\n"
+"\n"
+"    %s\n"
+"\n"
+"Prøv so at virkna tín Heimavørður uppseting umaftur."
 
 #: modules/home-environment.nix:768
 msgid "Activating %s"
@@ -75,7 +87,7 @@ msgstr "%s er \"%s\", vantaði \"%s\""
 
 #: modules/lib-bash/activation-init.sh:138
 msgid "Starting Home Manager activation"
-msgstr ""
+msgstr "Byrji at gera Heimavørður virknan"
 
 #: modules/lib-bash/activation-init.sh:142
 msgid "Sanity checking Nix"
@@ -83,16 +95,16 @@ msgstr "Skynsemiskontroll av Nix"
 
 #: modules/lib-bash/activation-init.sh:155
 msgid "This is a dry run"
-msgstr ""
+msgstr "Hetta er ein óávirkandi koyring"
 
 #: modules/lib-bash/activation-init.sh:159
 msgid "This is a live run"
-msgstr ""
+msgstr "Henda er ein ávirkandi koyring"
 
 #: modules/lib-bash/activation-init.sh:165
 msgid "Using Nix version: %s"
-msgstr ""
+msgstr "Nýtir Nix útgávan: %s"
 
 #: modules/lib-bash/activation-init.sh:168
 msgid "Activation variables:"
-msgstr ""
+msgstr "virknanarbrigdlar:"
