@@ -9,5 +9,7 @@ Restart=on-abort
 After=graphical-session.target
 Description=Adds communication between your desktop and your smartphone
 PartOf=graphical-session.target
+X-Restart-Triggers=/nix/store/00000000000000000000000000000000-kdeconnect_clipboard-laptop.ini
 X-Restart-Triggers=/nix/store/00000000000000000000000000000000-kdeconnect-phone.ini
+X-Restart-Triggers=/nix/store/00000000000000000000000000000000-kdeconnect_share-phone.ini
 X-Restart-Triggers=/nix/store/00000000000000000000000000000000-kdeconnect-tablet.ini
