@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-71ba0e9f.js";
+            window.path_to_searchindex_js = "searchindex-df4d143e.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-64b80380.js"></script>
@@ -76136,6 +76136,50 @@ boolean</p>
 package</p>
 <p><em>Default:</em></p>
 <pre><code class="language-nix">pkgs.kdePackages.kdeconnect-kde
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/kdeconnect.nix">&lt;home-manager/modules/services/kdeconnect.nix&gt;</a></li>
+</ul>
+<h2 id="opt-services.kdeconnect.devices"><a class="header" href="#opt-services.kdeconnect.devices">services.kdeconnect.devices</a></h2>
+<p>Per-device preferences keyed by the device ID shown by
+<code>kdeconnect-cli --list-devices</code>. KDE Connect still
+handles pairing and credentials.</p>
+<p><em>Type:</em>
+attribute set of (submodule)</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">{ }
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">{
+  "0123456789abcdef0123456789abcdef" = {
+    settings = {
+      Plugins = {
+        kdeconnect_shareEnabled = false;
+      };
+    };
+  };
+}
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/kdeconnect.nix">&lt;home-manager/modules/services/kdeconnect.nix&gt;</a></li>
+</ul>
+<h2 id="opt-services.kdeconnect.devices._name_.settings"><a class="header" href="#opt-services.kdeconnect.devices._name_.settings">services.kdeconnect.devices.&lt;name&gt;.settings</a></h2>
+<p>Settings for <code>$XDG_CONFIG_HOME/kdeconnect/&lt;id&gt;/config</code>.
+When non-empty, Home Manager manages the entire file as read-only.
+Plugins not listed in the <code>Plugins</code> group use their KDE Connect defaults.</p>
+<p><em>Type:</em>
+attribute set of section of an INI file (attrs of INI atom (null, bool, int, float or string))</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">{ }
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">{
+  Plugins = {
+    kdeconnect_clipboardEnabled = false;
+  };
+}
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
