@@ -10,7 +10,17 @@ let
   inherit (lib) mkOption types;
 
   iniFormat = pkgs.formats.ini { };
-  validDeviceId = id: builtins.match "[a-zA-Z0-9_-]+" id != null;
+  validId = id: builtins.match "[a-zA-Z0-9_-]+" id != null;
+
+  # Plugins use QSettings rather than KConfig. Quote strings so commas
+  # don't start a list, and double a leading @ to escape Qt's type marker.
+  pluginFormat = pkgs.formats.ini {
+    mkKeyValue = lib.generators.mkKeyValueDefault {
+      mkValueString =
+        value:
+        builtins.toJSON (if builtins.isString value && lib.hasPrefix "@" value then "@${value}" else value);
+    } "=";
+  };
 
   deviceType = types.submodule {
     options.settings = mkOption {
@@ -23,11 +33,39 @@ let
         Plugins not listed in the `Plugins` group use their KDE Connect defaults.
       '';
     };
+
+    options.pluginSettings = mkOption {
+      type = types.attrsOf pluginFormat.type;
+      default = { };
+      example.kdeconnect_clipboard.General.autoShare = false;
+      description = ''
+        Settings for individual plugins, keyed by their full plugin ID.
+        Use the `General` section for top-level QSettings keys.
+        Configuring a plugin does not enable it.
+
+        Each non-empty entry makes
+        {file}`$XDG_CONFIG_HOME/kdeconnect/<id>/<plugin>/config` read-only.
+        For example, `kdeconnect_sendnotifications` still forwards notifications
+        but cannot remember newly discovered applications across restarts.
+        Do not include secrets.
+      '';
+    };
   };
 
-  deviceFiles = lib.mapAttrs (id: device: iniFormat.generate "kdeconnect-${id}.ini" device.settings) (
-    lib.filterAttrs (id: device: validDeviceId id && device.settings != { }) cfg.devices
+  pluginIds = lib.concatMap (device: lib.attrNames device.pluginSettings) (
+    lib.attrValues cfg.devices
   );
+
+  deviceFiles = lib.concatMapAttrs (
+    id: device:
+    lib.optionalAttrs (device.settings != { }) {
+      ${id} = iniFormat.generate "kdeconnect-${id}.ini" device.settings;
+    }
+    // lib.mapAttrs' (
+      plugin: settings:
+      lib.nameValuePair "${id}/${plugin}" (pluginFormat.generate "${plugin}-${id}.ini" settings)
+    ) (lib.filterAttrs (plugin: settings: validId plugin && settings != { }) device.pluginSettings)
+  ) (lib.filterAttrs (id: _: validId id) cfg.devices);
 
 in
 {
@@ -64,14 +102,22 @@ in
       assertions = [
         (lib.hm.assertions.assertPlatform "services.kdeconnect" pkgs lib.platforms.linux)
         {
-          assertion = lib.all validDeviceId (lib.attrNames cfg.devices);
+          assertion = lib.all validId (lib.attrNames cfg.devices);
           message = "KDE Connect device IDs may only contain letters, digits, underscores and hyphens.";
+        }
+        {
+          assertion = lib.all validId pluginIds;
+          message = "KDE Connect plugin IDs may only contain letters, digits, underscores and hyphens.";
+        }
+        {
+          assertion = !(lib.elem "config" pluginIds);
+          message = "KDE Connect reserves 'config' for the device settings file.";
         }
       ];
 
       home.packages = [ cfg.package ];
       xdg.configFile = lib.mapAttrs' (
-        id: source: lib.nameValuePair "kdeconnect/${id}/config" { inherit source; }
+        path: source: lib.nameValuePair "kdeconnect/${path}/config" { inherit source; }
       ) deviceFiles;
 
       systemd.user.services.kdeconnect = {
