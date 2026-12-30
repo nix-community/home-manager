@@ -22,10 +22,7 @@ let
   settingsFormat = if isTomlConfig then tomlFormat else yamlFormat;
 in
 {
-  meta.maintainers = with lib.maintainers; [
-    delafthi
-    khaneliman
-  ];
+  meta.maintainers = with lib.maintainers; [ khaneliman ];
 
   imports = [
     (lib.mkRenamedOptionModule
