@@ -126,9 +126,10 @@ Do not assume a command exists on `PATH` merely because the package is null.
 Keep integrations under the user's control. Follow existing
 `enableXIntegration` conventions and use the corresponding `lib.hm.shell`
 option helpers for shell integrations, so they respect Home Manager's shared
-defaults. Do not silently enable another module to satisfy a prerequisite;
-document it and use a warning or assertion as appropriate. An assertion should
-reject an invalid configuration, not a case with a working fallback.
+defaults. Use `lib.hm.git.mkGitIntegrationOption` for Git integrations. Do not
+silently enable another module to satisfy a prerequisite; document it and use a
+warning or assertion as appropriate. An assertion should reject an invalid
+configuration, not a case with a working fallback.
 
 If upstream does not use XDG paths by default but supports changing the
 configuration location with an environment variable, for example
