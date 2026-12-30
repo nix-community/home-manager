@@ -411,6 +411,7 @@ let
           type = types.enum [
             "davmail"
             "fastmail.com"
+            "freecustomdomain.email"
             "gmail.com"
             "mailbox.org"
             "migadu.com"
@@ -431,6 +432,10 @@ let
             When this indicates a specific provider then, for example,
             the IMAP, SMTP, and JMAP server configuration may be set
             automatically.
+
+            The [Free Custom Domain Email](https://freecustomdomain.email/)
+            flavor uses the full mailbox address as the default username.
+            Supply a mail app password through `passwordCommand`.
           '';
         };
 
@@ -692,6 +697,20 @@ let
 
           smtp = {
             host = "smtp.migadu.com";
+            port = 465;
+          };
+        })
+
+        (mkIf (config.flavor == "freecustomdomain.email") {
+          userName = mkDefault config.address;
+
+          imap = {
+            host = "mail.freecustomdomain.email";
+            port = 993;
+          };
+
+          smtp = {
+            host = "mail.freecustomdomain.email";
             port = 465;
           };
         })
