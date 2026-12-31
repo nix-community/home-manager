@@ -51,8 +51,12 @@ in
     };
   };
 
-  config = mkIf (cfg.enable && (cfg.readOnly || cfg.entries != [ ])) {
-    xdg.configFile.autostart = {
+  config = mkIf cfg.enable {
+    assertions = [
+      (lib.hm.assertions.assertPlatform "xdg.autostart" pkgs lib.platforms.linux)
+    ];
+
+    xdg.configFile.autostart = lib.mkIf (cfg.readOnly || cfg.entries != [ ]) {
       source = linkedDesktopEntries;
       recursive = !cfg.readOnly;
     };
