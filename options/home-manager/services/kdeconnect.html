@@ -35,7 +35,7 @@
             const path_to_root = "../../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../../searchindex-e1e76b64.js";
+            window.path_to_searchindex_js = "../../../searchindex-3a7ac490.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../../toc-64b80380.js"></script>
@@ -218,6 +218,33 @@ attribute set of (submodule)</p>
       Plugins = {
         kdeconnect_shareEnabled = false;
       };
+    };
+  };
+}
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/services/kdeconnect.nix">&lt;home-manager/modules/services/kdeconnect.nix&gt;</a></li>
+</ul>
+<h2 id="opt-services.kdeconnect.devices._name_.pluginSettings"><a class="header" href="#opt-services.kdeconnect.devices._name_.pluginSettings">services.kdeconnect.devices.&lt;name&gt;.pluginSettings</a></h2>
+<p>Settings for individual plugins, keyed by their full plugin ID.
+Use the <code>General</code> section for top-level QSettings keys.
+Configuring a plugin does not enable it.</p>
+<p>Each non-empty entry makes
+<code>$XDG_CONFIG_HOME/kdeconnect/&lt;id&gt;/&lt;plugin&gt;/config</code> read-only.
+For example, <code>kdeconnect_sendnotifications</code> still forwards notifications
+but cannot remember newly discovered applications across restarts.
+Do not include secrets.</p>
+<p><em>Type:</em>
+attribute set of attribute set of section of an INI file (attrs of INI atom (null, bool, int, float or string))</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">{ }
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">{
+  kdeconnect_clipboard = {
+    General = {
+      autoShare = false;
     };
   };
 }
