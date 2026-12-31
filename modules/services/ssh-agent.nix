@@ -9,12 +9,16 @@ let
 
   # Pull graphical env from the user manager at prompt time (matches NixOS's
   # programs.ssh.askPasswordWrapper).
-  askpassWrapper = pkgs.writeShellScript "ssh-askpass-wrapper" ''
-    set -eu
-    eval export $(${lib.getExe' pkgs.systemd "systemctl"} --user show-environment \
-      | ${lib.getExe pkgs.gnugrep} -E '^(DISPLAY|WAYLAND_DISPLAY|XAUTHORITY)=')
-    exec ${cfg.askpassword.program} "$@"
-  '';
+  askpassProgram =
+    if pkgs.stdenv.hostPlatform.isDarwin then
+      cfg.askpassword.program
+    else
+      pkgs.writeShellScript "ssh-askpass-wrapper" ''
+        set -eu
+        eval export $(${lib.getExe' pkgs.systemd "systemctl"} --user show-environment \
+          | ${lib.getExe pkgs.gnugrep} -E '^(DISPLAY|WAYLAND_DISPLAY|XAUTHORITY)=')
+        exec ${cfg.askpassword.program} "$@"
+      '';
 in
 {
   meta.maintainers = [
@@ -87,7 +91,7 @@ in
 
     # ssh client doesn't inherit ssh-agent.service env; export here so first-use prompts (FIDO2 PIN etc.) use askpass too
     home.sessionVariables = lib.mkIf cfg.askpassword.enable {
-      SSH_ASKPASS = askpassWrapper;
+      SSH_ASKPASS = askpassProgram;
       SSH_ASKPASS_REQUIRE = "prefer";
     };
 
@@ -132,7 +136,7 @@ in
         }";
         SuccessExitStatus = 2;
         Environment = lib.mkIf cfg.askpassword.enable [
-          "SSH_ASKPASS=${askpassWrapper}"
+          "SSH_ASKPASS=${askpassProgram}"
           "SSH_ASKPASS_REQUIRE=force"
         ];
       };
@@ -155,7 +159,7 @@ in
           }''
         ];
         EnvironmentVariables = lib.mkIf cfg.askpassword.enable {
-          SSH_ASKPASS = cfg.askpassword.program;
+          SSH_ASKPASS = toString askpassProgram;
           SSH_ASKPASS_REQUIRE = "force";
         };
         KeepAlive = {
