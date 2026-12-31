@@ -1,5 +1,6 @@
 {
   systemd-services = ./services.nix;
+  systemd-install = ./install.nix;
   systemd-packages = ./packages.nix;
   systemd-session-variables = ./session-variables.nix;
   systemd-user-config = ./user-config.nix;

@@ -83,7 +83,8 @@ let
       value = { inherit source; };
     }
     ++ map (install "wants") (serviceCfg.Install.WantedBy or [ ])
-    ++ map (install "requires") (serviceCfg.Install.RequiredBy or [ ]);
+    ++ map (install "requires") (serviceCfg.Install.RequiredBy or [ ])
+    ++ map (install "upholds") (serviceCfg.Install.UpheldBy or [ ]);
 
   buildServices =
     style: serviceCfgs: lib.concatLists (lib.mapAttrsToList (buildService style) serviceCfgs);
