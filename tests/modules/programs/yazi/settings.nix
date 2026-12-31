@@ -89,6 +89,9 @@
   };
 
   nmt.script = ''
+    assertPathNotExists home-files/.config/yazi/cli.toml
+    assertPathNotExists home-files/.local/share/dbus-1/services/org.freedesktop.FileManager1.service
+    assertPathNotExists home-files/.local/share/xdg-desktop-portal/portals/yazi.portal
     assertFileContent home-files/.config/yazi/keymap.toml \
       ${./keymap-expected.toml}
     assertFileContent home-files/.config/yazi/yazi.toml \
