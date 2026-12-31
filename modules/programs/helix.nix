@@ -231,8 +231,12 @@ in
 
     xdg.configFile =
       let
-        pkillPrefix = if pkgs.stdenv.hostPlatform.isDarwin then "/usr" else pkgs.procps;
-        onChange = "${pkillPrefix}/bin/pkill -USR1 -u $USER -x '(hx|\\.hx-wrapped)' || true";
+        pkill =
+          if pkgs.stdenv.hostPlatform.isDarwin then
+            "/usr/bin/pkill -USR1 -a"
+          else
+            "${pkgs.procps}/bin/pkill -USR1";
+        onChange = "${pkill} -u $USER -x '(hx|\\.hx-wrapped)' || true";
 
         settings =
           let
