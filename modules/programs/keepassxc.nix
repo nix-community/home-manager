@@ -98,9 +98,16 @@ in
               `programs.keepassxc.autostart` to be effective.
             '';
           }
+          {
+            assertion = cfg.autostart -> cfg.package != null;
+            message = ''
+              `programs.keepassxc.autostart` requires `programs.keepassxc.package` to be
+              non-null for the installation of the desktop entry.
+            '';
+          }
         ];
 
-        xdg.autostart.entries = lib.mkIf cfg.autostart [
+        xdg.autostart.entries = lib.mkIf (cfg.autostart && cfg.package != null) [
           "${cfg.package}/share/applications/org.keepassxc.KeePassXC.desktop"
         ];
       }

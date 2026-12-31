@@ -7,4 +7,5 @@
 }
 // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
   keepassxc-autostart = ./autostart.nix;
+  keepassxc-autostart-package-null = ./autostart-package-null.nix;
 }
