@@ -42,18 +42,20 @@ let
       lib.nameValuePair "${skillsDir}/${name}/SKILL.md" { source = content; }
     else if lib.hm.strings.isPathLike content then
       lib.nameValuePair "${skillsDir}/${name}" {
-        source = pkgs.runCommandLocal "pi-coding-agent-skill-${lib.strings.sanitizeDerivationName name}" { } ''
-          source=${lib.escapeShellArg "${content}"}
-          if [[ -d "$source" ]]; then
-            ln -s "$source" "$out"
-          elif [[ -f "$source" ]]; then
-            mkdir -p "$out"
-            ln -s "$source" "$out/SKILL.md"
-          else
-            echo "Pi skill source '$source' is neither a file nor a directory" >&2
-            exit 1
-          fi
-        '';
+        source =
+          pkgs.runCommandLocal "pi-coding-agent-skill-${lib.strings.sanitizeDerivationName name}" { }
+            ''
+              source=${lib.escapeShellArg "${content}"}
+              if [[ -d "$source" ]]; then
+                ln -s "$source" "$out"
+              elif [[ -f "$source" ]]; then
+                mkdir -p "$out"
+                ln -s "$source" "$out/SKILL.md"
+              else
+                echo "Pi skill source '$source' is neither a file nor a directory" >&2
+                exit 1
+              fi
+            '';
         recursive = true;
       }
     else
