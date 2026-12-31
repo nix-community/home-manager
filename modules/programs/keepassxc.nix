@@ -92,8 +92,8 @@ in
           {
             assertion = cfg.autostart -> config.xdg.autostart.enable;
             message = ''
-              {option}`xdg.autostart.enable` has to be enabled in order for
-              {option}`programs.keepassxc.autostart` to be effective.
+              `xdg.autostart.enable` has to be enabled in order for
+              `programs.keepassxc.autostart` to be effective.
             '';
           }
         ];
