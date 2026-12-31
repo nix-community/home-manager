@@ -5,11 +5,11 @@
   };
 
   nmt.script = ''
-    if [[ -L home-files/.pi/agent/skills ]]; then
+    if [[ -L "$TESTED/home-files/.pi/agent/skills" ]]; then
       fail "Expected home-files/.pi/agent/skills to remain a normal directory so unmanaged skills can coexist."
     fi
+    assertLinkExists home-files/.pi/agent/skills/skill-one
     assertFileExists home-files/.pi/agent/skills/skill-one/SKILL.md
-    assertLinkExists home-files/.pi/agent/skills/skill-one/SKILL.md
     assertFileContent home-files/.pi/agent/skills/skill-one/SKILL.md \
       ${./skills-dir/skill-one/SKILL.md}
   '';

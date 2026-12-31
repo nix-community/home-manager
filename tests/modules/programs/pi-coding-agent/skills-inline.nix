@@ -21,21 +21,19 @@ in
   };
 
   nmt.script = ''
-    if [[ -L home-files/.pi/agent/skills ]]; then
+    if [[ -L "$TESTED/home-files/.pi/agent/skills" ]]; then
       fail "Expected home-files/.pi/agent/skills to remain a normal directory so unmanaged skills can coexist."
     fi
     assertFileExists home-files/.pi/agent/skills/inline-skill/SKILL.md
-    if [[ -L home-files/.pi/agent/skills/inline-skill/SKILL.md ]]; then
-      fail "Expected home-files/.pi/agent/skills/inline-skill/SKILL.md to be a regular file inside a symlinked skill directory."
-    fi
+    assertLinkExists home-files/.pi/agent/skills/inline-skill/SKILL.md
     assertFileContent home-files/.pi/agent/skills/inline-skill/SKILL.md \
       ${builtins.toFile "expected-inline-skill.md" inlineSkill}
     assertFileExists home-files/.pi/agent/skills/file-skill/SKILL.md
     assertLinkExists home-files/.pi/agent/skills/file-skill/SKILL.md
     assertFileContent home-files/.pi/agent/skills/file-skill/SKILL.md \
       ${./skill-file.md}
+    assertLinkExists home-files/.pi/agent/skills/dir-skill
     assertFileExists home-files/.pi/agent/skills/dir-skill/SKILL.md
-    assertLinkExists home-files/.pi/agent/skills/dir-skill/SKILL.md
     assertFileContent home-files/.pi/agent/skills/dir-skill/SKILL.md \
       ${./skills-dir/skill-one/SKILL.md}
   '';
