@@ -36,10 +36,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-3a7ac490.js";
+            window.path_to_searchindex_js = "searchindex-1fb9f6d0.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-64b80380.js"></script>
+        <script src="toc-c8d3b89a.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -12613,6 +12613,7 @@ string</p>
 <li><a href="#radio-active">radio-active</a></li>
 <li><a href="#radio-cli">radio-cli</a></li>
 <li><a href="#ranger">ranger</a></li>
+<li><a href="#ratune">ratune</a></li>
 <li><a href="#rbenv">rbenv</a></li>
 <li><a href="#rbw">rbw</a></li>
 <li><a href="#rclone">rclone</a></li>
@@ -52758,6 +52759,54 @@ attribute set of (boolean or floating point number or signed integer or string)<
 <p><em>Declared by:</em></p>
 <ul>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/ranger.nix">&lt;home-manager/modules/programs/ranger.nix&gt;</a></li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="ratune"><a href="#ratune" class="header">ratune</a></h1>
+<h2 id="opt-programs.ratune.enable"><a class="header" href="#opt-programs.ratune.enable">programs.ratune.enable</a></h2>
+<p>Whether to enable Ratune, a terminal music player for Subsonic-compatible servers.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">false
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">true
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/ratune.nix">&lt;home-manager/modules/programs/ratune.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.ratune.package"><a class="header" href="#opt-programs.ratune.package">programs.ratune.package</a></h2>
+<p>The ratune package to use.</p>
+<p><em>Type:</em>
+null or package</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">pkgs.ratune
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/ratune.nix">&lt;home-manager/modules/programs/ratune.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.ratune.settings"><a class="header" href="#opt-programs.ratune.settings">programs.ratune.settings</a></h2>
+<p>Settings written to <code>$XDG_CONFIG_HOME/ratune/config.toml</code>.
+See the <a href="https://github.com/acmagn/ratune/blob/main/docs/sample-config.toml">sample configuration</a>
+for available settings. If empty, Home Manager does not manage the file.</p>
+<p><em>Type:</em>
+TOML value</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">{ }
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">{
+  server = {
+    url = "https://music.example.org";
+    username = "alice";
+  };
+}
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/ratune.nix">&lt;home-manager/modules/programs/ratune.nix&gt;</a></li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="rbenv"><a href="#rbenv" class="header">rbenv</a></h1>
