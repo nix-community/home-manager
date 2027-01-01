@@ -179,6 +179,22 @@ in
       '';
     };
 
+    mcp = mkOption {
+      inherit (jsonFormat) type;
+      default = { };
+      example = {
+        mcpServers = {
+          searxng.command = lib.getExe pkgs.mcp-searxng;
+        };
+      };
+      description = ''
+        Configuration written to
+        {file}`~/.pi/agent/mcp.json
+        See <https://docs.pi.dev/latest/mcp> for the
+        documentation.
+      '';
+    };
+
     context = mkOption {
       type = lib.types.either lib.types.lines lib.types.path;
       default = "";
@@ -262,6 +278,11 @@ in
         (mkIf (cfg.models != { }) {
           "${cfg.configDir}/models.json".source =
             jsonFormat.generate "pi-coding-agent-models.json" cfg.models;
+        })
+
+        (mkIf (cfg.mcp != { }) {
+          "${cfg.configDir}/mcp.json".source =
+            jsonFormat.generate "pi-coding-agent-mcp.json" cfg.mcp;
         })
 
         (
