@@ -79,7 +79,9 @@ in
       default = false;
       example = true;
       description = ''
-        Whether to start KeePassXC automatically on login through the XDG autostart mechanism.
+        Whether to start KeePassXC automatically on login through the XDG
+        autostart mechanism. This requires {option}`xdg.autostart.enable`, which
+        is only supported on Linux.
       '';
     };
   };
