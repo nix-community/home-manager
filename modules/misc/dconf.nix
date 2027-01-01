@@ -162,7 +162,7 @@ in
           if [[ -v DBUS_SESSION_BUS_ADDRESS ]]; then
             export DCONF_DBUS_RUN_SESSION="${envCommand}"
           else
-            export DCONF_DBUS_RUN_SESSION="${pkgs.dbus}/bin/dbus-run-session --dbus-daemon=${pkgs.dbus}/bin/dbus-daemon ${envCommand}"
+            export DCONF_DBUS_RUN_SESSION="env GIO_USE_VFS=local ${pkgs.dbus}/bin/dbus-run-session --dbus-daemon=${pkgs.dbus}/bin/dbus-daemon ${envCommand}"
           fi
 
           if [[ -v oldGenPath ]]; then
