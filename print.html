@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-a6c77f34.js";
+            window.path_to_searchindex_js = "searchindex-ea0c5d7b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-c8d3b89a.js"></script>
@@ -25421,7 +25421,9 @@ null or string</p>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/firefox">&lt;home-manager/modules/programs/firefox&gt;</a></li>
 </ul>
 <h2 id="opt-programs.firefox.profiles._name_.id"><a class="header" href="#opt-programs.firefox.profiles._name_.id">programs.firefox.profiles.&lt;name&gt;.id</a></h2>
-<p>Profile ID. This should be set to a unique number per profile.</p>
+<p>Profile ID. This should be set to a unique number per profile.
+The IDs must be consecutive and start at 0, because
+Firefox stops reading profiles at the first missing ID.</p>
 <p><em>Type:</em>
 unsigned integer, meaning &gt;=0</p>
 <p><em>Default:</em></p>
@@ -27549,7 +27551,9 @@ null or string</p>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/floorp.nix">&lt;home-manager/modules/programs/floorp.nix&gt;</a></li>
 </ul>
 <h2 id="opt-programs.floorp.profiles._name_.id"><a class="header" href="#opt-programs.floorp.profiles._name_.id">programs.floorp.profiles.&lt;name&gt;.id</a></h2>
-<p>Profile ID. This should be set to a unique number per profile.</p>
+<p>Profile ID. This should be set to a unique number per profile.
+The IDs must be consecutive and start at 0, because
+Floorp stops reading profiles at the first missing ID.</p>
 <p><em>Type:</em>
 unsigned integer, meaning &gt;=0</p>
 <p><em>Default:</em></p>
@@ -39883,7 +39887,9 @@ null or string</p>
 <li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/librewolf.nix">&lt;home-manager/modules/programs/librewolf.nix&gt;</a></li>
 </ul>
 <h2 id="opt-programs.librewolf.profiles._name_.id"><a class="header" href="#opt-programs.librewolf.profiles._name_.id">programs.librewolf.profiles.&lt;name&gt;.id</a></h2>
-<p>Profile ID. This should be set to a unique number per profile.</p>
+<p>Profile ID. This should be set to a unique number per profile.
+The IDs must be consecutive and start at 0, because
+LibreWolf stops reading profiles at the first missing ID.</p>
 <p><em>Type:</em>
 unsigned integer, meaning &gt;=0</p>
 <p><em>Default:</em></p>
