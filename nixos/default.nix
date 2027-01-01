@@ -10,6 +10,7 @@ let
   inherit (lib) mkIf;
   cfg = config.home-manager;
   driverVersion = if cfg.enableLegacyProfileManagement then "0" else "1";
+  serviceName = username: "home-manager-${utils.escapeSystemdPath username}";
 
   baseService = username: {
     Type = "oneshot";
@@ -72,53 +73,63 @@ in
     { home-manager.extraSpecialArgs.nixosConfig = config; }
 
     (mkIf (!cfg.startAsUserService && cfg.users != { }) {
-      systemd.services = lib.mapAttrs' (
-        _: usercfg:
-        let
-          inherit (usercfg.home) username homeDirectory activationPackage;
-        in
-        lib.nameValuePair "home-manager-${utils.escapeSystemdPath username}" (
-          lib.attrsets.recursiveUpdate (baseUnit username) {
-            wantedBy = [ "multi-user.target" ];
-            wants = [ "nix-daemon.socket" ];
-            after = [ "nix-daemon.socket" ];
-            before = [ "systemd-user-sessions.service" ];
+      systemd.services =
+        lib.mapAttrs' (
+          _: usercfg:
+          let
+            inherit (usercfg.home) username homeDirectory activationPackage;
+          in
+          lib.nameValuePair (serviceName username) (
+            lib.attrsets.recursiveUpdate (baseUnit username) {
+              wantedBy = [ "multi-user.target" ];
+              wants = [ "nix-daemon.socket" ];
+              after = [ "nix-daemon.socket" ];
+              before = [ "systemd-user-sessions.service" ];
 
-            unitConfig.RequiresMountsFor = homeDirectory;
-            serviceConfig.User = username;
-            serviceConfig.ExecStart =
-              let
-                systemctl = "XDG_RUNTIME_DIR=\${XDG_RUNTIME_DIR:-/run/user/$UID} systemctl";
+              unitConfig.RequiresMountsFor = homeDirectory;
+              serviceConfig.User = username;
+              serviceConfig.ExecStart =
+                let
+                  systemctl = "XDG_RUNTIME_DIR=\${XDG_RUNTIME_DIR:-/run/user/$UID} systemctl";
 
-                sed = "${pkgs.gnused}/bin/sed";
+                  sed = "${pkgs.gnused}/bin/sed";
 
-                exportedSystemdVariables = lib.concatStringsSep "|" [
-                  "DBUS_SESSION_BUS_ADDRESS"
-                  "DISPLAY"
-                  "WAYLAND_DISPLAY"
-                  "XAUTHORITY"
-                  "XDG_RUNTIME_DIR"
-                ];
+                  exportedSystemdVariables = lib.concatStringsSep "|" [
+                    "DBUS_SESSION_BUS_ADDRESS"
+                    "DISPLAY"
+                    "WAYLAND_DISPLAY"
+                    "XAUTHORITY"
+                    "XDG_RUNTIME_DIR"
+                  ];
 
-                setupEnv = pkgs.writeScript "hm-setup-env" ''
-                  #! ${pkgs.runtimeShell} -el
+                  setupEnv = pkgs.writeScript "hm-setup-env" ''
+                    #! ${pkgs.runtimeShell} -el
 
-                  # The activation script is run by a login shell to make sure
-                  # that the user is given a sane environment.
-                  # If the user is logged in, import variables from their current
-                  # session environment.
-                  eval "$(
-                    ${systemctl} --user show-environment 2> /dev/null \
-                    | ${sed} -En '/^(${exportedSystemdVariables})=/s/^/export /p'
-                  )"
+                    # The activation script is run by a login shell to make sure
+                    # that the user is given a sane environment.
+                    # If the user is logged in, import variables from their current
+                    # session environment.
+                    eval "$(
+                      ${systemctl} --user show-environment 2> /dev/null \
+                      | ${sed} -En '/^(${exportedSystemdVariables})=/s/^/export /p'
+                    )"
 
-                  exec "$1/activate" --driver-version ${driverVersion}
-                '';
-              in
-              "${setupEnv} ${activationPackage}";
-          }
-        )
-      ) cfg.users;
+                    exec "$1/activate" --driver-version ${driverVersion}
+                  '';
+                in
+                "${setupEnv} ${activationPackage}";
+            }
+          )
+        ) cfg.users
+        // {
+          # Ensure lingered users' systemd managers start after Home Manager
+          # links ~/.config/systemd/user, since systemd-logind launches
+          # user@<uid>.service without waiting for systemd-user-sessions.service.
+          # Targeting the user@ template also covers users without a static UID.
+          "user@".after = lib.mapAttrsToList (
+            _: usercfg: "${serviceName usercfg.home.username}.service"
+          ) cfg.users;
+        };
     })
 
     (mkIf (cfg.startAsUserService && cfg.users != { }) {
