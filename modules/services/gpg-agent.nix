@@ -17,6 +17,12 @@ let
   cfg = config.services.gpg-agent;
   gpgPkg = config.programs.gpg.package;
 
+  supervisedFlag =
+    if lib.versionAtLeast (lib.getVersion gpgPkg) "2.5.3" then
+      "--deprecated-supervised"
+    else
+      "--supervised";
+
   inherit (config.programs.gpg) homedir;
 
   gpgSshSupportStr = "${gpgPkg}/bin/gpg-connect-agent --quiet updatestartuptty /bye";
@@ -413,7 +419,7 @@ in
         };
 
         Service = {
-          ExecStart = "${gpgPkg}/bin/gpg-agent --supervised" + optionalString cfg.verbose " --verbose";
+          ExecStart = "${gpgPkg}/bin/gpg-agent ${supervisedFlag}" + optionalString cfg.verbose " --verbose";
           ExecReload = "${gpgPkg}/bin/gpgconf --reload gpg-agent";
           Environment = [ "GNUPGHOME=${homedir}" ];
         };
@@ -448,7 +454,7 @@ in
       config = {
         ProgramArguments = [
           "${gpgPkg}/bin/gpg-agent"
-          "--supervised"
+          supervisedFlag
         ]
         ++ optional cfg.verbose "--verbose";
         EnvironmentVariables = {
