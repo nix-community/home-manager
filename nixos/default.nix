@@ -40,9 +40,36 @@ let
     ];
   };
 
-  # we use a service separated from nixos-activation
-  # to keep the logs separate
-  hmDropIn = "/share/systemd/user/home-manager.service.d";
+  # dispatch to appropriate activation script based on the user supplied as the
+  # sole positional parameter
+  activateUserScript = pkgs.writeShellApplication {
+    name = "hm-activate-user";
+
+    inheritPath = true;
+    runtimeEnv = {
+      HM_ACTIVATE_USER_DRIVER_VERSION = driverVersion;
+      HM_ACTIVATE_USER_MAPPINGS_FILE = pkgs.writeShellScript "hm-activate-user-mappings.sh" ''
+        readonly -A hmUsers=(
+          ${lib.concatMapStringsSep "\n" (user: ''
+            [${lib.escapeShellArg user.home.username}]=${lib.escapeShellArg user.home.activationPackage}
+          '') (builtins.attrValues cfg.users)}
+        )
+
+        readonly -A hmUids=(
+          ${lib.concatMapStringsSep "\n" (
+            user:
+            lib.optionalString (user.home.uid != null) ''
+              [${lib.escapeShellArg (toString user.home.uid)}]=${lib.escapeShellArg user.home.activationPackage}
+            ''
+          ) (builtins.attrValues cfg.users)}
+        )
+      '';
+    };
+
+    runtimeInputs = with pkgs; [ coreutils ];
+
+    text = builtins.readFile ./hm-activate-user.sh;
+  };
 in
 {
   imports = [ ./common.nix ];
@@ -122,36 +149,20 @@ in
     })
 
     (mkIf (cfg.startAsUserService && cfg.users != { }) {
-      systemd.user.services.home-manager = baseUnit "%u" // {
-        # this _should_ depend on nix-daemon.socket, as the system-service
-        # version of this unit does, but systemd doesn't allow user units
-        # to depend on system units
-        unitConfig.RequiresMountsFor = "%h";
-        # no ExecStart= is defined for any user that has not defined
-        # config.home-manager.users.${username}
-        # this will be overridden by the below drop-in
-      };
-
-      users.users = lib.mapAttrs (
-        _:
-        { home, ... }:
-        {
-          # unit files are taken from $XDG_DATA_DIRS too, but are
-          # loaded after units from /etc.  We write a drop in so that
-          # it will take precedence over the above unit declaration.
-          # Because this unit will be run in the user context, it does
-          # not need the wrapper script that's used when activation is
-          # done by system units.
-          packages = [
-            (pkgs.writeTextDir "${hmDropIn}/10-user-activation.conf" ''
-              [Service]
-              ExecStart=${home.activationPackage}/activate --driver-version ${driverVersion}
-            '')
-          ];
-        }
-      ) cfg.users;
-
-      environment.pathsToLink = [ hmDropIn ];
+      systemd.user.services.home-manager =
+        let
+          baseUnitForUser = baseUnit "%u";
+        in
+        baseUnitForUser
+        // {
+          # this _should_ depend on nix-daemon.socket, as the system-service
+          # version of this unit does, but systemd doesn't allow user units
+          # to depend on system units
+          unitConfig.RequiresMountsFor = "%h";
+          serviceConfig = (baseUnitForUser.serviceConfig // { }) // {
+            ExecStart = "${lib.getExe activateUserScript} %u";
+          };
+        };
 
       # Without this will not reload home conf
       # of logged user on system activation
