@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 {
   "firefox-config-path-explicit-legacy" = ./config-path-explicit-legacy.nix;
   "firefox-config-path-explicit-xdg" = ./config-path-explicit-xdg.nix;
@@ -30,6 +30,6 @@
   "firefox-config-path-warning" = ./config-path-warning.nix;
   "firefox-multiple-derivatives" = ./multiple-derivatives.nix;
 }
-// (import ./firefox.nix { inherit lib; })
-// (import ./floorp.nix { inherit lib; })
-// (import ./librewolf.nix { inherit lib; })
+// (import ./firefox.nix { inherit lib pkgs; })
+// (import ./floorp.nix { inherit lib pkgs; })
+// (import ./librewolf.nix { inherit lib pkgs; })

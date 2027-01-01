@@ -1,5 +1,5 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 import ./common.nix {
-  inherit lib;
+  inherit lib pkgs;
   name = "floorp";
 }
