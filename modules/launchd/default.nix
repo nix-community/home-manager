@@ -108,6 +108,22 @@ let
             a retry.
           '';
         };
+        environmentFiles = lib.mkOption {
+          type = with lib.types; listOf (either path str);
+          default = [ ];
+          example = [
+            "/run/secrets/my-agent.env"
+            "-/Users/alice/.config/my-agent/optional.env"
+          ];
+          description = ''
+            Files to load environment variables from before starting the
+            agent's program, parsed with {manpage}`envfile(1)`.
+
+            Prefix a path with `-` to ignore it if the file does not exist.
+            Variables from these files take precedence over
+            `config.EnvironmentVariables`.
+          '';
+        };
         waitForNixStore = lib.mkOption {
           type = lib.types.bool;
           default = true;
@@ -206,8 +222,20 @@ let
     name: v:
     let
       cnf = v.config;
+      # Environment files come first so they can also set the certificate
+      # variables checked by the certificate wrapper.
       args =
-        lib.optionals (caBundle != null) [
+        lib.concatMap (
+          f:
+          let
+            fStr = toString f;
+            optional = lib.hasPrefix "-" fStr;
+          in
+          [ "${pkgs.execline}/bin/envfile" ]
+          ++ lib.optional optional "-I"
+          ++ [ (if optional then lib.removePrefix "-" fStr else fStr) ]
+        ) v.environmentFiles
+        ++ lib.optionals (caBundle != null) [
           "/bin/sh"
           certificateWrapper
         ]
