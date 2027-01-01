@@ -611,9 +611,10 @@ in
               ''
             ))
 
+            # NIX_PROFILES can omit the profile containing Home Manager packages
             (mkOrder 520 ''
-              for profile in ''${(z)NIX_PROFILES}; do
-                fpath+=($profile/share/zsh/site-functions $profile/share/zsh/$ZSH_VERSION/functions $profile/share/zsh/vendor-completions)
+              for profile in ''${(z)NIX_PROFILES} ${lib.escapeShellArg config.home.profileDirectory}; do
+                fpath+=("$profile/share/zsh/site-functions" "$profile/share/zsh/$ZSH_VERSION/functions" "$profile/share/zsh/vendor-completions")
               done
             '')
             (lib.mkIf (cfg.package != null) (

@@ -16,8 +16,8 @@
 
     assertFileContent home-files/.zshrc ${builtins.toFile "expected-.zshrc" ''
       typeset -U path cdpath fpath manpath
-      for profile in ''${(z)NIX_PROFILES}; do
-        fpath+=($profile/share/zsh/site-functions $profile/share/zsh/$ZSH_VERSION/functions $profile/share/zsh/vendor-completions)
+      for profile in ''${(z)NIX_PROFILES} /home/hm-user/.nix-profile; do
+        fpath+=("$profile/share/zsh/site-functions" "$profile/share/zsh/$ZSH_VERSION/functions" "$profile/share/zsh/vendor-completions")
       done
 
       HELPDIR="@zsh@/share/zsh/$ZSH_VERSION/help"
