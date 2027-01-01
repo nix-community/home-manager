@@ -66,10 +66,9 @@ in
         taking precedence.
 
         Servers marked disabled (via `enabled = false` or `disabled = true`)
-        are still written to {file}`.mcp.json` but rejected through
-        `disabledMcpjsonServers` in {file}`settings.json`, since Claude Code
-        has no per-server `enabled` field. This keeps a disabled server
-        present (and re-enableable) instead of dropping it.
+        are omitted from the generated configuration. Claude Code has no
+        per-server `enabled` field, and `disabledMcpjsonServers` does not
+        apply to servers provided by a plugin.
       '';
     };
 

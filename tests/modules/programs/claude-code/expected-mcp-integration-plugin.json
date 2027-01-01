@@ -19,13 +19,6 @@
       },
       "type": "stdio"
     },
-    "disabled-server": {
-      "args": [
-        "test"
-      ],
-      "command": "echo",
-      "type": "stdio"
-    },
     "filesystem": {
       "args": [
         "-y",

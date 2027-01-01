@@ -21,6 +21,11 @@
             "/tmp"
           ];
         };
+        overridden-server = {
+          command = "echo";
+          args = [ "claude-code" ];
+          enabled = false;
+        };
       };
     };
     mcp = {
@@ -58,6 +63,10 @@
           args = [ "test" ];
           disabled = true;
         };
+        overridden-server = {
+          command = "echo";
+          args = [ "shared" ];
+        };
       };
     };
   };
@@ -69,8 +78,6 @@
     assertFileContent "$pluginDir/.claude-plugin/plugin.json" ${./expected-plugin-manifest.json}
     assertFileContent "$pluginDir/.mcp.json" ${./expected-mcp-integration-plugin.json}
     assertPathNotExists "$pluginDir/.lsp.json"
-
-    settingsPath="$TESTED/home-files/.claude/settings.json"
-    assertFileContent "$settingsPath" ${./expected-mcp-settings.json}
+    assertPathNotExists "$TESTED/home-files/.claude/settings.json"
   '';
 }
