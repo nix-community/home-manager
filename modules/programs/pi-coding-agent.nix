@@ -21,32 +21,64 @@ let
 
   skillsDir = "${cfg.configDir}/skills";
   skillsArePath = lib.hm.strings.isPathLike cfg.skills;
-  skillsPath = if lib.isPath cfg.skills then cfg.skills else builtins.toPath cfg.skills;
+  skillsNeedNormalization = skillsArePath && !lib.isPath cfg.skills;
 
   skillSources =
     if !skillsArePath && builtins.isAttrs cfg.skills then
       cfg.skills
-    else if skillsArePath && lib.pathIsDirectory skillsPath then
-      lib.mapAttrs (name: _type: skillsPath + "/${name}") (builtins.readDir skillsPath)
+    else if lib.isPath cfg.skills && lib.pathIsDirectory cfg.skills then
+      lib.mapAttrs (name: _type: cfg.skills + "/${name}") (builtins.readDir cfg.skills)
     else
       { };
 
   mkSkillEntry =
     name: content:
-    if lib.hm.strings.isPathLike content then
-      let
-        source = if lib.isPath content then content else builtins.toPath content;
-        target =
-          if skillsArePath then
-            "${skillsDir}/${name}"
-          else if lib.pathIsDirectory source then
-            "${skillsDir}/${name}"
-          else
-            "${skillsDir}/${name}/SKILL.md";
-      in
-      lib.nameValuePair target { inherit source; }
+    if lib.isPath content && lib.pathIsDirectory content then
+      lib.nameValuePair "${skillsDir}/${name}" { source = content; }
+    else if lib.isPath content then
+      lib.nameValuePair "${skillsDir}/${name}/SKILL.md" { source = content; }
+    else if lib.hm.strings.isPathLike content then
+      lib.nameValuePair "${skillsDir}/${name}" {
+        source =
+          pkgs.runCommandLocal "pi-coding-agent-skill-${lib.strings.sanitizeDerivationName name}" { }
+            ''
+              source=${lib.escapeShellArg "${content}"}
+              if [[ -d "$source" ]]; then
+                ln -s "$source" "$out"
+              elif [[ -f "$source" ]]; then
+                mkdir -p "$out"
+                ln -s "$source" "$out/SKILL.md"
+              else
+                echo "Pi skill source '$source' is neither a file nor a directory" >&2
+                exit 1
+              fi
+            '';
+      }
     else
       lib.nameValuePair "${skillsDir}/${name}/SKILL.md" { text = content; };
+
+  normalizedSkills = pkgs.runCommandLocal "pi-coding-agent-skills" { } ''
+    source=${lib.escapeShellArg "${cfg.skills}"}
+    if [[ ! -d "$source" ]]; then
+      echo "programs.pi-coding-agent.skills must be a directory when set to a path" >&2
+      exit 1
+    fi
+
+    mkdir -p "$out"
+    shopt -s dotglob nullglob
+    for skill in "$source"/*; do
+      name="''${skill##*/}"
+      if [[ -d "$skill" ]]; then
+        ln -s "$skill" "$out/$name"
+      elif [[ -f "$skill" ]]; then
+        mkdir -p "$out/$name"
+        ln -s "$skill" "$out/$name/SKILL.md"
+      else
+        echo "Pi skill source '$skill' is neither a file nor a directory" >&2
+        exit 1
+      fi
+    done
+  '';
 
   packageWithExtraPackages =
     if cfg.package != null && cfg.extraPackages != [ ] then
@@ -305,7 +337,7 @@ in
   config = mkIf cfg.enable {
     assertions = [
       {
-        assertion = !skillsArePath || lib.pathIsDirectory skillsPath;
+        assertion = !lib.isPath cfg.skills || lib.pathIsDirectory cfg.skills;
         message = "`programs.pi-coding-agent.skills` must be a directory when set to a path";
       }
     ];
@@ -373,6 +405,14 @@ in
         )
 
         (lib.mapAttrs' mkSkillEntry skillSources)
+
+        (mkIf skillsNeedNormalization {
+          "${skillsDir}" = {
+            source = normalizedSkills;
+            recursive = true;
+            ignorelinks = true;
+          };
+        })
       ];
     };
   };
