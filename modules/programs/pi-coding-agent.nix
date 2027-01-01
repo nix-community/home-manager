@@ -19,6 +19,67 @@ let
 
   upstreamConfigDir = "${config.home.homeDirectory}/.pi/agent";
 
+  skillsDir = "${cfg.configDir}/skills";
+  skillsArePath = lib.hm.strings.isPathLike cfg.skills;
+  skillsNeedNormalization = skillsArePath && !lib.isPath cfg.skills;
+
+  skillSources =
+    if !skillsArePath && builtins.isAttrs cfg.skills then
+      cfg.skills
+    else if lib.isPath cfg.skills && lib.pathIsDirectory cfg.skills then
+      lib.mapAttrs (name: _type: cfg.skills + "/${name}") (builtins.readDir cfg.skills)
+    else
+      { };
+
+  mkSkillEntry =
+    name: content:
+    if lib.isPath content && lib.pathIsDirectory content then
+      lib.nameValuePair "${skillsDir}/${name}" { source = content; }
+    else if lib.isPath content then
+      lib.nameValuePair "${skillsDir}/${name}/SKILL.md" { source = content; }
+    else if lib.hm.strings.isPathLike content then
+      lib.nameValuePair "${skillsDir}/${name}" {
+        source =
+          pkgs.runCommandLocal "pi-coding-agent-skill-${lib.strings.sanitizeDerivationName name}" { }
+            ''
+              source=${lib.escapeShellArg "${content}"}
+              if [[ -d "$source" ]]; then
+                ln -s "$source" "$out"
+              elif [[ -f "$source" ]]; then
+                mkdir -p "$out"
+                ln -s "$source" "$out/SKILL.md"
+              else
+                echo "Pi skill source '$source' is neither a file nor a directory" >&2
+                exit 1
+              fi
+            '';
+      }
+    else
+      lib.nameValuePair "${skillsDir}/${name}/SKILL.md" { text = content; };
+
+  normalizedSkills = pkgs.runCommandLocal "pi-coding-agent-skills" { } ''
+    source=${lib.escapeShellArg "${cfg.skills}"}
+    if [[ ! -d "$source" ]]; then
+      echo "programs.pi-coding-agent.skills must be a directory when set to a path" >&2
+      exit 1
+    fi
+
+    mkdir -p "$out"
+    shopt -s dotglob nullglob
+    for skill in "$source"/*; do
+      name="''${skill##*/}"
+      if [[ -d "$skill" ]]; then
+        ln -s "$skill" "$out/$name"
+      elif [[ -f "$skill" ]]; then
+        mkdir -p "$out/$name"
+        ln -s "$skill" "$out/$name/SKILL.md"
+      else
+        echo "Pi skill source '$skill' is neither a file nor a directory" >&2
+        exit 1
+      fi
+    done
+  '';
+
   packageWithExtraPackages =
     if cfg.package != null && cfg.extraPackages != [ ] then
       pkgs.symlinkJoin {
@@ -217,9 +278,70 @@ in
       '';
       example = literalExpression "./pi-append-system.md";
     };
+
+    skills = mkOption {
+      type = with lib.types; either (attrsOf (either lines path)) path;
+      default = { };
+      description = ''
+        Custom skills for Pi Coding Agent.
+
+        This option can be either:
+        - An attribute set defining skills
+        - A path to a directory containing skill folders and/or standalone `.md` skills
+
+        If an attribute set is used, the attribute name becomes the
+        skill directory name, and the value is either:
+        - Inline content as a string (creates {file}`skills/<name>/SKILL.md`)
+        - A path to a file (creates {file}`skills/<name>/SKILL.md`)
+        - A path to a directory (creates {file}`skills/<name>/` with all files)
+
+        This also accepts Nix store paths, for example a skill directory
+        from a package.
+
+        If a path is used, its skill folders and standalone `.md` files are
+        linked into the {file}`skills/` subdirectory of
+        {option}`programs.pi-coding-agent.configDir`.
+      '';
+      example = literalExpression ''
+        {
+          xlsx = ./skills/xlsx/SKILL.md;
+          data-analysis = ./skills/data-analysis;
+          pdf-processing = '''
+            ---
+            name: pdf-processing
+            description: Extract text and tables from PDF files, fill forms, merge documents. Use when working with PDF files or when the user mentions PDFs, forms, or document extraction.
+            ---
+
+            # PDF Processing
+
+            ## Quick start
+
+            Use pdfplumber to extract text from PDFs:
+
+            ```python
+            import pdfplumber
+
+            with pdfplumber.open("document.pdf") as pdf:
+                text = pdf.pages[0].extract_text()
+            ```
+          ''';
+
+          # A skill can also be a subdirectory within a package source (store path)
+          beads = "''${pkgs.beads.src}/plugins/beads/skills/beads";
+        }
+      '';
+    };
+
   };
 
   config = mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = !lib.isPath cfg.skills || lib.pathIsDirectory cfg.skills;
+        message = "`programs.pi-coding-agent.skills` must be a directory when set to a path";
+      }
+    ];
+
     home = {
       activation.piCodingAgentMutableSettings = lib.mkIf (cfg.mutableSettings && cfg.settings != { }) (
         lib.hm.dag.entryAfter [ "linkGeneration" ] (
@@ -281,7 +403,18 @@ in
               "${cfg.configDir}/APPEND_SYSTEM.md".text = cfg.appendSystem;
             })
         )
+
+        (lib.mapAttrs' mkSkillEntry skillSources)
+
+        (mkIf skillsNeedNormalization {
+          "${skillsDir}" = {
+            source = normalizedSkills;
+            recursive = true;
+            ignorelinks = true;
+          };
+        })
       ];
     };
   };
+
 }
