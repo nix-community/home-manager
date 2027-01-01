@@ -35,7 +35,7 @@
             const path_to_root = "../../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../../searchindex-cc9737fc.js";
+            window.path_to_searchindex_js = "../../../searchindex-a6c77f34.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../../toc-c8d3b89a.js"></script>
@@ -197,6 +197,22 @@ boolean</p>
 null or package</p>
 <p><em>Default:</em></p>
 <pre><code class="language-nix">pkgs.zapfast
+</code></pre>
+<p><em>Declared by:</em></p>
+<ul>
+<li><a href="https://github.com/nix-community/home-manager/blob/master/modules/programs/zapfast.nix">&lt;home-manager/modules/programs/zapfast.nix&gt;</a></li>
+</ul>
+<h2 id="opt-programs.zapfast.autostart"><a class="header" href="#opt-programs.zapfast.autostart">programs.zapfast.autostart</a></h2>
+<p>Whether to start ZapFast automatically on login through the XDG autostart
+mechanism. This requires <code>xdg.autostart.enable</code>, which is only
+supported on Linux.</p>
+<p><em>Type:</em>
+boolean</p>
+<p><em>Default:</em></p>
+<pre><code class="language-nix">false
+</code></pre>
+<p><em>Example:</em></p>
+<pre><code class="language-nix">true
 </code></pre>
 <p><em>Declared by:</em></p>
 <ul>
