@@ -35,6 +35,9 @@ let
       libsForQt5.qt5ct
       qt6Packages.qt6ct
     ];
+    qtengine = [
+      qtengine
+    ];
   };
 
   # Maps platform theme names to their QT_QPA_PLATFORMTHEME, if necessary.
@@ -111,6 +114,7 @@ in
                 relatedPackages = [
                   "qadwaitadecorations"
                   "qadwaitadecorations-qt6"
+                  "qtengine"
                   [
                     "libsForQt5"
                     "plasma-integration"
@@ -183,6 +187,10 @@ in
                     [`qt5ct`](https://github.com/desktop-app/qt5ct)
                     and [`qt6ct`](https://github.com/trialuser02/qt6ct)
                     applications
+
+                  `qtengine`
+                  : Use Qt style set using
+                    [`qtengine`](https://github.com/kossLAN/qtengine)
 
                   `kde`
                   : Use Qt settings from Plasma
