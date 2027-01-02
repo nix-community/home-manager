@@ -739,6 +739,7 @@
           - modules/programs/mu.nix
           - modules/programs/mujmap.nix
           - modules/programs/neomutt/**/*
+          - modules/programs/neverest/**/*
           - modules/programs/notmuch/**/*
           - modules/programs/offlineimap/**/*
           - modules/programs/thunderbird.nix
@@ -746,6 +747,7 @@
           - modules/services/imapnotify/**/*
           - modules/services/lieer.nix
           - modules/services/muchsync.nix
+          - modules/services/neverest/**/*
           - modules/services/protonmail-bridge.nix
           - tests/modules/programs/aerc/**/*
           - tests/modules/programs/alot/**/*
@@ -759,10 +761,12 @@
           - tests/modules/programs/mu/**/*
           - tests/modules/programs/mujmap/**/*
           - tests/modules/programs/neomutt/**/*
+          - tests/modules/programs/neverest/**/*
           - tests/modules/programs/notmuch/**/*
           - tests/modules/programs/thunderbird/**/*
           - tests/modules/services/imapnotify/**/*
           - tests/modules/services/lieer/**/*
+          - tests/modules/services/neverest/**/*
           - tests/modules/services/protonmail-bridge/**/*
 "media":
   - changed-files:

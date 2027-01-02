@@ -1,0 +1,17 @@
+[accounts.contacts.carddav]
+server = "dav.example.com"
+
+[accounts.example.imap]
+server = "imap.example.com:1993"
+
+[accounts.example.imap.id]
+auto = true
+
+[accounts.example.imap.sasl.plain]
+username = "user@example.com"
+
+[accounts.example.imap.sasl.plain.password]
+command = ["pass", "example"]
+
+[contact]
+merger = "tcard merge {base} {local} {remote} --output {output}"

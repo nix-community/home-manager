@@ -1,0 +1,35 @@
+[accounts.example]
+connections = 3
+
+[accounts.example.imap]
+server = "imap.example.com:993"
+
+[accounts.example.imap.sasl.plain]
+username = "user@example.com"
+
+[accounts.example.imap.sasl.plain.password]
+command = ["hiq", "-dF", "password", "proto=imaps", "host=imap.example.com"]
+
+[accounts.example.smtp]
+server = "smtp.example.com"
+
+[accounts.example.smtp.sasl.plain]
+username = "user@example.com"
+
+[accounts.example.smtp.sasl.plain.password]
+command = ["hiq", "-dF", "password", "proto=imaps", "host=imap.example.com"]
+
+[accounts.work.imap]
+server = "imap.work.com"
+
+[accounts.work.imap.sasl.plain]
+username = "work@work.com"
+
+[accounts.work.imap.sasl.plain.password]
+command = ["pass", "show", "email/work"]
+
+[accounts.work.mail.filter]
+since = "6mo"
+
+[accounts.work.store]
+purge-after = "90d"

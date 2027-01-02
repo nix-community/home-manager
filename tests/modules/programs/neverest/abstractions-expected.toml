@@ -1,0 +1,56 @@
+[accounts.plaintext.imap]
+server = "imap://imap.example.com"
+
+[accounts.plaintext.imap.collection.filter]
+exclude = ["Spam"]
+
+[accounts.plaintext.imap.sasl.plain]
+username = "plaintext@example.com"
+
+[accounts.plaintext.imap.sasl.plain.password]
+command = ["pass", "plaintext"]
+
+[accounts.protected.imap]
+server = "imap.example.com"
+
+[accounts.protected.imap.collection]
+create = false
+delete = false
+rename = false
+
+[accounts.protected.imap.collection.filter]
+include = ["INBOX", "Sent"]
+
+[accounts.protected.imap.flag]
+update = false
+
+[accounts.protected.imap.item]
+create = false
+delete = false
+update = false
+
+[accounts.protected.imap.sasl.plain]
+username = "protected@example.com"
+
+[accounts.protected.imap.sasl.plain.password]
+command = ["pass", "protected"]
+
+[accounts.starttls.imap]
+server = "imap://imap.example.com:143"
+starttls = true
+
+[accounts.starttls.imap.sasl.plain]
+username = "starttls@example.com"
+
+[accounts.starttls.imap.sasl.plain.password]
+command = ["pass", "starttls"]
+
+[accounts.starttls.smtp]
+server = "smtp://smtp.example.com:587"
+starttls = true
+
+[accounts.starttls.smtp.sasl.plain]
+username = "starttls@example.com"
+
+[accounts.starttls.smtp.sasl.plain.password]
+command = ["pass", "starttls"]
