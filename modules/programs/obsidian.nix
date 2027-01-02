@@ -360,10 +360,25 @@ in
                 };
 
                 hotkeys = mkOption {
-                  description = "Hotkeys to configure.";
+                  description = ''
+                    Hotkeys to configure.
+
+                    Setting this replaces `defaultSettings.hotkeys` as a whole. To merge common
+                    bindings with vault-specific ones, use `lib.recursiveUpdate`.
+                  '';
                   type = hotkeysSettingsType;
                   default = cfg.defaultSettings.hotkeys;
                   defaultText = literalExpression "config.programs.obsidian.defaultSettings.hotkeys";
+                  example = literalExpression ''
+                    lib.recursiveUpdate config.programs.obsidian.defaultSettings.hotkeys {
+                      "editor:toggle-source" = [
+                        {
+                          modifiers = [ "Mod" ];
+                          key = "e";
+                        }
+                      ];
+                    }
+                  '';
                 };
 
                 extraFiles = mkOption {
