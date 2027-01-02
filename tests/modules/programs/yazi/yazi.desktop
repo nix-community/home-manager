@@ -1,0 +1,9 @@
+[Desktop Entry]
+Categories=System;FileManager;FileTools;ConsoleOnly
+Exec=@yazi@/bin/ya desktop open -- %f
+Icon=yazi
+MimeType=inode/directory
+Name=Yazi File Manager
+Terminal=false
+Type=Application
+Version=1.5

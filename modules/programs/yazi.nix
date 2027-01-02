@@ -16,6 +16,20 @@ let
     ;
 
   cfg = config.programs.yazi;
+  integration = cfg.desktopIntegration;
+  canRunDesktop = pkgs.stdenv.hostPlatform.isLinux && cfg.package != null;
+  fileManager = canRunDesktop && integration.fileManager.enable;
+  fileChooser = canRunDesktop && integration.fileChooser.enable;
+  ya = lib.getExe' cfg.finalPackage "ya";
+  portalName = "org.freedesktop.impl.portal.desktop.yazi";
+  chooserInterface = "org.freedesktop.impl.portal.FileChooser";
+  portalPath = "xdg-desktop-portal/portals/yazi.portal";
+  portal = ''
+    [portal]
+    DBusName=${portalName}
+    Interfaces=${chooserInterface};
+  '';
+
   tomlFormat = pkgs.formats.toml { };
 
   pluginSubmodule = types.submodule {
@@ -69,6 +83,33 @@ in
     enable = mkEnableOption "yazi";
 
     package = lib.mkPackageOption pkgs "yazi" { nullable = true; };
+
+    desktopIntegration = {
+      terminal = mkOption {
+        type = types.nonEmptyStr;
+        example = "kitty";
+        description = ''
+          Terminal name for {command}`ya desktop` on Linux. Required for
+          either integration and written to {file}`$XDG_CONFIG_HOME/yazi/cli.toml`.
+        '';
+      };
+
+      fileManager.enable = mkEnableOption "" // {
+        description = ''
+          Whether to open folders and reveal files in Yazi over D-Bus.
+          With {option}`xdg.mimeApps.enable`, Yazi also becomes the default
+          handler for `inode/directory`.
+        '';
+      };
+
+      fileChooser.enable = mkEnableOption "" // {
+        description = ''
+          Whether to register Yazi as an XDG file chooser.
+          If Home Manager doesn't manage {file}`portals.conf`, set
+          `org.freedesktop.impl.portal.FileChooser=yazi` there.
+        '';
+      };
+    };
 
     extraPackages = mkOption {
       type = with types; listOf package;
@@ -317,6 +358,14 @@ in
   };
 
   config = mkIf cfg.enable {
+    assertions = lib.optionals (integration.fileManager.enable || integration.fileChooser.enable) [
+      (lib.hm.assertions.assertPlatform "programs.yazi.desktopIntegration" pkgs lib.platforms.linux)
+      {
+        assertion = cfg.package != null;
+        message = "Yazi desktop integration requires programs.yazi.package to be set.";
+      }
+    ];
+
     home.packages = mkIf (cfg.package != null) [ cfg.finalPackage ];
 
     programs =
@@ -363,7 +412,55 @@ in
         nushell.extraConfig = mkIf cfg.enableNushellIntegration nushellIntegration;
       };
 
+    xdg.desktopEntries.yazi = mkIf fileManager {
+      name = "Yazi File Manager";
+      icon = "yazi";
+      exec = "${ya} desktop open -- %f";
+      mimeType = [ "inode/directory" ];
+      categories = [
+        "System"
+        "FileManager"
+        "FileTools"
+        "ConsoleOnly"
+      ];
+    };
+
+    xdg.mimeApps.defaultApplications = mkIf (fileManager && config.xdg.mimeApps.enable) {
+      "inode/directory" = lib.mkDefault [ "yazi.desktop" ];
+    };
+
+    xdg.portal = mkIf (fileChooser && config.xdg.portal.enable) {
+      extraPortals = [ (pkgs.writeTextDir "share/${portalPath}" portal) ];
+      config.common.${chooserInterface} = lib.mkDefault "yazi";
+    };
+
+    xdg.dataFile = {
+      "dbus-1/services/org.freedesktop.FileManager1.service" = mkIf fileManager {
+        text = ''
+          [D-BUS Service]
+          Name=org.freedesktop.FileManager1
+          Exec=${ya} desktop serve
+        '';
+      };
+      "dbus-1/services/${portalName}.service" = mkIf fileChooser {
+        text = ''
+          [D-BUS Service]
+          Name=${portalName}
+          Exec=${ya} desktop serve --portal
+        '';
+      };
+      # A system-managed portal also discovers per-user backends here.
+      ${portalPath} = mkIf (fileChooser && !config.xdg.portal.enable) {
+        text = portal;
+      };
+    };
+
     xdg.configFile = {
+      "yazi/cli.toml" = mkIf (fileManager || fileChooser) {
+        source = tomlFormat.generate "yazi-cli" {
+          desktop.terminal = integration.terminal;
+        };
+      };
       "yazi/keymap.toml" = mkIf (cfg.keymap != { }) {
         source = tomlFormat.generate "yazi-keymap" cfg.keymap;
       };
