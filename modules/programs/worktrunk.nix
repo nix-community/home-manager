@@ -32,6 +32,16 @@ let
     command = "${claudeHook.command} || true";
   };
 
+  zshInit = pkgs.runCommand "worktrunk-init.zsh" { } ''
+    ${wt} config shell init zsh > "$out"
+  '';
+
+  zshInitCommand =
+    if pkgs.stdenv.buildPlatform.canExecute pkgs.stdenv.hostPlatform then
+      "source ${zshInit}"
+    else
+      ''eval "$(${wt} config shell init zsh)"'';
+
   skillsPackage = pkgs.runCommandLocal "worktrunk-skills" { } ''
     if [ -d "${cfg.package}/share/skills/worktrunk" ]; then
       ln -s "${cfg.package}/share/skills/worktrunk" "$out"
@@ -120,7 +130,7 @@ in
     '';
 
     programs.zsh.initContent = lib.mkIf (cfg.enableZshIntegration && cfg.package != null) ''
-      eval "$(${wt} config shell init zsh)"
+      ${zshInitCommand}
     '';
 
     programs.fish.interactiveShellInit = lib.mkIf (cfg.enableFishIntegration && cfg.package != null) ''
