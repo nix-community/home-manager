@@ -73,9 +73,10 @@ in
 
     enableFishIntegration = lib.hm.shell.mkFishIntegrationOption { inherit config; };
 
-    enableGitIntegration = mkEnableOption "Git integration" // {
-      description = ''
-        Whether to configure Git to globally ignore {file}`.direnv/`.
+    enableGitIntegration = lib.hm.git.mkGitIntegrationOption "direnv" {
+      extraDescription = ''
+        When enabled, Git will be configured to globally ignore
+        {file}`.direnv/`.
       '';
     };
 

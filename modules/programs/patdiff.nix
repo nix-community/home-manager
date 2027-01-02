@@ -11,8 +11,6 @@ let
     mkEnableOption
     mkIf
     mkPackageOption
-    mkOption
-    types
     ;
 in
 {
@@ -36,13 +34,9 @@ in
 
     package = mkPackageOption pkgs "patdiff" { };
 
-    enableGitIntegration = mkOption {
-      type = types.bool;
-      default = false;
-      description = ''
-        Whether to enable git integration for patdiff.
-
-        When enabled, patdiff will be configured as git's external diff tool.
+    enableGitIntegration = lib.hm.git.mkGitIntegrationOption "patdiff" {
+      extraDescription = ''
+        When enabled, patdiff will be configured as Git's external diff tool.
       '';
     };
   };

@@ -23,14 +23,11 @@ in
 
       package = mkPackageOption pkgs "mergiraf" { };
 
-      enableGitIntegration = lib.mkOption {
-        type = lib.types.bool;
+      enableGitIntegration = lib.hm.git.mkGitIntegrationOption "mergiraf" {
         default = lib.versionOlder config.home.stateVersion "26.05";
         defaultText = ''lib.versionOlder config.home.stateVersion "26.05"'';
-        description = ''
-          Whether to enable git integration for mergiraf.
-
-          When enabled, mergiraf will be configured as git's merge driver.
+        extraDescription = ''
+          When enabled, mergiraf will be configured as Git's merge driver.
         '';
       };
 

@@ -273,7 +273,7 @@ in
       );
     };
 
-    enableGitIntegration = lib.mkEnableOption "git integration";
+    enableGitIntegration = lib.hm.git.mkGitIntegrationOption "kitty" { };
 
     extraConfig = mkOption {
       default = "";
