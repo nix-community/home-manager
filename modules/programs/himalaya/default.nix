@@ -104,7 +104,16 @@ let
         !isNull account.jmap
         && !imapEnabled
         && !(isNull account.jmap.host && isNull account.jmap.sessionUrl);
-      maildirEnabled = !isNull account.maildir && !imapEnabled && !jmapEnabled;
+      # himalaya prefers Maildir over every other storage backend, so an
+      # account that configures a backend through its settings (for example
+      # gmail) must not get an implicit Maildir
+      settingsHasBackend = builtins.any (backend: builtins.hasAttr backend account.himalaya.settings) [
+        "gmail"
+        "imap"
+        "jmap"
+        "maildir"
+      ];
+      maildirEnabled = !isNull account.maildir && !imapEnabled && !jmapEnabled && !settingsHasBackend;
 
       globalConfig = {
         default = account.primary;

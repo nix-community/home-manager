@@ -1,0 +1,23 @@
+[accounts.explicit]
+default = false
+
+[accounts.explicit.mailbox.alias]
+drafts = "Drafts"
+inbox = "Inbox"
+sent = "Sent"
+trash = "Trash"
+
+[accounts.explicit.maildir]
+root = "/srv/mail/bob"
+
+[accounts.native]
+default = true
+
+[accounts.native.gmail.auth.token]
+command = ["false"]
+
+[accounts.native.mailbox.alias]
+drafts = "Drafts"
+inbox = "Inbox"
+sent = "Sent"
+trash = "Trash"
