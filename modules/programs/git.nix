@@ -368,6 +368,15 @@ in
                     # Difftool mode leaves `git diff` untouched.
                     condition = config.programs.difftastic.git.mode != "difftool";
                   }
+                  {
+                    name = "omnidiff";
+                    gitIntegrationOption = [
+                      "git"
+                      "enable"
+                    ];
+                    # Difftool mode leaves `git diff` untouched.
+                    condition = config.programs.omnidiff.git.mode != "difftool";
+                  }
                   { name = "patdiff"; }
                   { name = "riff"; }
                 ]
