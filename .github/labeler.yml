@@ -446,12 +446,12 @@
           - modules/services/autorandr.nix
           - modules/services/blueman-applet.nix
           - modules/services/elephant.nix
+          - modules/services/gammastep.nix
           - modules/services/gnome-keyring.nix
           - modules/services/lxqt-policykit-agent.nix
           - modules/services/network-manager-applet.nix
           - modules/services/nvibrant.nix
           - modules/services/polkit-gnome.nix
-          - modules/services/redshift-gammastep/**/*
           - modules/services/sctd.nix
           - modules/services/snixembed.nix
           - modules/services/status-notifier-watcher.nix
@@ -465,11 +465,11 @@
           - tests/modules/programs/bluetuith/**/*
           - tests/modules/programs/impala/**/*
           - tests/modules/services/elephant/**/*
+          - tests/modules/services/gammastep/**/*
           - tests/modules/services/gnome-keyring/**/*
           - tests/modules/services/lxqt-policykit-agent/**/*
           - tests/modules/services/nvibrant/**/*
           - tests/modules/services/polkit-gnome/**/*
-          - tests/modules/services/redshift-gammastep/**/*
           - tests/modules/services/snixembed/**/*
           - tests/modules/services/tailscale-systray/**/*
           - tests/modules/services/trayscale/**/*
