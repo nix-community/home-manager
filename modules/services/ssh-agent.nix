@@ -7,6 +7,22 @@
 let
   cfg = config.services.ssh-agent;
 
+  # x11-ssh-askpass needs an X server, which macOS doesn't ship.
+  darwinAskpass = pkgs.writeScript "ssh-askpass-osascript" ''
+    #!/usr/bin/osascript
+    on run argv
+      set promptType to system attribute "SSH_ASKPASS_PROMPT"
+      if promptType is "confirm" then
+        display dialog (item 1 of argv) buttons {"Deny", "Allow"} cancel button "Deny" with title "ssh-agent"
+        return "yes"
+      else if promptType is "none" then
+        display dialog (item 1 of argv) buttons {"Dismiss"} with title "ssh-agent"
+        return ""
+      end if
+      return text returned of (display dialog (item 1 of argv) default answer "" with hidden answer with title "ssh-agent")
+    end run
+  '';
+
   # Pull graphical env from the user manager at prompt time (matches NixOS's
   # programs.ssh.askPasswordWrapper).
   askpassProgram =
@@ -76,8 +92,15 @@ in
 
       program = lib.mkOption {
         type = lib.types.path;
-        default = "${pkgs.x11_ssh_askpass}/libexec/x11-ssh-askpass";
-        defaultText = lib.literalExpression ''"''${pkgs.x11_ssh_askpass}/libexec/x11-ssh-askpass"'';
+        default =
+          if pkgs.stdenv.hostPlatform.isDarwin then
+            "${darwinAskpass}"
+          else
+            "${pkgs.x11_ssh_askpass}/libexec/x11-ssh-askpass";
+        defaultText = lib.literalMD ''
+          `"''${pkgs.x11_ssh_askpass}/libexec/x11-ssh-askpass"` on Linux,
+          a script showing native dialogs with {command}`osascript` on macOS
+        '';
         example = lib.literalExpression "lib.getExe pkgs.lxqt.lxqt-openssh-askpass";
         description = ''
           Askpass executable for the agent to invoke when a passphrase or PIN is needed.
@@ -92,7 +115,12 @@ in
     # ssh client doesn't inherit ssh-agent.service env; export here so first-use prompts (FIDO2 PIN etc.) use askpass too
     home.sessionVariables = lib.mkIf cfg.askpassword.enable {
       SSH_ASKPASS = askpassProgram;
-      SSH_ASKPASS_REQUIRE = "prefer";
+      # "prefer" needs DISPLAY or WAYLAND_DISPLAY, which macOS doesn't set
+      SSH_ASKPASS_REQUIRE =
+        if pkgs.stdenv.hostPlatform.isDarwin then
+          ''$(if [ -n "$SSH_CONNECTION" ]; then echo prefer; else echo force; fi)''
+        else
+          "prefer";
     };
 
     sshAuthSock = {
