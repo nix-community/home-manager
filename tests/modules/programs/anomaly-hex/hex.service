@@ -1,0 +1,19 @@
+[Install]
+WantedBy=sway-session.target
+
+[Service]
+Environment=HEX_APPLICATION_SUPPORT_DIR=/home/hm-user/.local/share/hex
+ExecStart=@custom-hex@/bin/dummy service
+ExecStartPre=/nix/store/00000000000000000000000000000000-hex-wait-for-session/bin/hex-wait-for-session
+NotifyAccess=main
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=35
+TimeoutStopSec=30
+Type=notify
+UMask=0077
+
+[Unit]
+After=sway-session.target
+Description=Hex local voice dictation
+PartOf=sway-session.target
