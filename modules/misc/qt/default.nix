@@ -14,27 +14,17 @@ let
 
   # Map platform names to their packages.
   platformPackages = with pkgs; {
-    adwaita = [
-      qadwaitadecorations
-      qadwaitadecorations-qt6
-    ];
-    gtk2 = [
-      libsForQt5.qtstyleplugins
-      qt6Packages.qt6gtk2
-    ];
+    adwaita = lib.optionals cfg.enableQt5 [ qadwaitadecorations ] ++ [ qadwaitadecorations-qt6 ];
+    gtk2 = lib.optionals cfg.enableQt5 [ libsForQt5.qtstyleplugins ] ++ [ qt6Packages.qt6gtk2 ];
     kde = [
       kdePackages.kio
       kdePackages.plasma-integration
-      kdePackages.systemsettings
     ];
-    lxqt = [
+    lxqt = lib.optionals cfg.enableQt5 [
       lxqt.lxqt-qtplugin
       lxqt.lxqt-config
     ];
-    qtct = [
-      libsForQt5.qt5ct
-      qt6Packages.qt6ct
-    ];
+    qtct = lib.optionals cfg.enableQt5 [ libsForQt5.qt5ct ] ++ [ qt6Packages.qt6ct ];
   };
 
   # Maps platform theme names to their QT_QPA_PLATFORMTHEME, if necessary.
@@ -45,41 +35,22 @@ let
 
   # Maps known lowercase style names to style packages. Non-exhaustive.
   stylePackages = with pkgs; {
-    bb10bright = libsForQt5.qtstyleplugins;
-    bb10dark = libsForQt5.qtstyleplugins;
-    cleanlooks = libsForQt5.qtstyleplugins;
-    gtk2 = [
-      libsForQt5.qtstyleplugins
-      qt6Packages.qt6gtk2
-    ];
-    motif = libsForQt5.qtstyleplugins;
-    cde = libsForQt5.qtstyleplugins;
-    plastique = libsForQt5.qtstyleplugins;
+    bb10bright = lib.optionals cfg.enableQt5 [ libsForQt5.qtstyleplugins ];
+    bb10dark = lib.optionals cfg.enableQt5 [ libsForQt5.qtstyleplugins ];
+    cleanlooks = lib.optionals cfg.enableQt5 [ libsForQt5.qtstyleplugins ];
+    gtk2 = lib.optionals cfg.enableQt5 [ libsForQt5.qtstyleplugins ] ++ [ qt6Packages.qt6gtk2 ];
+    motif = lib.optionals cfg.enableQt5 [ libsForQt5.qtstyleplugins ];
+    cde = lib.optionals cfg.enableQt5 [ libsForQt5.qtstyleplugins ];
+    plastique = lib.optionals cfg.enableQt5 [ libsForQt5.qtstyleplugins ];
 
-    adwaita = [
-      adwaita-qt
-      adwaita-qt6
-    ];
-    adwaita-dark = [
-      adwaita-qt
-      adwaita-qt6
-    ];
-    adwaita-highcontrast = [
-      adwaita-qt
-      adwaita-qt6
-    ];
-    adwaita-highcontrastinverse = [
-      adwaita-qt
-      adwaita-qt6
-    ];
+    adwaita = lib.optionals cfg.enableQt5 [ adwaita-qt ] ++ [ adwaita-qt6 ];
+    adwaita-dark = lib.optionals cfg.enableQt5 [ adwaita-qt ] ++ [ adwaita-qt6 ];
+    adwaita-highcontrast = lib.optionals cfg.enableQt5 [ adwaita-qt ] ++ [ adwaita-qt6 ];
+    adwaita-highcontrastinverse = lib.optionals cfg.enableQt5 [ adwaita-qt ] ++ [ adwaita-qt6 ];
 
-    breeze = [
-      kdePackages.breeze
-      kdePackages.breeze.qt5
-    ];
+    breeze = lib.optionals cfg.enableQt5 [ kdePackages.breeze.qt5 ] ++ [ kdePackages.breeze ];
 
-    kvantum = [
-      libsForQt5.qtstyleplugin-kvantum
+    kvantum = lib.optionals cfg.enableQt5 [ libsForQt5.qtstyleplugin-kvantum ] ++ [
       qt6Packages.qtstyleplugin-kvantum
     ];
   };
@@ -99,6 +70,19 @@ in
   options = {
     qt = {
       enable = lib.mkEnableOption "Qt 5 and 6 configuration";
+
+      enableQt5 = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = ''
+          Whether to install Qt5 packages auto-detected from
+          {option}`qt.platformTheme.name` and {option}`qt.style.name`.
+
+          Set this to `false` for a Qt6-only setup. Packages set explicitly
+          through {option}`qt.platformTheme.package` or
+          {option}`qt.style.package` are installed regardless.
+        '';
+      };
 
       platformTheme = lib.mkOption {
         type = lib.types.nullOr (
@@ -130,10 +114,6 @@ in
                   [
                     "kdePackages"
                     "plasma-integration"
-                  ]
-                  [
-                    "kdePackages"
-                    "systemsettings"
                   ]
                   [
                     "lxqt"
@@ -344,7 +324,11 @@ in
 
       warnings =
         lib.optional (platformTheme.name == "gtk")
-          "The value `gtk` for option `qt.platformTheme.name` is deprecated. Use `gtk2` to keep the legacy qtstyleplugins or `gtk3` to use the modern native Qt GTK3 plugin.";
+          "The value `gtk` for option `qt.platformTheme.name` is deprecated. Use `gtk2` to keep the legacy qtstyleplugins or `gtk3` to use the modern native Qt GTK3 plugin."
+        ++
+          lib.optional
+            (cfg.style.name != null && (stylePackages.${lib.toLower cfg.style.name} or null) == [ ])
+            "The Qt style `${cfg.style.name}` is only available for Qt5, which is disabled by `qt.enableQt5`, so no style package is installed.";
 
       qt.style.package = lib.mkIf (cfg.style.name != null) (
         lib.mkDefault (stylePackages.${lib.toLower cfg.style.name} or null)
