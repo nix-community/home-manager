@@ -7,5 +7,5 @@ startup_commands = ["sync"]
 video_enclosure_command = "mpv {url}"
 
 [input_config.mappings]
-"; i" = ["cmd hintshare feh"]
+"; i" = ["cmd share feh hint"]
 y = ["confirm in articles read all", "nextunread"]
