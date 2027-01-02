@@ -16,4 +16,5 @@
     stateVersion = "26.11";
     loadSessionVariables = false;
   };
+  nushell-autoload = ./autoload.nix;
 }
