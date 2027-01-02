@@ -29,12 +29,18 @@ let
 
   toEnvVal = v: if lib.isBool v then lib.boolToString v else lib.escapeShellArg v;
 
-  attrsToEnvs =
-    attrs:
-    lib.pipe attrs [
-      (lib.mapAttrsToList (k: v: if v != null then "${k}=${toEnvVal v}" else [ ]))
-      lib.flatten
-    ];
+  # Only these locations support shell variables in helper-only backups.
+  expandablePaths = backup: {
+    RESTIC_PASSWORD_FILE = backup.passwordFile;
+    RESTIC_REPOSITORY = backup.repository;
+  };
+
+  escapeShellArgAllowingVars =
+    v:
+    let
+      str = if lib.isPath v && !lib.isStorePath v then "${v}" else toString v;
+    in
+    ''"${lib.escape [ "\\" "\"" "`" "$(" ] str}"'';
 
   runtimeInputs = with pkgs; [
     coreutils
@@ -45,24 +51,32 @@ let
     which
   ];
 
-  # Create the base restic environment variables for both systemd
-  # and the helper script
-  mkEnvironment =
-    backup:
-    lib.flatten [
-      "PATH=${backup.ssh-package}/bin"
-
-      (attrsToEnvs (
-        {
+  mkEnvironmentWith =
+    helper: backup:
+    let
+      paths = expandablePaths backup;
+      attrs =
+        paths
+        // {
           RESTIC_PROGRESS_FPS = backup.progressFps;
           RESTIC_PASSWORD_COMMAND = backup.passwordCommand;
-          RESTIC_PASSWORD_FILE = backup.passwordFile;
-          RESTIC_REPOSITORY = backup.repository;
           RESTIC_REPOSITORY_FILE = backup.repositoryFile;
         }
-        // backup.rcloneOptions
-      ))
-    ];
+        // backup.rcloneOptions;
+      assignment =
+        name: value:
+        if helper && !config.systemd.user.enable && builtins.hasAttr name paths then
+          "${name}=${escapeShellArgAllowingVars value}"
+        else
+          # Commands and rclone options are literal arguments, even when they contain $.
+          lib.optionalString (helper && lib.hasInfix "$" (toString value)) "# shellcheck disable=SC2016\n"
+          + "${name}=${toEnvVal value}";
+    in
+    [ "PATH=${backup.ssh-package}/bin" ]
+    ++ lib.mapAttrsToList assignment (lib.filterAttrs (_: v: v != null) attrs);
+
+  mkEnvironment = mkEnvironmentWith false;
+  mkShellEnvironment = mkEnvironmentWith true;
 
   # Until we have launchd support (#7924), mark the options
   # not used in the helper script as "linux exclusive"
@@ -94,6 +108,13 @@ in
 
         On non-Linux platforms, only the helper wrapper script
         will be created.
+
+        Environment-backed values must not contain shell expressions such as
+        {env}`$HOME` or backticks when a systemd service is generated; use
+        Nix string interpolation, for example
+        `"''${config.home.homeDirectory}/secrets/restic-password"`, instead.
+        When only helper scripts are generated, shell expressions are expanded
+        by the helper script.
       '';
       type = lib.types.attrsOf (
         lib.types.submodule (
@@ -437,8 +458,20 @@ in
           assertion = _n: v: lib.xor (v.passwordCommand == null) (v.passwordFile == null);
           message = "exactly one of passwordCommand or passwordFile should be set";
         };
+
+        shellExpressionsUnsupported = assertBackup {
+          assertion =
+            _n: v:
+            !config.systemd.user.enable
+            || !(lib.any (value: lib.hasInfix "$" (toString value) || lib.hasInfix "`" (toString value)) (
+              lib.filter (value: value != null) (lib.attrValues (expandablePaths v))
+            ));
+          message = ''
+            Please use a nix string interpolation such as "''${config.home.homeDirectory}" or "''${config.xdg.configHome}" as bash expressions aren't supported when generating both the helper script and the systemd service.
+          '';
+        };
       in
-      mustSetPassword ++ mustSetRepository;
+      mustSetPassword ++ mustSetRepository ++ shellExpressionsUnsupported;
 
     systemd.user.services = lib.mapAttrs' (
       name: backup:
@@ -593,7 +626,7 @@ in
       name: backup:
       let
         serviceName = "restic-backups-${name}";
-        environment = mkEnvironment backup;
+        environment = mkShellEnvironment backup;
         notPathVar = x: !(lib.hasPrefix "PATH" x);
         extraOptions = lib.concatMap (arg: [
           "-o"
