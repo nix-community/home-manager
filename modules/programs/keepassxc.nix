@@ -79,7 +79,9 @@ in
       default = false;
       example = true;
       description = ''
-        Whether to start KeePassXC automatically on login through the XDG autostart mechanism.
+        Whether to start KeePassXC automatically on login through the XDG
+        autostart mechanism. This requires {option}`xdg.autostart.enable`, which
+        is only supported on Linux.
       '';
     };
   };
@@ -92,13 +94,20 @@ in
           {
             assertion = cfg.autostart -> config.xdg.autostart.enable;
             message = ''
-              {option}`xdg.autostart.enable` has to be enabled in order for
-              {option}`programs.keepassxc.autostart` to be effective.
+              `xdg.autostart.enable` has to be enabled in order for
+              `programs.keepassxc.autostart` to be effective.
+            '';
+          }
+          {
+            assertion = cfg.autostart -> cfg.package != null;
+            message = ''
+              `programs.keepassxc.autostart` requires `programs.keepassxc.package` to be
+              non-null for the installation of the desktop entry.
             '';
           }
         ];
 
-        xdg.autostart.entries = lib.mkIf cfg.autostart [
+        xdg.autostart.entries = lib.mkIf (cfg.autostart && cfg.package != null) [
           "${cfg.package}/share/applications/org.keepassxc.KeePassXC.desktop"
         ];
       }

@@ -1,14 +1,25 @@
+{ pkgs, ... }:
+
 {
   programs.keepassxc = {
     enable = true;
     autostart = true;
   };
-  xdg.autostart.enable = false;
+  xdg.autostart.enable = true;
 
-  test.asserts.assertions.expected = [
-    ''
-      {option}`xdg.autostart.enable` has to be enabled in order for
-      {option}`programs.keepassxc.autostart` to be effective.
-    ''
-  ];
+  test.stubs.keepassxc = {
+    outPath = null;
+    buildScript = ''
+      mkdir -p $out/share/applications
+      echo >$out/share/applications/org.keepassxc.KeePassXC.desktop
+    '';
+  };
+
+  nmt.script = ''
+    assertDirectoryExists home-files/.config/autostart
+
+    assertFileExists home-files/.config/autostart/org.keepassxc.KeePassXC.desktop
+    assertFileContent home-files/.config/autostart/org.keepassxc.KeePassXC.desktop \
+      ${pkgs.keepassxc}/share/applications/org.keepassxc.KeePassXC.desktop
+  '';
 }
