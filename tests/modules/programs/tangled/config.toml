@@ -1,0 +1,6 @@
+[repo]
+default-knot = "knot1.tangled.sh"
+
+[ui]
+hyperlinks = "always"
+pager = ["less", "-FRX"]
