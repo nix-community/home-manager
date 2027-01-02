@@ -35,10 +35,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-ea0c5d7b.js";
+            window.path_to_searchindex_js = "../searchindex-c239bbaf.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-c8d3b89a.js"></script>
+        <script src="../toc-e42701dc.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -203,6 +203,11 @@ without a configured <code>NIX_SSL_CERT_FILE</code> remain unaffected.</p>
 <li>
 <p><code>wayland.windowManager.river</code> has been renamed to
 <a href="../options/home-manager/wayland.html#opt-wayland.windowManager.river-classic.enable">wayland.windowManager.river-classic.enable</a>, matching Nixpkgs.</p>
+</li>
+<li>
+<p><code>services.redshift</code> has been removed because Nixpkgs removed <code>pkgs.redshift</code>
+after upstream archived the project. Consider migrating to
+<a href="../options/home-manager/services/gammastep.html#opt-services.gammastep.enable">services.gammastep.enable</a> instead.</p>
 </li>
 </ul>
 <p><a id="sec-release-27.05-state-version-changes"></a></p>
