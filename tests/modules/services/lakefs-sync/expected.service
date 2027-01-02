@@ -1,0 +1,9 @@
+[Service]
+ExecStart=/nix/store/00000000000000000000000000000000-lakefs-sync/bin/lakefs-sync --config /nix/store/00000000000000000000000000000000-lakefs-sync.json
+IOSchedulingClass=idle
+Nice=10
+SuccessExitStatus=75
+Type=oneshot
+
+[Unit]
+Description=Folders kept in step with lakeFS
