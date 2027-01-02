@@ -439,6 +439,10 @@ let
 
     text = concatStringsSep "\n" (
       (optional (cfg.extraConfigEarly != "") cfg.extraConfigEarly)
+      ++ (optional (
+        cfg.enableDefaultConfig && cfg.package != null
+      ) "include ${cfg.package}/etc/sway/config")
+      ++ (optional (cfg.settings != { }) (lib.hm.generators.toSwayConf cfg.settings))
       ++ (
         if cfg.config != null then
           with cfg.config;
@@ -506,6 +510,7 @@ in
     Scrumplex
     alexarice
     sumnerevans
+    sinanmohd
   ];
 
   imports = [
@@ -668,10 +673,49 @@ in
       '';
     };
 
+    settings = lib.mkOption {
+      type =
+        with lib.types;
+        let
+          valueType =
+            oneOf [
+              int
+              float
+              str
+              path
+              (listOf str)
+              (attrsOf valueType)
+            ]
+            // {
+              description = "Sway configuration value";
+            };
+        in
+        attrsOf valueType;
+      default = { };
+      description = ''
+        Configuration for `sway`. See `sway(5)` for supported values.
+      '';
+    };
+
     config = mkOption {
       type = types.nullOr configModule;
-      default = { };
+      default = if cfg.enableDefaultConfig then null else { };
+      defaultText = lib.literalExpression ''
+        if config.wayland.windowManager.sway.enableDefaultConfig then null else { }
+      '';
       description = "Sway configuration options.";
+    };
+
+    enableDefaultConfig = mkOption {
+      type = types.bool;
+      default = lib.versionAtLeast config.home.stateVersion "27.05";
+      defaultText = lib.literalExpression ''lib.versionAtLeast config.home.stateVersion "27.05"'';
+      description = ''
+        Whether to enable including sway's default config from the
+        {option}`package`. This also makes
+        {option}`wayland.windowManager.sway.config` default to `null`, so
+        Home Manager's own defaults are not added on top.
+      '';
     };
 
     checkConfig = mkOption {
@@ -702,6 +746,14 @@ in
           {
             assertion = cfg.checkConfig -> cfg.package != null;
             message = "programs.sway.checkConfig requires non-null programs.sway.package";
+          }
+          {
+            assertion = cfg.enableDefaultConfig -> cfg.package != null;
+            message = "wayland.windowManager.sway.enableDefaultConfig requires non-null wayland.windowManager.sway.package";
+          }
+          {
+            assertion = cfg.enableDefaultConfig -> cfg.config == null;
+            message = "wayland.windowManager.sway.enableDefaultConfig requires wayland.windowManager.sway.config to be null, use wayland.windowManager.sway.settings instead or set wayland.windowManager.sway.enableDefaultConfig = false";
           }
         ];
 

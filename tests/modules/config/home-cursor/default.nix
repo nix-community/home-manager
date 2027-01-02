@@ -33,15 +33,15 @@ in
 {
   home-cursor-sway-simple = cursorSwayTest {
     name = "Vanilla-DMZ";
-    expected = ''xcursor_theme "Vanilla-DMZ" 64'';
+    expected = ''xcursor_theme  "Vanilla-DMZ" 64'';
   };
   home-cursor-sway-spaces = cursorSwayTest {
     name = "Capitaine Cursors (Gruvbox)";
-    expected = ''xcursor_theme "Capitaine Cursors (Gruvbox)" 64'';
+    expected = ''xcursor_theme  "Capitaine Cursors (Gruvbox)" 64'';
   };
   home-cursor-sway-escaped = cursorSwayTest {
     name = "Theme \"Quoted\" \\ Variant";
-    expected = ''xcursor_theme "Theme \"Quoted\" \\ Variant" 64'';
+    expected = ''xcursor_theme  "Theme \"Quoted\" \\ Variant" 64'';
   };
   home-cursor-no-config = {
     nmt.script = ''
