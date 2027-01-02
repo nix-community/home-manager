@@ -18,6 +18,39 @@ let
   hasGeneratedConfig = cfg.settings != { } || cfg.presets != [ ];
 
   initFish = if cfg.enableInteractive then "interactiveShellInit" else "shellInitLast";
+
+  # The Nushell initialization only depends on the starship package, so it can be
+  # generated once at build time instead of on every shell start, which costs a
+  # subprocess and a write to the autoload file. The generated code embeds the
+  # absolute path of the starship executable, so it has to be produced by running
+  # that executable, through an emulator if the build platform cannot run it
+  # directly. If no emulator is available, fall back to generating the file on
+  # every shell start.
+  canGenerateNushellInit = pkgs.stdenv.hostPlatform.emulatorAvailable pkgs.buildPackages;
+
+  nushellInit =
+    let
+      emulator = pkgs.stdenv.hostPlatform.emulator pkgs.buildPackages;
+    in
+    pkgs.runCommand "starship-nushell-config.nu" { } ''
+      ${emulator} ${lib.getExe cfg.package} init nu > "$out"
+    '';
+
+  # Older versions generated the Nushell integration in the Nushell data directory
+  # on every shell start, which Nushell also autoloads. That file is not managed by
+  # Home Manager — it is writable state in the user's home — so it is removed once
+  # at activation instead of on every shell start, and only if it is recognised as
+  # the generated integration.
+  legacyNushellInit =
+    let
+      # Nushell does not consult `XDG_DATA_HOME` on Darwin.
+      dataDir =
+        if pkgs.stdenv.hostPlatform.isDarwin then
+          "${config.home.homeDirectory}/Library/Application Support/nushell"
+        else
+          "${config.xdg.dataHome}/nushell";
+    in
+    "${dataDir}/vendor/autoload/starship.nu";
 in
 {
   meta.maintainers = [ lib.maintainers.kallisti-dev ];
@@ -241,11 +274,28 @@ in
         # conditionally setting (global) environment variables, which is why the
         # check for terminal compatibility (as seen above for the other shells) is
         # not done here.
-        extraConfig = ''
-          mkdir ($nu.data-dir | path join "vendor/autoload")
-          ${lib.getExe cfg.package} init nu | save -f ($nu.data-dir | path join "vendor/autoload/starship.nu")
-        '';
+        extraConfig =
+          if canGenerateNushellInit then
+            ''
+              source ${nushellInit}
+            ''
+          else
+            ''
+              mkdir ($nu.data-dir | path join "vendor/autoload")
+              ${lib.getExe cfg.package} init nu | save -f ($nu.data-dir | path join "vendor/autoload/starship.nu")
+            '';
       };
     };
+
+    home.activation.starshipNushellLegacyInit =
+      mkIf (cfg.enableNushellIntegration && canGenerateNushellInit)
+        (
+          lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+            legacy=${lib.escapeShellArg legacyNushellInit}
+            if [[ -f "$legacy" ]] && ${pkgs.gnugrep}/bin/grep -q 'starship prompt' "$legacy"; then
+              run rm -f "$legacy"
+            fi
+          ''
+        );
   };
 }
