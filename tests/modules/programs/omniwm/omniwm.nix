@@ -20,7 +20,7 @@ in
   };
 
   nmt.script = ''
-    assertPathNotExists "home-files/.config/omniwm/settings.toml"
+    assertPathNotExists "home-files/.config/omniwm/settings.luau"
 
     serviceFile=$(normalizeStorePaths LaunchAgents/org.nix-community.home.omniwm.plist)
     assertFileExists $serviceFile
