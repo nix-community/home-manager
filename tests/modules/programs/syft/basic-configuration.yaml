@@ -1,0 +1,6 @@
+%YAML 1.1
+---
+check-for-app-update: false
+format:
+  json:
+    pretty: true
