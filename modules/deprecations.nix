@@ -1,6 +1,12 @@
 { lib, ... }:
 {
   imports = [
+    (lib.mkRemovedOptionModule [ "services" "redshift" ] ''
+      The redshift module has been removed because nixpkgs removed the package.
+      Redshift is unmaintained and archived upstream; consider using
+      `services.gammastep` instead.
+    '')
+
     (lib.mkRemovedOptionModule [ "programs" "wayprompt" ] ''
       The wayprompt module has been removed because nixpkgs removed the package.
       The wayprompt project is unmaintained upstream and failed to build.
