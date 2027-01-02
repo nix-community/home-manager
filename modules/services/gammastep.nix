@@ -2,33 +2,27 @@
   config,
   lib,
   pkgs,
-  moduleName,
-  mainSection,
-  programName,
-  defaultPackage,
-  examplePackage,
-  mainExecutable,
-  appletExecutable,
-  xdgConfigFilePath,
-  serviceDocumentation,
+  ...
 }:
 let
-  inherit (lib) mkOption mkIf types;
+  inherit (lib) mkIf mkOption types;
 
-  cfg = config.services.${moduleName};
+  cfg = config.services.gammastep;
   settingsFormat = pkgs.formats.ini { };
-
+  configFilePath = "gammastep/config.ini";
 in
 {
-  meta.maintainers = with lib.maintainers; [
-    rycee
-    thiagokokada
+  meta.maintainers = [
+    lib.maintainers.rycee
+    lib.maintainers.thiagokokada
   ];
 
   imports = [
-    (lib.mkRemovedOptionModule [ "services" moduleName "extraOptions" ]
-      "All ${programName} configuration is now available through services.${moduleName}.settings instead."
-    )
+    (lib.mkRemovedOptionModule [
+      "services"
+      "gammastep"
+      "extraOptions"
+    ] "All Gammastep configuration is now available through services.gammastep.settings instead.")
   ]
   ++
     map
@@ -36,18 +30,18 @@ in
         time:
         lib.mkRemovedOptionModule [
           "services"
-          moduleName
+          "gammastep"
           "brightness"
           time
-        ] "Use `services.${moduleName}.settings.${mainSection}.brightness-${time}` instead."
+        ] "Use `services.gammastep.settings.general.brightness-${time}` instead."
       )
       [
         "day"
         "night"
       ];
 
-  options = {
-    enable = lib.mkEnableOption programName;
+  options.services.gammastep = {
+    enable = lib.mkEnableOption "Gammastep";
 
     dawnTime = mkOption {
       type = types.nullOr types.str;
@@ -70,7 +64,7 @@ in
     };
 
     latitude = mkOption {
-      type = with types; nullOr (either str float);
+      type = types.nullOr (types.either types.str types.float);
       default = null;
       description = ''
         Your current latitude, between `-90.0` and
@@ -80,7 +74,7 @@ in
     };
 
     longitude = mkOption {
-      type = with types; nullOr (either str float);
+      type = types.nullOr (types.either types.str types.float);
       default = null;
       description = ''
         Your current longitude, between `-180.0` and
@@ -112,6 +106,7 @@ in
           `1000` and `25000` K.
         '';
       };
+
       night = mkOption {
         type = types.int;
         default = 3700;
@@ -124,10 +119,10 @@ in
 
     package = mkOption {
       type = types.package;
-      default = defaultPackage;
-      defaultText = lib.literalExpression examplePackage;
+      default = pkgs.gammastep;
+      defaultText = lib.literalExpression "pkgs.gammastep";
       description = ''
-        ${programName} derivation to use.
+        Gammastep derivation to use.
       '';
     };
 
@@ -138,55 +133,54 @@ in
       default = false;
       example = true;
       description = ''
-        Start the ${appletExecutable} tray applet.
+        Start the gammastep-indicator tray applet.
       '';
     };
 
     settings = mkOption {
       type = types.submodule { freeformType = settingsFormat.type; };
       default = { };
-      example = lib.literalExpression ''
-        {
-          ${mainSection} = {
-            adjustment-method = "randr";
-          };
-          randr = {
-            screen = 0;
-          };
+      example = {
+        general = {
+          adjustment-method = "randr";
         };
-      '';
+        randr = {
+          screen = 0;
+        };
+      };
       description = ''
-        The configuration to pass to ${programName}.
-        Available options for ${programName} described in
-        {manpage}`${moduleName}(1)`.
+        The configuration to pass to Gammastep.
+        Available options for Gammastep described in
+        {manpage}`gammastep(1)`.
       '';
     };
   };
 
-  config = {
+  config = mkIf cfg.enable {
     assertions = [
-      (lib.hm.assertions.assertPlatform "services.${moduleName}" pkgs lib.platforms.linux)
+      (lib.hm.assertions.assertPlatform "services.gammastep" pkgs lib.platforms.linux)
 
       {
         assertion =
-          (cfg.settings ? ${mainSection}.dawn-time || cfg.settings ? ${mainSection}.dusk-time)
-          || (cfg.settings.${mainSection}.location-provider) == "geoclue2"
+          (cfg.settings ? general.dawn-time || cfg.settings ? general.dusk-time)
+          || cfg.settings.general.location-provider == "geoclue2"
           || (
-            (cfg.settings.${mainSection}.location-provider) == "manual"
+            cfg.settings.general.location-provider == "manual"
             && (cfg.settings ? manual.lat || cfg.settings ? manual.lon)
           );
         message = ''
-          In order for ${programName} to know the time of action, you need to set one of
-            - services.${moduleName}.provider = "geoclue2" for automatically inferring your location
+          In order for Gammastep to know the time of action, you need to set one of
+            - services.gammastep.provider = "geoclue2" for automatically inferring your location
               (you also need to enable Geoclue2 service separately)
-            - services.${moduleName}.longitude and .latitude for specifying your location manually
-            - services.${moduleName}.dawnTime and .duskTime for specifying the times manually
+            - services.gammastep.longitude and .latitude for specifying your location manually
+            - services.gammastep.dawnTime and .duskTime for specifying the times manually
         '';
       }
     ];
 
-    services.${moduleName}.settings = {
-      ${mainSection} = {
+    services.gammastep.settings = {
+      # https://gitlab.com/chinstrap/gammastep/-/commit/1608ed61154cc652b087e85c4ce6125643e76e2f
+      general = {
         temp-day = cfg.temperature.day;
         temp-night = cfg.temperature.night;
         location-provider = cfg.provider;
@@ -199,25 +193,25 @@ in
       };
     };
 
-    xdg.configFile.${xdgConfigFilePath}.source = settingsFormat.generate xdgConfigFilePath cfg.settings;
+    xdg.configFile.${configFilePath}.source = settingsFormat.generate configFilePath cfg.settings;
 
     home.packages = [ cfg.package ];
 
-    systemd.user.services.${moduleName} = {
+    systemd.user.services.gammastep = {
       Unit =
         let
           geoclueAgentService = lib.optional (cfg.provider == "geoclue2") "geoclue-agent.service";
         in
         {
-          Description = "${programName} colour temperature adjuster";
-          Documentation = serviceDocumentation;
+          Description = "Gammastep colour temperature adjuster";
+          Documentation = "https://gitlab.com/chinstrap/gammastep/";
           After = [
             "graphical-session.target"
           ]
           ++ (lib.optional cfg.tray "tray.target")
           ++ geoclueAgentService;
           Wants = geoclueAgentService;
-          Requires = lib.mkIf cfg.tray "tray.target";
+          Requires = mkIf cfg.tray "tray.target";
           PartOf = [ "graphical-session.target" ];
         };
 
@@ -228,8 +222,8 @@ in
       Service = {
         ExecStart =
           let
-            command = if cfg.tray then appletExecutable else mainExecutable;
-            configFullPath = config.xdg.configHome + "/${xdgConfigFilePath}";
+            command = if cfg.tray then "gammastep-indicator" else "gammastep";
+            configFullPath = config.xdg.configHome + "/${configFilePath}";
           in
           "${cfg.package}/bin/${command} "
           + lib.cli.toCommandLineShellGNU { } {
