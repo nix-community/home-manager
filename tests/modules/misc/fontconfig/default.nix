@@ -9,6 +9,7 @@
   fontconfig-extra-config-files = ./extra-config-files.nix;
   fontconfig-fonts = ./fonts.nix;
   fontconfig-force-overwrite = ./force-overwrite.nix;
+  fontconfig-no-default-fonts = ./no-default-fonts.nix;
 
   fontconfig-legacy-default-configFile-toggle = ./legacy-default-configFile-toggle.nix;
 }

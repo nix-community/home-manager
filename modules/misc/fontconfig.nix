@@ -412,7 +412,7 @@ in
         };
       default-fonts =
         let
-          filterNonEmpty = lib.filterAttrs (_: fonts: fonts != [ ]);
+          nonEmptyDefaultFonts = lib.filterAttrs (_: fonts: fonts != [ ]) cfg.defaultFonts;
           mkAlias = name: fonts: {
             "@binding" = "same";
             family = if name == "sansSerif" then "sans-serif" else name;
@@ -420,11 +420,11 @@ in
           };
         in
         {
-          enable = true;
+          enable = nonEmptyDefaultFonts != { };
           priority = 52;
           settings = {
             description = "Set default fonts";
-            alias = lib.mapAttrsToList mkAlias (filterNonEmpty cfg.defaultFonts);
+            alias = lib.mapAttrsToList mkAlias nonEmptyDefaultFonts;
           };
         };
     };
