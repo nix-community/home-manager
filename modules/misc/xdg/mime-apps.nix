@@ -23,7 +23,8 @@ in
       description = ''
         Whether to manage {file}`$XDG_CONFIG_HOME/mimeapps.list`.
 
-        The generated file is read-only.
+        The generated file is read-only. Each section keeps only the first
+        occurrence of each desktop ID for a given MIME type.
       '';
     };
 
@@ -109,10 +110,9 @@ in
         Packages whose `.desktop` files will be used to establish default
         mimetype associations.
 
-        These associations are appended to the associations in
-        [](#opt-xdg.mimeApps.defaultApplications). If multiple packages
-        associate with the same mime type, then the priority among them is
-        determined by their order in the list.
+        For each MIME type, desktop IDs from these packages are appended to
+        [](#opt-xdg.mimeApps.defaultApplications) in package order. Desktop
+        IDs already listed for that MIME type are skipped.
       '';
     };
   };
@@ -128,7 +128,7 @@ in
 
       xdg.configFile."mimeapps.list".source =
         let
-          joinValues = lib.mapAttrs (_n: lib.concatStringsSep ";");
+          joinValues = lib.mapAttrs (_: ids: lib.concatStringsSep ";" (lib.unique ids));
 
           associations = {
             "Added Associations" = joinValues cfg.associations.added;
@@ -214,6 +214,8 @@ in
                 for mime in "''${list[@]}"; do
                   if [[ -n $mime ]]; then
                     mime="''${mime,,}"
+                    # Keep the first occurrence of each desktop ID in priority order.
+                    [[ ";''${defaults[$mime]-};" == *";$name;"* ]] && continue
                     defaults["$mime"]="''${defaults[$mime]:+''${defaults[$mime]};}$name"
                   fi
                 done
