@@ -8,8 +8,8 @@ msgstr ""
 "Project-Id-Version: Home Manager Modules\n"
 "Report-Msgid-Bugs-To: https://github.com/nix-community/home-manager/issues\n"
 "POT-Creation-Date: 2026-01-21 09:53+0100\n"
-"PO-Revision-Date: 2026-03-31 16:14+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"PO-Revision-Date: 2027-01-02 07:52+0000\n"
+"Last-Translator: Ormoyo <ormoyoo@proton.me>\n"
 "Language-Team: Hebrew <https://hosted.weblate.org/projects/home-manager/"
 "modules/he/>\n"
 "Language: he\n"
@@ -18,23 +18,23 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=(n == 1) ? 0 : ((n == 2) ? 1 : ((n > 10 && "
 "n % 10 == 0) ? 2 : 3));\n"
-"X-Generator: Weblate 5.17-dev\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #: modules/files.nix:214
 msgid "Creating home file links in %s"
-msgstr ""
+msgstr "יוצר קישורי קבצי בית ב- ‎%s"
 
 #: modules/files.nix:227
 msgid "Cleaning up orphan links from %s"
-msgstr ""
+msgstr "מנקה קישורי יתום מ- ‎%s"
 
 #: modules/home-environment.nix:680
 msgid "Creating new profile generation"
-msgstr ""
+msgstr "מייצר דור פרופיל חדש"
 
 #: modules/home-environment.nix:683
 msgid "No change so reusing latest profile generation"
-msgstr ""
+msgstr "אין שינוי, לכן פרופיל הדור הכי חדש ישומש"
 
 #: modules/home-environment.nix:732
 msgid ""
@@ -51,49 +51,61 @@ msgid ""
 "\n"
 "Then try activating your Home Manager configuration again."
 msgstr ""
+"אופס, ‎Nix כשל בלהתקין את פרופיל ה- ‎Home Manager החדש שלך!\n"
+"\n"
+"יכול להיות שיש התנגשות עם חבילה שהותקנה בעזרת\n"
+"‎%s? נסה להריץ\n"
+"\n"
+"    ‎%s\n"
+"\n"
+"ואם יש חבילה מתנגשת את יכול למחוק אותה עם\n"
+"\n"
+"    ‎%s\n"
+"\n"
+"ואז נסה להפעיל את קונפיגרציית ה- ‎Home Manager שלך שוב."
 
 #: modules/home-environment.nix:768
 msgid "Activating %s"
-msgstr ""
+msgstr "מפעיל את ‎%s"
 
 #: modules/home-environment.nix:840
 msgid "%s: unknown option '%s'"
-msgstr ""
+msgstr "‎%s: אופציה לא ידועה '‎%s'"
 
 #: modules/lib-bash/activation-init.sh:22
 msgid "Migrating profile from %s to %s"
-msgstr ""
+msgstr "מהגר פרופיל מ- ‎%s ל- ‎%s"
 
 #: modules/lib-bash/activation-init.sh:54
 msgid "Could not find suitable profile directory, tried %s and %s"
-msgstr ""
+msgstr "לא הוצלח למצוא פרופיל מתאים למילון, ‎%s ו- ‎%s נוסאו"
 
 #. translators: For example: HOME is "/home/foo", expected "/home/bar"
 #: modules/lib-bash/activation-init.sh:109
 #: modules/lib-bash/activation-init.sh:121
 msgid "%s is \"%s\", expected \"%s\""
-msgstr ""
+msgstr "‎%s זה \"‎%s\", צופה להיות \"‎%s\""
 
 #: modules/lib-bash/activation-init.sh:138
 msgid "Starting Home Manager activation"
-msgstr ""
+msgstr "מפעיל קונפיגרציית Home Manager"
 
 #: modules/lib-bash/activation-init.sh:142
 msgid "Sanity checking Nix"
-msgstr ""
+msgstr "בדיקת שפיעות Nix"
 
 #: modules/lib-bash/activation-init.sh:155
 msgid "This is a dry run"
-msgstr ""
+msgstr "זה הרצת תרגולת"
 
 #: modules/lib-bash/activation-init.sh:159
 msgid "This is a live run"
-msgstr ""
+msgstr "זה הרצת לייב"
 
 #: modules/lib-bash/activation-init.sh:165
 msgid "Using Nix version: %s"
-msgstr ""
+msgstr "משתמש בגירסת Nix:‏ ‎%s"
 
 #: modules/lib-bash/activation-init.sh:168
 msgid "Activation variables:"
-msgstr ""
+msgstr "משתני הפעלה:"
