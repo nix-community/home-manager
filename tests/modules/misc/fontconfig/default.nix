@@ -1,3 +1,5 @@
+{ lib, pkgs, ... }:
+
 {
   fontconfig-no-font-package = ./no-font-package.nix;
   fontconfig-single-font-package = ./single-font-package.nix;
@@ -11,4 +13,7 @@
   fontconfig-force-overwrite = ./force-overwrite.nix;
 
   fontconfig-legacy-default-configFile-toggle = ./legacy-default-configFile-toggle.nix;
+}
+// lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+  fontconfig-standalone-fallback = ./standalone-fallback.nix;
 }
