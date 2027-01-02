@@ -164,6 +164,22 @@ let
         '';
       };
 
+      gestures = mkOption {
+        type = types.attrsOf (types.nullOr types.str);
+        description = ''
+          List of gestures to execute a sway command when detected.
+          See {manpage}`sway(5)`.
+        '';
+        default = { };
+        example = {
+          "swipe:right" = "workspace prev";
+          "swipe:left" = "workspace next";
+          "pinch:inward+up" = "move up";
+          "pinch:inward+left" = "move left";
+          "pinch:inward+right" = "move right";
+        };
+      };
+
       bindswitches = mkOption {
         type = types.attrsOf bindswitchOption;
         default = { };
@@ -363,6 +379,7 @@ let
   inherit (commonFunctions)
     keybindingsStr
     keycodebindingsStr
+    gesturesStr
     modeStr
     assignStr
     barStr
@@ -476,6 +493,7 @@ let
                 bindsymArgs = lib.optionalString (cfg.config.bindkeysToCode) "--to-code";
               })
               (keycodebindingsStr keycodebindings)
+              (gesturesStr gestures)
             ]
             ++ optional (builtins.attrNames bindswitches != [ ]) (bindswitchesStr bindswitches)
             ++ mapAttrsToList inputStr (filterAttrs (n: _v: n == "*") input)

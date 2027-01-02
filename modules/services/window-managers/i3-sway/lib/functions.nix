@@ -45,6 +45,14 @@ rec {
       ) keycodebindings
     );
 
+  gesturesStr =
+    gestures:
+    concatStringsSep "\n" (
+      mapAttrsToList (
+        gest: action: optionalString (action != null) "bindgesture ${gest} ${action}"
+      ) gestures
+    );
+
   colorSetStr =
     c:
     concatStringsSep " " [
