@@ -179,6 +179,7 @@ import nmtSrc {
           ./lib/strings
           ./lib/systemd
           ./lib/types
+          ./modules/agents/skills
           ./modules/files
           ./modules/home-environment
           ./modules/misc/fontconfig
