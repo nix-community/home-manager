@@ -1,3 +1,19 @@
+[accounts.fastmail-account]
+display_name = "H. M. Test Jr."
+format = "jmap"
+identity = "hm@jmap.invalid"
+root_mailbox = "INBOX"
+send_mail = "server_submission"
+server_url = "https://api.fastmail.com/jmap/session"
+server_username = "home.manager.jr"
+subscribed_mailboxes = ["Inbox", "Sent", "Trash", "Drafts"]
+use_token = true
+
+[accounts.fastmail-account.mailboxes]
+
+[accounts.fastmail-account.server_password]
+command = "password-command 2"
+
 [accounts."hm@example.com"]
 display_name = "H. M. Test"
 format = "Maildir"
@@ -30,6 +46,38 @@ PRDR = true
 [accounts."hm@example.com".send_mail.security]
 danger_accept_invalid_certs = false
 type = "tls"
+
+[accounts.jmap-account]
+display_name = "H. M. Test Jr."
+format = "jmap"
+identity = "hm@jmap.invalid"
+root_mailbox = "INBOX"
+send_mail = "server_submission"
+server_url = "https://jmap.invalid"
+server_username = "home.manager.jr"
+subscribed_mailboxes = ["Inbox", "Sent", "Trash", "Drafts"]
+use_token = false
+
+[accounts.jmap-account.mailboxes]
+
+[accounts.jmap-account.server_password]
+command = "password-command 2"
+
+[accounts.jmap-account-oauth]
+display_name = "H. M. Test Jr."
+format = "jmap"
+identity = "hm@jmap.invalid"
+root_mailbox = "INBOX"
+send_mail = "server_submission"
+server_url = "https://jmap.invalid"
+server_username = "home.manager.jr"
+subscribed_mailboxes = ["Inbox", "Sent", "Trash", "Drafts"]
+use_token = true
+
+[accounts.jmap-account-oauth.mailboxes]
+
+[accounts.jmap-account-oauth.server_password]
+command = "password-command 2"
 
 [shortcuts.general]
 scroll_down = "j"
